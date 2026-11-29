@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b1a">
 <title>Labo des Matrices · Maths AL (B6)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -12,15 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fdf6fb; --paper:#ffffff; --ink:#2b1838; --muted:#7a6488;
-  --rose:#d6336c; --rose-l:#fde3ee; --mauve:#7b3fa8; --mauve-l:#efe4f8;
-  --line:#ead9ef; --ok:#1f9d6b; --ok-l:#e1f6ec; --no:#c92a4b; --no-l:#fde4e8;
+  color-scheme:dark;
+  --bg:#120b1a; --paper:#1c1328; --paper2:#251a35; --ink:#f2e8fb; --muted:#a998bd;
+  --rose:#ff5c93; --rose-l:#3b1529; --mauve:#b98aff; --mauve-l:#2a1d40;
+  --line:#3a2a50; --ok:#45d49b; --ok-l:#10301f; --no:#ff6b81; --no-l:#3a1420; --sh:#7b3fa8;
   --r:18px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:17px;line-height:1.65;
-  background-image:radial-gradient(circle at 0% 0%,#fbd3e6 0,transparent 35%),radial-gradient(circle at 100% 10%,#e4d2f6 0,transparent 35%);background-attachment:fixed}
+  background-image:radial-gradient(circle at 0% 0%,#3d1238 0,transparent 40%),radial-gradient(circle at 100% 10%,#271650 0,transparent 40%);background-attachment:fixed}
 a{color:var(--mauve)}
 header{max-width:1100px;margin:0 auto;padding:2rem 1.25rem .5rem;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
 .back{font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.35rem .9rem;border-radius:99px;font-size:.9rem}
@@ -32,7 +34,7 @@ nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg)
 nav.tabs .in{max-width:1100px;margin:0 auto;padding:.6rem 1.25rem;display:flex;gap:.4rem;overflow-x:auto}
 nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.88rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.4rem .7rem;border-radius:99px;cursor:pointer}
 nav.tabs button:hover{color:var(--ink);background:var(--mauve-l)}
-nav.tabs button.on{background:var(--ink);color:#fff}
+nav.tabs button.on{background:var(--rose);color:#fff}
 main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
 section.tab{display:none}section.tab.on{display:block;animation:fade .25s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
@@ -49,14 +51,14 @@ ul.lines{padding-left:1.1rem}
 .muted{color:var(--muted);font-size:.93rem}
 .dm{overflow-x:auto;overflow-y:hidden;padding:.25rem 0}
 .katex-display{margin:.5rem 0}
-.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:.5rem 1.1rem;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
-.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn.p{background:var(--rose);color:#fff}.btn.v{background:var(--mauve);color:#fff}
-.btn.sm{padding:.3rem .7rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:.5rem 1.1rem;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.btn.p{background:var(--rose);color:#fff}.btn.v{background:var(--mauve);color:#120b1a}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem;box-shadow:2px 2px 0 var(--sh)}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0}
 .mgrid{display:inline-grid;gap:.4rem;padding:.6rem 1rem;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:14px}
-.mgrid input,.inp{font:inherit;width:4.2rem;text-align:center;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.mgrid input,.inp{font:inherit;width:4.2rem;text-align:center;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:var(--paper2);color:var(--ink)}
 .mgrid input:focus,.inp:focus{outline:none;border-color:var(--rose)}
 .inp.wide{width:12rem}
 .out{margin-top:1rem}
@@ -66,13 +68,13 @@ ul.lines{padding-left:1.1rem}
 .esp{border:1px dashed var(--line);border-radius:14px;padding:.4rem 1rem;margin:.7rem 0}
 details.corr{margin-top:1rem;border:2px solid var(--mauve-l);border-radius:14px;padding:.3rem 1rem}
 details.corr>summary{cursor:pointer;font-weight:700;color:var(--mauve);padding:.4rem 0}
-details.corr[open]{background:#fffaff}
+details.corr[open]{background:var(--paper2)}
 .sub{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
-.sub button{font:inherit;font-weight:700;border:2px solid var(--mauve);color:var(--mauve);background:#fff;padding:.35rem .9rem;border-radius:99px;cursor:pointer}
-.sub button.on{background:var(--mauve);color:#fff}
+.sub button{font:inherit;font-weight:700;border:2px solid var(--mauve);color:var(--mauve);background:var(--paper2);padding:.35rem .9rem;border-radius:99px;cursor:pointer}
+.sub button.on{background:var(--mauve);color:#120b1a}
 .step{display:flex;gap:1rem;align-items:flex-start;margin:.7rem 0}
 .step .n{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:700}
-canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);background:#fff;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);background:var(--paper2);border:1px solid var(--line);touch-action:none;cursor:crosshair}
 .vizwrap{display:grid;gap:1.2rem;grid-template-columns:minmax(0,520px) 1fr;align-items:start}
 @media(max-width:820px){.vizwrap{grid-template-columns:1fr}}
 .status{font-weight:700;padding:.6rem 1rem;border-radius:12px;background:var(--mauve-l);min-height:3rem}
@@ -82,7 +84,7 @@ canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);back
 .score{font-weight:700;color:var(--mauve)}
 .qcm .q{margin-bottom:1.4rem}
 .qcm .opts{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:.5rem 0}
-.qcm .opt{font:inherit;text-align:left;padding:.6rem .9rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:var(--ink)}
+.qcm .opt{font:inherit;text-align:left;padding:.6rem .9rem;border:2px solid var(--line);border-radius:12px;background:var(--paper2);cursor:pointer;color:var(--ink)}
 .qcm .opt:hover{border-color:var(--mauve)}
 .qcm .opt.good{border-color:var(--ok);background:var(--ok-l)}.qcm .opt.bad{border-color:var(--no);background:var(--no-l)}
 .qcm .expl{display:none;font-size:.95rem}.qcm .answered .expl{display:block}
@@ -95,39 +97,101 @@ ol.qs>li{margin:.45rem 0}
 .flip{perspective:1400px;max-width:720px;margin:1rem auto;cursor:pointer}
 .flip .in{position:relative;min-height:280px;transition:transform .5s;transform-style:preserve-3d}
 .flip.on .in{transform:rotateY(180deg)}
-.flip .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
-  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem 2rem;background:#fff;overflow:auto}
-.flip .front{background:linear-gradient(135deg,#fff,var(--rose-l))}
+.flip .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--sh);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem 2rem;background:var(--paper2);overflow:auto}
+.flip .front{background:linear-gradient(135deg,var(--paper),var(--rose-l))}
 .flip .front b{font-family:'Fraunces',serif;font-size:clamp(1.4rem,4vw,2.1rem);color:var(--mauve)}
-.flip .back{transform:rotateY(180deg);background:linear-gradient(135deg,#fff,var(--mauve-l));font-size:1.05rem}
+.flip .back{transform:rotateY(180deg);background:linear-gradient(135deg,var(--paper),var(--mauve-l));font-size:1.05rem}
 .flip .hint{position:absolute;bottom:.7rem;font-size:.8rem;color:var(--muted)}
 .fcbtns{display:flex;gap:1rem;justify-content:center;margin:1.2rem 0}
 .btn.ko{background:var(--no-l);color:var(--no);border-color:var(--no);box-shadow:3px 3px 0 var(--no)}
 .btn.okb{background:var(--ok-l);color:var(--ok);border-color:var(--ok);box-shadow:3px 3px 0 var(--ok)}
 .demolist{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:1.4rem}
-.dcard{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
+.dcard{font:inherit;text-align:left;background:var(--paper2);border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
 .dcard:hover{border-color:var(--mauve)}.dcard.on{border-color:var(--rose);box-shadow:4px 4px 0 var(--rose)}
 .dcard b{display:block;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.3}
 .dcard .st{font-size:.8rem;color:var(--muted)}
 .enonce{background:var(--mauve-l);border-radius:14px;padding:.8rem 1.1rem;margin:.6rem 0 1rem}
 .proof{counter-reset:st;margin:.8rem 0}
-.proof .ln{position:relative;padding:.45rem .8rem .45rem 2.6rem;margin:.35rem 0;border-radius:12px;background:#fffaff;border:1px solid var(--line);animation:fade .25s}
+.proof .ln{position:relative;padding:.45rem .8rem .45rem 2.6rem;margin:.35rem 0;border-radius:12px;background:var(--paper2);border:1px solid var(--line);animation:fade .25s}
 .proof .ln::before{counter-increment:st;content:counter(st);position:absolute;left:.7rem;top:.5rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--rose);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
 .choices{display:grid;gap:.6rem;margin:.8rem 0}
-.choice{font:inherit;text-align:left;padding:.7rem 1rem;border:2px dashed var(--mauve);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.choice{font:inherit;text-align:left;padding:.7rem 1rem;border:2px dashed var(--mauve);border-radius:14px;background:var(--paper2);cursor:pointer;color:var(--ink)}
 .choice:hover{background:var(--mauve-l);border-style:solid}
 .choice.bad{border-color:var(--no);background:var(--no-l);border-style:solid}.choice.good{border-color:var(--ok);background:var(--ok-l);border-style:solid}
 .blank{display:inline-block;min-width:4.5rem;border-bottom:3px solid var(--mauve);text-align:center;margin:0 .2rem;color:transparent}
 .blank.cur{border-color:var(--rose);background:var(--rose-l);border-radius:6px 6px 0 0;animation:pulse 1s infinite}
 .blank.done{color:var(--ok);border-color:var(--ok)}
-@keyframes pulse{50%{background:#fff}}
+@keyframes pulse{50%{background:var(--paper2)}}
 .death{background:var(--ink);color:#fff;border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center;animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .toggle{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer;user-select:none}
 .toggle input{width:1.2rem;height:1.2rem;accent-color:var(--no)}
 .win{background:var(--ok-l);color:var(--ok);border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center}
 input[type=range]{accent-color:var(--rose)}
-@media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:#fff}.card{box-shadow:none}}
+/* ---- feuilles A4 style LaTeX ---- */
+#annaleDoc{overflow-x:auto;padding-bottom:1rem}
+.sheet{background:#fff;color:#111;width:210mm;min-height:297mm;margin:0 auto 1.4rem;padding:14mm 17mm;box-shadow:0 10px 40px -10px #000;
+  font-family:KaTeX_Main,'Latin Modern Roman','Computer Modern',Georgia,serif;font-size:10.5pt;line-height:1.45;border-radius:2px}
+.sheet *{color:#111!important;background:none!important;border-color:#111!important;box-shadow:none!important}
+.sheet .katex{font-size:1.08em}
+.sheet .shd{display:flex;justify-content:space-between;font-size:9.5pt;line-height:1.25;border-bottom:.6pt solid #111;padding-bottom:3px;margin-bottom:6mm}
+.sheet .sc{font-variant:small-caps}
+.sheet .exh{font-family:inherit;font-size:14pt;font-weight:bold;margin:2mm 0 3mm;color:#111}
+.sheet p{margin:1.5mm 0}
+.sheet ol.qs{padding-left:7mm;margin:2mm 0}.sheet ol.qs>li{margin:2mm 0}.sheet ol.sq{padding-left:7mm}.sheet ol.sq>li{margin:1.5mm 0}
+.sheet .dots{margin:1mm 0 3mm}.sheet .dots i{display:block;height:6.5mm;border-bottom:1.2pt dotted #555!important}
+.sheet h4{font-family:inherit;font-size:11pt;border:none;margin:3mm 0 1mm;padding:0}
+.sheet .esp{border:none;padding:0;margin:1mm 0}
+.sheet .verdict{padding:0;font-weight:bold}
+.sheet .muted{font-size:inherit}
+.sheet .exco{margin-top:4mm;padding-top:2mm;border-top:.6pt dashed #888}
+.sheet .cot{font-weight:bold;font-size:11pt;margin-bottom:1mm;text-decoration:underline}
+.sheet .cortitle{text-align:center;font-size:17pt;font-weight:bold;margin:4mm 0 8mm}
+.sheet.cover{text-align:left}
+.sheet .ct{text-align:center;font-size:24pt;margin-top:8mm}.sheet .ct2{text-align:center;font-size:24pt;margin-top:8mm}
+.sheet .ct3{text-align:center;font-size:17pt;font-weight:bold;margin-top:9mm}.sheet .ct4{text-align:center;font-size:14pt;font-weight:bold;margin-top:6mm}
+.sheet .who{margin-top:16mm;font-size:13pt;font-weight:bold}.sheet .who p{margin:0 0 11mm}
+.sheet .note{font-size:22pt;margin:12mm 0 5mm}
+.sheet .consignes{margin-top:22mm;border-top:.8pt solid #111;border-bottom:.8pt solid #111;padding:2mm 0}
+.sheet .cst{font-size:15pt;margin-bottom:1mm}.sheet .consignes ul{margin:0;padding-left:6mm;list-style:'— '}
+@page{size:A4;margin:12mm 0 14mm;@bottom-center{content:counter(page);font-family:KaTeX_Main,serif;font-size:10pt}}
+/* ---- téléphone / tablette ---- */
+nav.tabs .in{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs button{scroll-snap-align:start}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.demolist{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+@media (max-width:900px){.sheet{transform-origin:top left}}
+@media (max-width:640px){
+  body{font-size:16px}
+  header{padding:1.2rem 1rem .3rem}
+  main{padding:1rem .75rem 4rem}
+  .card{padding:1rem .9rem;border-radius:14px}
+  h2{font-size:1.6rem}
+  .katex-display{font-size:.92em}
+  .mgrid{padding:.4rem .6rem}
+  .mgrid input{width:3.3rem;padding:.35rem .2rem;font-size:16px}
+  .inp{font-size:16px}
+  .flip .in{min-height:340px}
+  .flip .f{padding:1.2rem}
+  .fcbtns .btn{flex:1}
+  .row .btn{flex:1 1 auto}
+  .proof .ln{padding-left:2.3rem}
+  .qcm .opts{grid-template-columns:1fr}
+}
+@media (hover:none){.btn:hover,.dcard:hover{transform:none}}
+@media print{
+  :root{color-scheme:light;background:#fff!important}
+  body.pa header,body.pa nav.tabs,body.pa .actl,body.pa section.tab:not(#annales){display:none!important}
+  body.pa section#annales{display:block!important;animation:none}
+  body.pa main{padding:0;max-width:none;margin:0}
+  body.pa{background:#fff!important;background-image:none!important}
+  body.pa #annaleDoc{overflow:visible}
+  body.pa .sheet{zoom:1!important;width:auto;min-height:0;margin:0;padding:0 17mm;box-shadow:none;break-after:page;transform:none!important}
+  body.pa .sheet:last-child{break-after:auto}
+}
+@media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:var(--paper2)}.card{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -148,6 +212,7 @@ input[type=range]{accent-color:var(--rose)}
   <button data-t="qcm">⑥ QCM</button>
   <button data-t="defs">⑦ Définitions</button>
   <button data-t="demos">⑧ Corner démos</button>
+  <button data-t="annales">⑨ Annales</button>
 </div></nav>
 <main>
 
@@ -185,7 +250,7 @@ input[type=range]{accent-color:var(--rose)}
         <label class="muted">Déformation de la grille : <input type="range" id="vizT" min="0" max="1" step="0.01" value="1"></label>
         <div class="row"><button class="btn sm v" id="vizSnap">Placer v sur un vecteur propre</button></div>
         <div class="status" id="vizStatus"></div>
-        <div class="legend" style="margin-top:.6rem"><span><i style="background:#2b1838"></i>v</span><span><i style="background:#d6336c"></i>Av</span><span><i style="background:#1f9d6b"></i>droites propres</span></div>
+        <div class="legend" style="margin-top:.6rem"><span><i style="background:#f2e8fb"></i>v</span><span><i style="background:#ff5c93"></i>Av</span><span><i style="background:#45d49b"></i>droites propres</span></div>
         <div id="vizInfo" class="muted" style="margin-top:.6rem"></div>
       </div>
     </div>
@@ -377,6 +442,22 @@ input[type=range]{accent-color:var(--rose)}
   </div>
   <div class="demolist" id="demoList"></div>
   <div id="demoBox"></div>
+</section>
+
+<!-- ============ ANNALES ============ -->
+<section class="tab" id="annales">
+  <div class="actl">
+  <h2>Générateur d'annales</h2>
+  <div class="card lines">
+    <p>Un examen B6/AL complet, sur le modèle des sujets 2023 → 2025 : 6 exercices, 40 points, 3 heures.</p>
+    <p>Bouton PDF → la fenêtre d'impression s'ouvre → choisis <b>« Enregistrer au format PDF »</b>.</p>
+    <p class="muted">Sur iPhone/iPad : Partager → Imprimer → pince l'aperçu pour l'ouvrir en PDF.</p>
+    <div class="row"><button class="btn p" id="annNew">🎲 Nouvelle annale</button><label class="muted">Année : <input class="inp" id="annY" value="2026" inputmode="numeric"></label></div>
+    <div class="row"><span class="sub" style="margin:0" id="annMode"><button data-m="suj" class="on">Sujet</button><button data-m="cor">Corrigé</button></span></div>
+    <div class="row"><button class="btn v" id="annPdfS">📄 PDF du sujet</button><button class="btn v" id="annPdfC">📄 PDF du corrigé</button></div>
+  </div>
+  </div>
+  <div id="annaleDoc"></div>
 </section>
 
 <!-- ============ QCM ============ -->
@@ -766,7 +847,7 @@ const ANN={'2023A':[[2,-4,1],[0,-2,1],[4,-5,0]],'2023B':[[2,5,5],[-5,-8,-5],[5,5
 
 /* ---------- onglets ---------- */
 function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));
-  try{history.replaceState(null,'','#'+t)}catch(e){} if(t==='comprendre')drawViz();}
+  try{history.replaceState(null,'','#'+t)}catch(e){} if(t==='comprendre')drawViz();if(t==='annales')fitSheets();}
 $$('#tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);window.scrollTo({top:0})});
 
 /* ---------- visualisation 2x2 ---------- */
@@ -781,19 +862,19 @@ function drawViz(){
   const m=[1-t+t*a,t*b,t*c,1-t+t*d];const S=([x,y])=>[O+U*x,O-U*y];
   const ap=([x,y],M=m)=>[M[0]*x+M[1]*y,M[2]*x+M[3]*y];
   // grille fixe légère
-  cx.strokeStyle='#f3e8f6';cx.lineWidth=1;for(let i=-6;i<=6;i++){cx.beginPath();cx.moveTo(...S([i,-6]));cx.lineTo(...S([i,6]));cx.moveTo(...S([-6,i]));cx.lineTo(...S([6,i]));cx.stroke()}
+  cx.strokeStyle='#241a33';cx.lineWidth=1;for(let i=-6;i<=6;i++){cx.beginPath();cx.moveTo(...S([i,-6]));cx.lineTo(...S([i,6]));cx.moveTo(...S([-6,i]));cx.lineTo(...S([6,i]));cx.stroke()}
   // grille transformée
-  cx.strokeStyle='#c9a6dd';cx.lineWidth=1;for(let i=-8;i<=8;i++){cx.beginPath();cx.moveTo(...S(ap([i,-8])));cx.lineTo(...S(ap([i,8])));cx.moveTo(...S(ap([-8,i])));cx.lineTo(...S(ap([8,i])));cx.stroke()}
-  cx.strokeStyle='#2b183855';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,O);cx.lineTo(W,O);cx.moveTo(O,0);cx.lineTo(O,W);cx.stroke();
+  cx.strokeStyle='#5b3f7a';cx.lineWidth=1;for(let i=-8;i<=8;i++){cx.beginPath();cx.moveTo(...S(ap([i,-8])));cx.lineTo(...S(ap([i,8])));cx.moveTo(...S(ap([-8,i])));cx.lineTo(...S(ap([8,i])));cx.stroke()}
+  cx.strokeStyle='#f2e8fb66';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,O);cx.lineTo(W,O);cx.moveTo(O,0);cx.lineTo(O,W);cx.stroke();
   // droites propres
-  const E=eig2(a,b,c,d);cx.setLineDash([7,6]);cx.strokeStyle='#1f9d6b';cx.lineWidth=2.2;
+  const E=eig2(a,b,c,d);cx.setLineDash([7,6]);cx.strokeStyle='#45d49b';cx.lineWidth=2.2;
   E.forEach(({v})=>{cx.beginPath();cx.moveTo(...S([-8*v[0],-8*v[1]]));cx.lineTo(...S([8*v[0],8*v[1]]));cx.stroke()});cx.setLineDash([]);
   const arrow=(p,col,w=3)=>{const [x0,y0]=S([0,0]),[x1,y1]=S(p);cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();
     const an=Math.atan2(y1-y0,x1-x0);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1-12*Math.cos(an-.4),y1-12*Math.sin(an-.4));cx.lineTo(x1-12*Math.cos(an+.4),y1-12*Math.sin(an+.4));cx.fill()};
   const Av=ap(vv,[a,b,c,d]);
-  arrow(Av,'#d6336c',4);arrow(vv,'#2b1838',3);
-  cx.font='bold 16px Atkinson Hyperlegible, sans-serif';cx.fillStyle='#2b1838';cx.fillText('v',...S([vv[0]*1.08+.1,vv[1]*1.08+.1]));
-  cx.fillStyle='#d6336c';cx.fillText('Av',...S([Av[0]*1.05+.1,Av[1]*1.05+.15]));
+  arrow(Av,'#ff5c93',4);arrow(vv,'#f2e8fb',3);
+  cx.font='bold 16px Atkinson Hyperlegible, sans-serif';cx.fillStyle='#f2e8fb';cx.fillText('v',...S([vv[0]*1.08+.1,vv[1]*1.08+.1]));
+  cx.fillStyle='#ff5c93';cx.fillText('Av',...S([Av[0]*1.05+.1,Av[1]*1.05+.15]));
   const cross=vv[0]*Av[1]-vv[1]*Av[0];const nv=Math.hypot(...vv),na=Math.hypot(...Av);const st=$('#vizStatus');
   if(nv>.05&&(na<1e-6||Math.abs(cross)<0.04*nv*Math.max(na,.3))){const l=na<1e-6?0:(vv[0]*Av[0]+vv[1]*Av[1])/(nv*nv);
     st.className='status hit';st.innerHTML='🎯 v est un vecteur propre ! '+im('Av = '+(Math.abs(l-Math.round(l))<.02?Math.round(l):l.toFixed(2))+'\\,v');}
@@ -925,8 +1006,8 @@ function exSuite(){
   const v=diff?'(t)':'_n';
   const en2=`<ol class="qs"><li>Déterminer ${im('f\\in\\mathcal{L}(\\mathbb{R}^2)')} telle que ${im(diff?"u'(t) = f(u(t))":'u_{n+1} = f(u_n)')}, et sa matrice ${im('A')} dans la base canonique.</li>
    <li>On considère la base ${im("\\mathcal{B}' = (\\varepsilon_1 = "+texVec(e1)+',\\ \\varepsilon_2 = '+texVec(e2)+')')}.
-   <br>(a) Donner la matrice de passage ${im('P')}. &nbsp;(b) Trouver les coordonnées de ${im(diff?'u(0)':'u_0')} dans ${im("\\mathcal{B}'")}. &nbsp;(c) Donner la matrice ${im("A'")} de ${im('f')} dans ${im("\\mathcal{B}'")}.
-   <br>(d) Relation matricielle entre ${im(diff?"X_2'(t)":"X'_{n+1}")} et ${im(diff?'X_2(t)':"X'_n")}. &nbsp;(e) En déduire ${im("x'"+v)} et ${im("y'"+v)}. &nbsp;(f) En déduire ${im('x'+v)} et ${im('y'+v)}.${diff?'':' &nbsp;(g) Les suites convergent-elles ?'}</li></ol>`;
+   <ol type="a" class="sq"><li>Donner la matrice de passage ${im('P')} de la base canonique à ${im("\\mathcal{B}'")}.</li><li>Trouver les coordonnées de ${im(diff?'u(0)':'u_0')} dans ${im("\\mathcal{B}'")}.</li><li>Donner la matrice ${im("A'")} de ${im('f')} dans ${im("\\mathcal{B}'")} au départ et à l'arrivée.</li>
+   <li>Trouver une relation matricielle donnant ${im(diff?"X_2'(t)":"X'_{n+1}")} en fonction de ${im(diff?'X_2(t)':"X'_n")}.</li><li>En déduire ${im("x'"+v)} et ${im("y'"+v)}.</li><li>En déduire ${im('x'+v)} et ${im('y'+v)}.</li>${diff?'':'<li>Les suites '+im('(x_n)')+' et '+im('(y_n)')+' sont-elles convergentes ?</li>'}</ol></li></ol>`;
   const Pi=minv(P);const Ae1=mvec(A,e1),Ae2=mvec(A,e2);
   const xp=diff?"x_2(t)":"x'_n",yp=diff?"y_2(t)":"y'_n";
   const tX=[termTex(P[0][0].mul(X0[0]),l1,diff?'t':'n'),termTex(P[0][1].mul(X0[1]),l2,diff?'t':'n')];
@@ -991,7 +1072,7 @@ const qUpd=()=>$('#qcmScore').textContent=`Score : ${qOK} / ${qDone}  (sur ${QCM
 $('#qcmReset').onclick=buildQCM;
 
 /* ---------- init ---------- */
-function init(){renderMath(document.body);initDefsDemos();buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
+function init(){renderMath(document.body);initDefsDemos();annInit();buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
   const h=location.hash.slice(1);if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
 
 
@@ -1222,6 +1303,126 @@ function winHTML(){return `<div class="win">🏆 Démo ${st.err===0?'parfaite':'
 function winBind(m){if(st.err===0){mast[D.id]=mast[D.id]||{};mast[D.id][m]=true;if(sudden)mast[D.id].sudden=true;saveM();demoList()}
   $('#dAgain').onclick=()=>{st.opts=null;demoStart()};$('#dNextDemo').onclick=()=>{const i=DEMOS.indexOf(D);D=DEMOS[(i+1)%DEMOS.length];demoList();demoOpen()};}
 function initDefsDemos(){deckBtns();fcStart();D=DEMOS[0];demoList();demoOpen();}
+
+/* ================= GENERATEUR D'ANNALES ================= */
+const polyOf=v=>ptex(v);
+function exAppli(){
+  const T=pick(['eval3','eval2','endo']);const E=[[1,0,0],[0,1,0],[0,0,1]].map(r=>r.map(x=>q(x)));
+  const fEval=a=>({tex:`P(${a})`,f:c=>c[0].add(c[1].mul(a)).add(c[2].mul(a*a))});
+  const fDer=b=>({tex:`P'(${b})`,f:c=>c[1].add(c[2].mul(2*b))});
+  const fInt=b=>({tex:`\\int_0^{${b}} P(x)\\,\\mathrm{d}x`,f:c=>c[0].mul(b).add(c[1].mul(q(b*b,2))).add(c[2].mul(q(b*b*b,3)))});
+  let A,fdef,cols,arr,title,isEndo=T==='endo',ea,ec;
+  for(let t=0;t<500;t++){
+    if(isEndo){ea=pick([-1,1,2,-2]);ec=pick([0,1,2]);
+      const img=c=>[c[1].mul(-ea).sub(c[0].mul(ec)),c[1].sub(c[2].mul(2*ea)).sub(c[1].mul(ec)),c[2].mul(2).sub(c[2].mul(ec))];
+      cols=E.map(img);A=tr(cols);
+      fdef=`f:\\left\\{\\begin{array}{rcl}\\mathbb{R}_2[X]&\\longrightarrow&\\mathbb{R}_2[X]\\\\ P&\\longmapsto&(X ${ea<0?'+ '+(-ea):'- '+ea})P' ${ec?'- '+(ec===1?'':ec)+'P':''}\\end{array}\\right.`;
+      arr='\\mathbb{R}_2[X]';title='étude d\'un endomorphisme';}
+    else{const k=T==='eval3'?3:2;const used=new Set();const comps=[];
+      while(comps.length<k){const ty=pick(T==='eval2'?['e','e','d','i']:['e','e','d']);const a=ty==='i'?pick([1,2,3]):pick([-1,0,1,2]);const key=ty+a;if(used.has(key))continue;used.add(key);
+        comps.push(ty==='e'?fEval(a):ty==='d'?fDer(a):fInt(a));}
+      cols=E.map(c=>comps.map(g=>g.f(c)));A=tr(cols);
+      arr='\\mathbb{R}^'+k;fdef=`f:\\left\\{\\begin{array}{rcl}\\mathbb{R}_2[X]&\\longrightarrow&\\mathbb{R}^${k}\\\\ P&\\longmapsto&\\Big(${comps.map(g=>g.tex).join(',\\ ')}\\Big)\\end{array}\\right.`;
+      title='étude d\'une application linéaire';}
+    const r=rref(A.map(row=>({c:row,r:[q(0)]}))).piv.length;if(r>=2&&maxAbs(A)<=9)break;
+  }
+  const P0=[q(ri(-2,2)),q(ri(-2,2)),q(ri(1,2))];const tg=mvec(A,P0);
+  const tgTex=isEndo?ptex(tg):texVec(tg);
+  const en=`<p>Considérons l'application linéaire</p>${dm(fdef)}
+   <ol class="qs"><li>Donner la matrice ${im('A')} de ${im('f')} dans les bases canoniques (${im('(1,X,X^2)')} au départ${isEndo?' et à l\'arrivée':''}).</li>
+   <li>Déterminer une base de ${im('\\mathrm{Ker}(f)')} et en déduire sa dimension.</li>
+   <li>Déterminer une base de ${im('\\mathrm{Im}(f)')} et en déduire le rang de ${im('f')}.</li>
+   <li>Énoncer le théorème du rang et vérifier que vos résultats sont compatibles avec ce théorème.</li>
+   <li>Trouver l'ensemble ${im('S')} de tous les polynômes ${im('P\\in\\mathbb{R}_2[X]')} tels que ${im('f(P) = '+tgTex)}.</li></ol>`;
+  const P=['1','X','X^2'];
+  let co=`<p><b>1.</b></p>${dm('\\begin{array}{l}'+P.map((p,j)=>'f('+p+') = '+(isEndo?ptex(cols[j]):texVec(cols[j]))).join('\\\\')+'\\end{array}\\quad\\Longrightarrow\\quad A = '+texM(A))}`;
+  const K=kernelHTML(A,['a','b','c'],'K');
+  co+=`<p><b>2.</b> Soit ${im('P = a + bX + cX^2\\in\\mathbb{R}_2[X]')}. ${im('P\\in\\mathrm{Ker}(f)\\iff f(P) = 0\\iff A\\begin{pmatrix}a\\\\b\\\\c\\end{pmatrix} = 0')}. On note ${im('K')} l'ensemble des ${im('(a,b,c)')} solutions :</p>${K.html}`;
+  const dk=K.basis.length;
+  co+=dk?`<p>Donc ${im('\\mathrm{Ker}(f) = \\mathrm{Vect}\\left('+K.basis.map(v=>polyOf(v)).join(',\\ ')+'\\right)')}. Famille ${dk===1?'d\'un seul vecteur non nul':'de vecteurs non colinéaires'}, donc libre : c'est une base, et ${im('\\dim(\\mathrm{Ker}(f)) = '+dk)}.</p>`
+     :`<p>Donc ${im('\\mathrm{Ker}(f) = \\{0_{\\mathbb{R}_2[X]}\\}')} et ${im('\\dim(\\mathrm{Ker}(f)) = 0')}.</p>`;
+  const {piv}=rref(A.map(row=>({c:row,r:[q(0)]})));const pc=piv.map(p=>p.col);const rg=pc.length;
+  const ct=j=>isEndo?ptex(cols[j]):texVec(cols[j]);
+  co+=`<p><b>3.</b> ${im('\\mathrm{Im}(f) = \\mathrm{Vect}\\big(f(1),f(X),f(X^2)\\big)')} (colonnes de ${im('A')}).</p>`;
+  if(dk){const v=K.basis[0];co+=`<p>D'après la question 2 : ${im(lin(v,['f(1)','f(X)','f(X^2)'])+' = 0')}, donc on peut retirer ${im('f('+P[[0,1,2].find(j=>!pc.includes(j))]+')')}.</p>`}
+  co+=`<p>${im('\\mathrm{Im}(f) = \\mathrm{Vect}\\left('+pc.map(ct).join(',\\ ')+'\\right)')}, famille ${rg===1?'d\'un vecteur non nul':rg===2?'de deux vecteurs non colinéaires':'libre ('+im('\\det A = '+det(A).tex()+'\\neq0')+')'} : c'est une base. ${im('\\mathrm{rg}(f) = '+rg)}.${(!isEndo&&rg===A.length)?' Donc '+im('\\mathrm{Im}(f) = '+arr)+'.':''}</p>`;
+  co+=`<p><b>4.</b> Théorème du rang : ${im('\\dim(\\mathbb{R}_2[X]) = \\dim(\\mathrm{Ker}(f)) + \\mathrm{rg}(f)')}. Ici ${im('3 = '+dk+' + '+rg)}. ✔</p>`;
+  const rows=A.map((row,i)=>({c:row,r:[tg[i]]}));const RR=rref(rows);const part=[q(0),q(0),q(0)];RR.piv.forEach(({row,col})=>part[col]=RR.R[row].r[0]);
+  co+=`<p><b>5.</b> Avec ${im('P = a+bX+cX^2')} : ${im('f(P) = '+tgTex+'\\iff A\\begin{pmatrix}a\\\\b\\\\c\\end{pmatrix} = '+texCol(tg))}</p>${solveHTML(A,tg,['a','b','c'])}`;
+  co+=`<p>${im('S = \\left\\{'+(dk?polyOf(part)+' + \\lambda\\left('+polyOf(K.basis[0])+'\\right),\\ \\lambda\\in\\mathbb{R}':polyOf(part))+'\\right\\}')}${dk?' (une solution particulière + le noyau)':''}.</p>`;
+  return {t:title,pts:6,en,co,dots:6};
+}
+function exProj(){
+  let P;do{P=randUni(3,2)}while(P.flat().filter(x=>x.z()).length>3);
+  const C=tr(P);const dF=pick([1,2]);const Fb=C.slice(0,dF),Gb=C.slice(dF);const V=['x','y','z'];
+  const eqs=b=>{if(b.length===2){const [u,v]=b;return [intScale([u[1].mul(v[2]).sub(u[2].mul(v[1])),u[2].mul(v[0]).sub(u[0].mul(v[2])),u[0].mul(v[1]).sub(u[1].mul(v[0]))])]}
+    const kb=kernelHTML([b[0]],V,'L').basis;return [intScale(kb[0]),intScale(kb[0].map((x,i)=>x.add(kb[1][i])))]};
+  const eF=eqs(Fb),eG=eqs(Gb);
+  const setTex=(N,e)=>N+' = \\left\\{(x,y,z)\\in E,\\ '+(e.length===1?lin(e[0],V)+' = 0':texSys(e.map(c=>({c,r:[q(0)]})),V,['']))+'\\right\\}';
+  const en=`<p>On se place dans l'espace vectoriel ${im('E = \\mathbb{R}^3')} muni de sa base canonique ${im('\\mathcal{B}')}. On considère les sous-espaces vectoriels</p>${dm(setTex('F',eF)+'\\qquad\\text{et}\\qquad '+setTex('G',eG))}
+   <ol class="qs"><li>Trouver une base de ${im('F')} et une base de ${im('G')}.</li><li>Montrer que ${im('E = F\\oplus G')}.</li>
+   <li>D'après la question précédente, pour tout ${im('w\\in E')}, il existe un unique ${im('(u,v)\\in F\\times G')} tel que ${im('w = u+v')}. Considérons l'endomorphisme ${im('p : w\\longmapsto v')}.
+   <ol type="a" class="sq"><li>Supposons que ${im('w\\in F')}. Que vaut alors ${im('p(w)')} ? Justifier.</li><li>Supposons que ${im('w\\in G')}. Que vaut alors ${im('p(w)')} ? Justifier.</li>
+   <li>Soit ${im("\\mathcal{B}'")} la base de ${im('E')} obtenue par concaténation des bases de ${im('F')} et de ${im('G')} trouvées à la question 1. Déterminer la matrice ${im("A'")} de ${im('p')} dans ${im("\\mathcal{B}'")} au départ et à l'arrivée.</li>
+   <li>Soit ${im('A')} la matrice de ${im('p')} dans la base canonique. Donner la relation matricielle qui permet de calculer ${im('A')}. <b>On ne demande pas de faire le calcul de ${im('A')}.</b></li></ol></li></ol>`;
+  const KF=kernelHTML(eF,V,'F'),KG=kernelHTML(eG,V,'G'),KI=kernelHTML([...eF,...eG],V,'F\\cap G');
+  const bF=KF.basis,bG=KG.basis;const ep=['\\varepsilon_1','\\varepsilon_2','\\varepsilon_3'];
+  const nmF=bF.map((v,i)=>ep[i]+'='+texVec(v)),nmG=bG.map((v,i)=>ep[i+dF]+'='+texVec(v));
+  const why=n=>n===1?'Elle est libre (un seul vecteur, non nul)':'Elle est libre (deux vecteurs non colinéaires)';
+  let co=`<p><b>1.</b> • Base de ${im('F')} :</p>${KF.html}<p>La famille ${im('('+nmF.join(',\\ ')+')')} est génératrice de ${im('F')}. ${why(dF)}. C'est donc une base de ${im('F')}.</p>
+   <p>• Base de ${im('G')} :</p>${KG.html}<p>La famille ${im('('+nmG.join(',\\ ')+')')} est génératrice de ${im('G')}. ${why(3-dF)}. C'est donc une base de ${im('G')}.</p>
+   <p><b>2.</b> Il faut montrer que ${im('F\\cap G = \\{0_E\\}')} et que ${im('F+G = E')}.</p><p>• ${im('F\\cap G')} : soit ${im('u = (x,y,z)\\in F\\cap G')}, ses coordonnées vérifient les équations de ${im('F')} et de ${im('G')} :</p>${KI.html}
+   <p>• Comme ${im('F\\cap G = \\{0_E\\}')} : ${im('\\dim(F+G) = \\dim(F)+\\dim(G) = '+dF+' + '+(3-dF)+' = 3')}. Or ${im('F+G\\subset E')} et ${im('\\dim(F+G) = \\dim(E)')}, donc ${im('F+G = E')}.</p>
+   <p><b>3.(a)</b> Si ${im('w\\in F')}, alors ${im('w = \\underbrace{w}_{\\in F} + \\underbrace{0_E}_{\\in G}')}, donc ${im('u = w')}, ${im('v = 0_E')} et ${im('p(w) = 0_E')}.</p>
+   <p><b>(b)</b> Si ${im('w\\in G')}, alors ${im('w = \\underbrace{0_E}_{\\in F} + \\underbrace{w}_{\\in G}')}, donc ${im('p(w) = w')}.</p>`;
+  const Bp=[...bF,...bG];const Ap=ident(3).map((r,i)=>r.map((x,j)=>i===j&&i>=dF?q(1):q(0)));const PP=tr(Bp);
+  co+=`<p><b>(c)</b> ${im("\\mathcal{B}' = ("+ep.join(',')+')')}. Les ${dF} premiers vecteurs sont dans ${im('F')} (image ${im('0_E')}), les autres dans ${im('G')} (image eux-mêmes) :</p>${dm("A' = "+texM(Ap))}
+   <p><b>(d)</b> ${im("A' = P^{-1}AP")} avec ${im('P = '+texM(PP))}, donc ${im("A = PA'P^{-1}")}.</p><p class="muted">(Pour vérifier chez toi : ${im('A = '+texM(mmul(mmul(PP,Ap),minv(PP))))}.)</p>`;
+  return {t:'construction d\'un projecteur',pts:6.5,en,co,dots:7};
+}
+function exDemoA(){const d=pick(DEMOS);
+  return {t:'une démonstration de cours',pts:6,en:`<p>${d.en}</p><p>Démontrer ce résultat.</p>`,co:d.steps.map(s=>'<p>'+fill(s)+'</p>').join(''),dots:26};}
+let ANNALE=null;
+const romanNo=['','1','2','3','4','5','6'];
+function genAnnale(){
+  const e1=exFamille(),e5=exSuite(),e6=exDiag();
+  e1.t='famille de vecteurs';e1.dots=7;
+  e5.t=e5.t.includes('différentiel')?'résolution d\'un système différentiel':'une suite vectorielle';e5.dots=4;
+  e6.t='diagonalisation de matrices carrées';e6.dots=24;
+  ANNALE=[e1,exAppli(),exDemoA(),exProj(),e5,e6];
+}
+function annHead(Y,cor){return `<div class="shd"><div><b>Mathématiques – ${cor?'Corrigé examen AL':'AL'}</b><br><span class="sc">Bimestre 6 – décembre ${Y}</span></div><div style="text-align:right"><b>S3 ${Y}</b><br><span class="sc">Epita</span></div></div>`}
+function renderAnnale(mode){
+  if(!ANNALE)genAnnale();const Y=$('#annY').value||'2026';const cor=mode==='cor';
+  let h='';
+  if(!cor)h+=`<div class="sheet cover"><div class="ct">EPITA</div><div class="ct2">Mathématiques</div><div class="ct3">Examen AL (Algèbre Linéaire)</div><div class="ct4">Décembre ${Y}</div><div class="ct4">Durée : 3 heures</div>
+    <div class="who"><p>Nom :</p><p>Prénom :</p><p>Classe :</p></div><div class="note">NOTE :</div>
+    <p><b>Le barème est sur 40 points. La note se ramène à une note sur 20 par une simple division par 2.</b></p>
+    <div class="consignes"><div class="cst">Consignes :</div><ul><li>Lire l'énoncé entier avant de commencer. Il y a en tout 6 exercices.</li><li>Documents et calculatrices interdits.</li><li>Répondre directement sur les feuilles jointes, dans les espaces prévus. Aucune autre feuille ne sera corrigée.</li><li>Ne pas écrire au crayon de papier.</li></ul></div></div>`;
+  ANNALE.forEach((e,i)=>{
+    h+=`<div class="sheet">${annHead(Y,cor)}${cor&&i===0?'<div class="cortitle">Examen B6/AL : corrigé</div>':''}<h3 class="exh">Exercice ${i+1} : ${e.t} (${String(e.pts).replace('.',',')} points)</h3><div class="exen">${e.en}</div>${cor?'<div class="exco"><div class="cot">Corrigé</div>'+e.co+'</div>':''}</div>`;});
+  const doc=$('#annaleDoc');doc.innerHTML=h;doc.querySelectorAll('details').forEach(d=>d.open=true);
+  if(!cor)ANNALE.forEach((e,i)=>{const sh=doc.querySelectorAll('.sheet:not(.cover)')[i];const en=sh.querySelector('.exen');
+    const leaves=[...en.querySelectorAll('li')].filter(li=>!li.querySelector('ol'));const n=e.dots||6;
+    const dots=k=>'<div class="dots">'+'<i></i>'.repeat(k)+'</div>';
+    if(leaves.length)leaves.forEach(li=>li.insertAdjacentHTML('beforeend',dots(n)));else en.insertAdjacentHTML('beforeend',dots(n));});
+  renderMath(doc);fitSheets();
+}
+function fitSheets(){const doc=$('#annaleDoc');const W=doc.clientWidth;const mm=document.createElement('div');mm.style.width='210mm';doc.appendChild(mm);const sw=mm.getBoundingClientRect().width;mm.remove();
+  const z=Math.min(1,(W-4)/sw);doc.querySelectorAll('.sheet').forEach(s=>s.style.zoom=z<1?z:'');}
+window.addEventListener('resize',()=>{if($('#annales').classList.contains('on'))fitSheets()});
+let annMode='suj';
+function annInit(){
+  $$('#annMode button').forEach(b=>b.onclick=()=>{annMode=b.dataset.m;$$('#annMode button').forEach(x=>x.classList.toggle('on',x===b));renderAnnale(annMode)});
+  $('#annNew').onclick=()=>{ANNALE=null;renderAnnale(annMode)};
+  $('#annY').onchange=()=>renderAnnale(annMode);
+  const pr=m=>{annMode=m;$$('#annMode button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));renderAnnale(m);document.body.classList.add('pa');
+    const t=document.title;document.title=(m==='cor'?'Corrige-':'Sujet-')+'B6-AL-'+($('#annY').value||'2026');
+    setTimeout(()=>{window.print();},150);
+    const done=()=>{document.body.classList.remove('pa');document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);};
+  $('#annPdfS').onclick=()=>pr('suj');$('#annPdfC').onclick=()=>pr('cor');
+  renderAnnale('suj');
+}
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
