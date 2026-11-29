@@ -63,12 +63,27 @@ h1{
 .btn:nth-child(5){--c:var(--c5)}
 .btn:nth-child(6){--c:var(--c1)}
 .btn:nth-child(7){--c:var(--c2)}
+.bim{display:flex;gap:1rem;margin:0 0 2.2rem;flex-wrap:wrap;justify-content:center}
+.bim button{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.02em;
+  min-width:150px;padding:.9rem 2rem;border-radius:22px;border:3px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;
+  box-shadow:6px 6px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.bim button:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.bim button.on{background:var(--ink);color:var(--bg)}
+.bim small{display:block;font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:0;opacity:.75}
+.panel{display:none;width:100%;max-width:960px}.panel.on{display:block}
+.panel h2{font-family:'Bricolage Grotesque',sans-serif;font-size:1rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 1rem}
+#b6 .btn:nth-child(1){--c:var(--c5)}
 @media (prefers-reduced-motion:reduce){.btn,.btn svg{transition:none}}
 </style>
 </head>
 <body>
 <h1>Mes cours</h1>
-<p class="sub">Choisis une matière pour accéder au cours.</p>
+<p class="sub">Choisis ton bimestre, puis la matière.</p>
+<div class="bim" role="tablist">
+  <button data-b="b5">B5<small>Elec, physique, asm, THLR, C</small></button>
+  <button data-b="b6">B6<small>Maths AL</small></button>
+</div>
+<section class="panel" id="b5"><h2>Bimestre 5</h2>
 <nav class="grid">
   <a class="btn" href="elec_raph">ELEC RAPH<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="btn" href="elec_ryan">ELEC RYAN<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -78,5 +93,16 @@ h1{
   <a class="btn" href="pointeurs">LABO DES POINTEURS<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="btn" href="parsing">PARSING (KEPLER-7)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </nav>
+</section>
+<section class="panel" id="b6"><h2>Bimestre 6</h2>
+<nav class="grid">
+  <a class="btn" href="maths_al">MATHS AL<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</nav>
+</section>
+<script>
+function pick(b){document.querySelectorAll('.bim button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b));try{history.replaceState(null,'','#'+b)}catch(e){}}
+document.querySelectorAll('.bim button').forEach(x=>x.onclick=()=>pick(x.dataset.b));
+pick(location.hash==='#b5'?'b5':'b6');
+</script>
 </body>
 </html>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labo des Matrices · Maths AL (B6)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6fb; --paper:#ffffff; --ink:#2b1838; --muted:#7a6488;
+  --rose:#d6336c; --rose-l:#fde3ee; --mauve:#7b3fa8; --mauve-l:#efe4f8;
+  --line:#ead9ef; --ok:#1f9d6b; --ok-l:#e1f6ec; --no:#c92a4b; --no-l:#fde4e8;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:17px;line-height:1.65;
+  background-image:radial-gradient(circle at 0% 0%,#fbd3e6 0,transparent 35%),radial-gradient(circle at 100% 10%,#e4d2f6 0,transparent 35%);background-attachment:fixed}
+a{color:var(--mauve)}
+header{max-width:1100px;margin:0 auto;padding:2rem 1.25rem .5rem;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
+.back{font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.35rem .9rem;border-radius:99px;font-size:.9rem}
+.back:hover{background:var(--mauve);color:#fff}
+h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;margin:.4rem 0 0;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;padding:.6rem 1.25rem;display:flex;gap:.4rem;overflow-x:auto}
+nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.95rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.45rem 1rem;border-radius:99px;cursor:pointer}
+nav.tabs button:hover{color:var(--ink);background:var(--mauve-l)}
+nav.tabs button.on{background:var(--ink);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
+section.tab{display:none}section.tab.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-family:'Fraunces',serif;font-size:2rem;margin:.2rem 0 1rem;color:var(--mauve)}
+h3{font-family:'Fraunces',serif;font-size:1.35rem;margin:0 0 .6rem;color:var(--rose)}
+h4{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--mauve);margin:1.4rem 0 .4rem;padding-bottom:.2rem;border-bottom:2px dashed var(--line)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.5rem;margin:0 0 1.2rem;box-shadow:0 6px 24px -14px #7b3fa855}
+.grid2{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.lines p,.lines li{margin:.35rem 0}
+ul.lines{padding-left:1.1rem}
+.box{border-left:4px solid var(--rose);background:var(--rose-l);padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:.8rem 0}
+.box.m{border-color:var(--mauve);background:var(--mauve-l)}
+.trap{border-left:4px solid var(--no);background:var(--no-l);padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:.8rem 0}
+.muted{color:var(--muted);font-size:.93rem}
+.dm{overflow-x:auto;overflow-y:hidden;padding:.25rem 0}
+.katex-display{margin:.5rem 0}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:.5rem 1.1rem;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.p{background:var(--rose);color:#fff}.btn.v{background:var(--mauve);color:#fff}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0}
+.mgrid{display:inline-grid;gap:.4rem;padding:.6rem 1rem;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:14px}
+.mgrid input,.inp{font:inherit;width:4.2rem;text-align:center;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.mgrid input:focus,.inp:focus{outline:none;border-color:var(--rose)}
+.inp.wide{width:12rem}
+.out{margin-top:1rem}
+.verdict{font-weight:700;padding:.6rem 1rem;border-radius:12px;display:inline-block}
+.verdict.ok{background:var(--ok-l);color:var(--ok)}.verdict.no{background:var(--no-l);color:var(--no)}
+.fb{font-weight:700;margin:.4rem 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.esp{border:1px dashed var(--line);border-radius:14px;padding:.4rem 1rem;margin:.7rem 0}
+details.corr{margin-top:1rem;border:2px solid var(--mauve-l);border-radius:14px;padding:.3rem 1rem}
+details.corr>summary{cursor:pointer;font-weight:700;color:var(--mauve);padding:.4rem 0}
+details.corr[open]{background:#fffaff}
+.sub{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.sub button{font:inherit;font-weight:700;border:2px solid var(--mauve);color:var(--mauve);background:#fff;padding:.35rem .9rem;border-radius:99px;cursor:pointer}
+.sub button.on{background:var(--mauve);color:#fff}
+.step{display:flex;gap:1rem;align-items:flex-start;margin:.7rem 0}
+.step .n{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:700}
+canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);background:#fff;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.vizwrap{display:grid;gap:1.2rem;grid-template-columns:minmax(0,520px) 1fr;align-items:start}
+@media(max-width:820px){.vizwrap{grid-template-columns:1fr}}
+.status{font-weight:700;padding:.6rem 1rem;border-radius:12px;background:var(--mauve-l);min-height:3rem}
+.status.hit{background:var(--ok-l);color:var(--ok)}
+.legend span{display:inline-flex;align-items:center;gap:.35rem;margin-right:1rem;font-size:.9rem}
+.legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+.score{font-weight:700;color:var(--mauve)}
+.qcm .q{margin-bottom:1.4rem}
+.qcm .opts{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:.5rem 0}
+.qcm .opt{font:inherit;text-align:left;padding:.6rem .9rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:var(--ink)}
+.qcm .opt:hover{border-color:var(--mauve)}
+.qcm .opt.good{border-color:var(--ok);background:var(--ok-l)}.qcm .opt.bad{border-color:var(--no);background:var(--no-l)}
+.qcm .expl{display:none;font-size:.95rem}.qcm .answered .expl{display:block}
+.ex-title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.pts{font-size:.85rem;color:var(--muted);font-weight:700}
+ol.qs>li{margin:.45rem 0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:99px;background:var(--rose-l);color:var(--rose);margin-left:.4rem;vertical-align:middle}
+@media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../#b6">← Labo S3 · B6</a>
+    <div class="kicker" style="margin-top:1rem">Maths · Algèbre linéaire · Bimestre 6</div>
+    <h1>Labo des Matrices</h1>
+  </div>
+  <div class="muted" style="max-width:340px">Déterminants, inverse par système, diagonalisation. Tout est calculé en <b>fractions exactes</b>, avec la rédaction des corrigés EPITA.</div>
+</header>
+<nav class="tabs"><div class="in" id="tabs">
+  <button data-t="comprendre" class="on">① Comprendre</button>
+  <button data-t="cours">② Cours</button>
+  <button data-t="calc">③ Calculatrice</button>
+  <button data-t="train">④ Entraînement</button>
+  <button data-t="sujet">⑤ Sujet type</button>
+  <button data-t="qcm">⑥ QCM</button>
+</div></nav>
+<main>
+
+<!-- ============ COMPRENDRE ============ -->
+<section class="tab on" id="comprendre">
+  <h2>Diagonaliser, c'est quoi ?</h2>
+  <div class="card lines">
+    <p>Une matrice $A$ <b>transforme</b> les vecteurs : $v \mapsto Av$.</p>
+    <p>La plupart des vecteurs <b>changent de direction</b>.</p>
+    <p>Mais certains restent <b>sur leur droite</b> : ils sont juste étirés.</p>
+    <p>Pour eux : $Av = \lambda v$. On dit que $v$ est un <b>vecteur propre</b>, et $\lambda$ une <b>valeur propre</b>.</p>
+    <p>Si on trouve <b>assez</b> de vecteurs propres pour faire une base ($n$ en dimension $n$)…</p>
+    <p>… alors dans cette base, $A$ ne fait qu'étirer chaque axe : sa matrice est <b>diagonale</b>.</p>
+    <div class="box">$$A = PDP^{-1}$$ $P$ : les vecteurs propres en colonnes &nbsp;·&nbsp; $D$ : les valeurs propres sur la diagonale.</div>
+  </div>
+
+  <div class="card">
+    <h3>Joue avec : trouve les vecteurs qui ne tournent pas</h3>
+    <div class="vizwrap">
+      <canvas id="viz" width="520" height="520"></canvas>
+      <div>
+        <p class="muted">Clique / glisse dans le repère pour déplacer $v$. Tu vois $v$ (noir) et $Av$ (rose).</p>
+        <div class="row">
+          <span>$A =$</span>
+          <div class="mgrid" style="grid-template-columns:repeat(2,auto)" id="vizM">
+            <input value="1"><input value="-1"><input value="-1/2"><input value="3/2">
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn sm" data-viz="1,-1,-1/2,3/2">Exo 5 (2025)</button>
+          <button class="btn sm" data-viz="2,1,1,2">Symétrique</button>
+          <button class="btn sm" data-viz="1,1,0,1">Cisaillement</button>
+          <button class="btn sm" data-viz="0,-1,1,0">Rotation</button>
+        </div>
+        <label class="muted">Déformation de la grille : <input type="range" id="vizT" min="0" max="1" step="0.01" value="1"></label>
+        <div class="row"><button class="btn sm v" id="vizSnap">Placer v sur un vecteur propre</button></div>
+        <div class="status" id="vizStatus"></div>
+        <div class="legend" style="margin-top:.6rem"><span><i style="background:#2b1838"></i>v</span><span><i style="background:#d6336c"></i>Av</span><span><i style="background:#1f9d6b"></i>droites propres</span></div>
+        <div id="vizInfo" class="muted" style="margin-top:.6rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pourquoi c'est utile ?</h3>
+    <div class="lines">
+      <p>Calculer $A^n$ à la main : horrible.</p>
+      <p>Calculer $D^n$ : facile, on met chaque $\lambda$ à la puissance $n$.</p>
+      <p>Et $A^n = PD^nP^{-1}$.</p>
+      <p>C'est exactement ce qui sert dans l'exo <b>suite vectorielle</b> ($u_{n+1}=f(u_n)$) et <b>système différentiel</b> de l'exam.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>La recette de l'exam (exo 6, 8 points)</h3>
+    <div class="step"><div class="n">1</div><div>$P_A(X) = \det(A - XI_3)$ <b>sous forme factorisée</b> (astuce : une opération $C_1 \leftarrow C_1 + C_2$ qui fait apparaître un facteur commun).</div></div>
+    <div class="step"><div class="n">2</div><div>$\mathrm{Sp}(A)$ = racines, avec leurs multiplicités $m(\lambda)$.</div></div>
+    <div class="step"><div class="n">3</div><div>« $A$ diagonalisable <b>ssi</b> $\dim(E_\lambda) = m(\lambda)$ » pour la valeur propre double.</div></div>
+    <div class="step"><div class="n">4</div><div>$E_\lambda = \mathrm{Ker}(A-\lambda I_3)$ : on résout le système, on écrit $\mathrm{Vect}(\dots)$.</div></div>
+    <div class="step"><div class="n">5</div><div>Si ça marche : $P$ (vecteurs propres en colonnes) et $D$. Sinon : « $\dim(E_\lambda) < m(\lambda)$ donc pas diagonalisable ».</div></div>
+    <p class="muted">À chaque annale (2023, 2024, 2025) : deux matrices 3×3, <b>une</b> diagonalisable, <b>une</b> non, toujours avec une valeur propre double.</p>
+  </div>
+</section>
+
+<!-- ============ COURS ============ -->
+<section class="tab" id="cours">
+  <h2>Le cours, en court</h2>
+  <div class="grid2">
+  <div class="card lines">
+    <h3>Déterminant 2×2</h3>
+    <p>$$\begin{vmatrix} a & b \\ c & d\end{vmatrix} = ad - bc$$</p>
+    <p>« Diagonale ↘ moins diagonale ↙ ».</p>
+    <p>Exemple : $\begin{vmatrix} 2 & 1 \\ 3 & 4\end{vmatrix} = 8 - 3 = 5$.</p>
+  </div>
+  <div class="card lines">
+    <h3>Déterminant 3×3</h3>
+    <p><b>Développement</b> selon une ligne/colonne, signes $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$ :</p>
+    <p>$$\begin{vmatrix} a & b & c\\ d & e & f \\ g & h & i\end{vmatrix} = a\begin{vmatrix} e & f\\ h & i\end{vmatrix} - b\begin{vmatrix} d & f\\ g & i\end{vmatrix} + c\begin{vmatrix} d & e\\ g & h\end{vmatrix}$$</p>
+    <p><b>Sarrus</b> (3×3 seulement) : 3 diagonales ↘ − 3 diagonales ↙.</p>
+    <p>Choisis la ligne/colonne avec <b>le plus de 0</b>.</p>
+  </div>
+  <div class="card lines">
+    <h3>Opérations sur un déterminant</h3>
+    <p>$C_i \leftarrow C_i + kC_j$ (ou $L_i$) : <b>ne change pas</b> le det. ✔</p>
+    <p>Échanger deux lignes : det <b>change de signe</b>.</p>
+    <p>$L_i \leftarrow kL_i$ : det <b>multiplié par $k$</b>.</p>
+    <p>Facteur commun dans une colonne : on le <b>sort</b>.</p>
+    <p>Triangulaire : det = produit de la diagonale.</p>
+  </div>
+  <div class="card lines">
+    <h3>Propriétés</h3>
+    <p>$A$ inversible $\iff \det(A) \neq 0$.</p>
+    <p>$\det(AB) = \det(A)\det(B)$.</p>
+    <p>$\det(A^{-1}) = \dfrac{1}{\det A}$.</p>
+    <p>$0 \in \mathrm{Sp}(A) \iff A$ non inversible.</p>
+  </div>
+  <div class="card lines">
+    <h3>Inverse 2×2</h3>
+    <p>$$\begin{pmatrix} a & b \\ c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a\end{pmatrix}$$</p>
+    <p>On <b>échange</b> $a$ et $d$, on met des <b>moins</b> sur $b$ et $c$.</p>
+  </div>
+  <div class="card lines">
+    <h3>Inverse par système (3×3)</h3>
+    <p>On pose $X = \begin{pmatrix}x\\y\\z\end{pmatrix}$, $Y = \begin{pmatrix}a\\b\\c\end{pmatrix}$.</p>
+    <p>On résout $AX = Y$ (pivot de Gauss).</p>
+    <p>On obtient $x, y, z$ en fonction de $a, b, c$.</p>
+    <p>Les coefficients forment $A^{-1}$ : $X = A^{-1}Y$.</p>
+    <p class="muted">Vérif : $AA^{-1} = I_3$.</p>
+  </div>
+  <div class="card lines">
+    <h3>Pivot de Gauss</h3>
+    <p>On garde $\mathrm{Eq}_1$, on élimine $x$ des autres : $(\mathrm{Eq}_2 - 2\,\mathrm{Eq}_1)$.</p>
+    <p>Puis on élimine $y$ de $\mathrm{Eq}_3$.</p>
+    <p>On remonte : $z$, puis $y$, puis $x$.</p>
+    <p>Écris <b>toujours</b> l'opération à droite, comme dans les corrigés.</p>
+  </div>
+  <div class="card lines">
+    <h3>Changement de base</h3>
+    <p>$P$ = matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$ :</p>
+    <p>colonnes = coordonnées des vecteurs de $\mathcal{B}'$ dans $\mathcal{B}$.</p>
+    <p>Coordonnées : $X = PX'$ donc $X' = P^{-1}X$.</p>
+    <p>Matrices : $A' = P^{-1}AP$, donc $A = PA'P^{-1}$.</p>
+  </div>
+  </div>
+
+  <div class="card lines">
+    <h3>Diagonalisation : les définitions</h3>
+    <p>$\lambda$ valeur propre de $A$ $\iff$ il existe $v \neq 0$ avec $Av = \lambda v$ $\iff \det(A - \lambda I_n) = 0$.</p>
+    <p>Polynôme caractéristique : $P_A(X) = \det(A - XI_n)$.</p>
+    <p>En 2×2 : $P_A(X) = X^2 - \mathrm{tr}(A)\,X + \det(A)$.</p>
+    <p>Spectre : $\mathrm{Sp}(A)$ = ensemble des racines de $P_A$.</p>
+    <p>Multiplicité $m(\lambda)$ : puissance de $(X-\lambda)$ dans $P_A$.</p>
+    <p>Sous-espace propre : $E_\lambda = \mathrm{Ker}(A - \lambda I_n)$.</p>
+    <p>On a toujours $1 \le \dim(E_\lambda) \le m(\lambda)$.</p>
+  </div>
+  <div class="card lines">
+    <h3>Diagonalisation : les théorèmes</h3>
+    <div class="box">$A$ diagonalisable $\iff$ $P_A$ scindé et $\dim(E_\lambda) = m(\lambda)$ pour <b>toute</b> $\lambda$.</div>
+    <p>Condition suffisante : $n$ valeurs propres <b>distinctes</b> $\Rightarrow$ diagonalisable.</p>
+    <p>Valeur propre simple ($m=1$) : $\dim(E_\lambda)=1$ automatiquement, rien à vérifier.</p>
+    <p>Donc on ne vérifie que la valeur propre <b>double</b>.</p>
+    <p>Alors $A = PDP^{-1}$ et $A^n = PD^nP^{-1}$.</p>
+  </div>
+  <div class="card lines">
+    <h3>Suites vectorielles & systèmes différentiels</h3>
+    <p>$X_{n+1} = AX_n$. Dans la base propre : $X'_{n+1} = DX'_n$.</p>
+    <p>Donc $x'_n = x'_0\,\lambda_1^{\,n}$ et $y'_n = y'_0\,\lambda_2^{\,n}$ (suites géométriques).</p>
+    <p>On revient avec $X_n = PX'_n$.</p>
+    <p>Système diff : $X'(t) = AX(t)$ donne $x_2(t) = x_2(0)\,e^{\lambda_1 t}$, même logique.</p>
+    <p>Convergence : si $|\lambda| < 1$, $\lambda^n \to 0$ ; si $\lambda>1$, $\lambda^n \to +\infty$.</p>
+  </div>
+  <div class="trap lines">
+    <h3 style="color:var(--no)">Pièges classiques</h3>
+    <p>Oublier « sous forme <b>factorisée</b> » : développer $P_A$ en entier fait perdre du temps.</p>
+    <p>Mettre les colonnes de $P$ dans un ordre <b>différent</b> de $D$.</p>
+    <p>Dire « diagonalisable » sans calculer $\dim(E_\lambda)$ pour la valeur propre double.</p>
+    <p>Faire $L_2 \leftarrow 2L_2 - L_1$ dans un <b>déterminant</b> : ça multiplie le det par 2 ! (OK dans un système, pas dans un det.)</p>
+    <p>Prendre $(0,0,0)$ comme vecteur propre : interdit, $v \neq 0$.</p>
+  </div>
+</section>
+
+<!-- ============ CALCULATRICE ============ -->
+<section class="tab" id="calc">
+  <h2>Calculatrice qui rédige</h2>
+  <div class="card">
+    <div class="row">
+      <span class="sub" style="margin:0"><button data-n="2">2×2</button><button data-n="3" class="on">3×3</button></span>
+      <button class="btn sm" id="calcRand">Matrice au hasard</button>
+    </div>
+    <div class="row"><span>$A =$</span><div class="mgrid" id="calcM"></div></div>
+    <p class="muted">Fractions acceptées : <code>-1/2</code>, <code>3/4</code>…</p>
+    <div class="row">
+      <button class="btn p" data-act="det">Déterminant</button>
+      <button class="btn p" data-act="inv">Inverse (système)</button>
+      <button class="btn v" data-act="diag">Diagonaliser</button>
+    </div>
+    <div class="row muted">Annales :
+      <button class="btn sm" data-ann="2025A">2025 A</button><button class="btn sm" data-ann="2025B">2025 B</button>
+      <button class="btn sm" data-ann="2024A">2024 A</button><button class="btn sm" data-ann="2024B">2024 B</button>
+      <button class="btn sm" data-ann="2023A">2023 A</button><button class="btn sm" data-ann="2023B">2023 B</button>
+    </div>
+  </div>
+  <div class="card out" id="calcOut"><p class="muted">Le résultat détaillé s'affiche ici.</p></div>
+</section>
+
+<!-- ============ ENTRAINEMENT ============ -->
+<section class="tab" id="train">
+  <h2>Entraînement</h2>
+  <div class="sub" id="trainSub">
+    <button data-m="det" class="on">Déterminant</button>
+    <button data-m="sys">Système 3×3</button>
+    <button data-m="inv">Inverse</button>
+    <button data-m="diag">Diagonalisation</button>
+  </div>
+  <p class="score" id="score">Score : 0 / 0</p>
+  <div class="card" id="trainBox"></div>
+</section>
+
+<!-- ============ SUJET TYPE ============ -->
+<section class="tab" id="sujet">
+  <h2>Sujet type « Examen B6 / AL »</h2>
+  <div class="card">
+    <p class="lines">Même structure que les annales 2023 → 2025, nombres tirés au hasard. Fais-le sur papier, puis ouvre le corrigé exercice par exercice.</p>
+    <div class="row"><button class="btn p" id="genSujet">Générer un nouveau sujet</button><button class="btn sm" onclick="window.print()">Imprimer</button></div>
+  </div>
+  <div id="sujetOut"></div>
+</section>
+
+<!-- ============ QCM ============ -->
+<section class="tab" id="qcm">
+  <h2>QCM express</h2>
+  <p class="score" id="qcmScore"></p>
+  <div class="qcm" id="qcmBox"></div>
+  <button class="btn" id="qcmReset">Recommencer (ordre mélangé)</button>
+</section>
+
+</main>
+<script>
+/* ================= MOTEUR (fractions exactes, aucun DOM) ================= */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+class Q{
+  constructor(n,d=1){ if(d===0) throw new Error('div0'); if(d<0){n=-n;d=-d}
+    const g=gcd(n,d)||1; this.n=n/g+0; this.d=d/g; if(this.n===0) this.d=1; }
+  static of(x){ return x instanceof Q ? x : new Q(x) }
+  add(b){b=Q.of(b);return new Q(this.n*b.d+b.n*this.d,this.d*b.d)}
+  sub(b){b=Q.of(b);return new Q(this.n*b.d-b.n*this.d,this.d*b.d)}
+  mul(b){b=Q.of(b);return new Q(this.n*b.n,this.d*b.d)}
+  div(b){b=Q.of(b);return new Q(this.n*b.d,this.d*b.n)}
+  neg(){return new Q(-this.n,this.d)}
+  abs(){return new Q(Math.abs(this.n),this.d)}
+  z(){return this.n===0}
+  eq(b){b=Q.of(b);return this.n===b.n&&this.d===b.d}
+  isInt(){return this.d===1}
+  v(){return this.n/this.d}
+  pow(k){let r=new Q(1);for(let i=0;i<k;i++)r=r.mul(this);return r}
+  tex(){ if(this.d===1) return String(this.n); return (this.n<0?'-':'')+'\\frac{'+Math.abs(this.n)+'}{'+this.d+'}' }
+  str(){ return this.d===1?String(this.n):this.n+'/'+this.d }
+}
+const q=(n,d)=>new Q(n,d===undefined?1:d);
+function parseQ(s){
+  s=String(s).trim().replace(/−/g,'-').replace(/\s+/g,'').replace(',', '.');
+  if(s==='') return null;
+  if(/^[-+]?\d+\/[-+]?\d+$/.test(s)){const [a,b]=s.split('/');if(+b===0)return null;return new Q(parseInt(a),parseInt(b))}
+  if(/^[-+]?\d*\.\d+$|^[-+]?\d+$/.test(s)){
+    if(s.includes('.')){const dec=s.split('.')[1].length;return new Q(Math.round(parseFloat(s)*10**dec),10**dec)}
+    return new Q(parseInt(s));
+  }
+  return null;
+}
+/* ---------- rendu ---------- */
+const hasK=()=>typeof katex!=='undefined';
+const im=t=>hasK()?katex.renderToString(t,{throwOnError:false}):'\\('+t+'\\)';
+const dm=t=>'<div class="dm">'+(hasK()?katex.renderToString(t,{throwOnError:false,displayMode:true}):'\\['+t+'\\]')+'</div>';
+const par=x=>x.n<0?'\\left('+x.tex()+'\\right)':x.tex();
+const texM=(A,env='pmatrix')=>'\\begin{'+env+'}'+A.map(r=>r.map(x=>typeof x==='string'?x:x.tex()).join(' & ')).join(' \\\\ ')+'\\end{'+env+'}';
+const texVec=v=>'('+v.map(x=>x.tex()).join(',\\ ')+')';
+const texCol=v=>texM(v.map(x=>[x]));
+function lin(c,names){
+  let s='';
+  c.forEach((a,i)=>{ a=Q.of(a); if(a.z()) return; const neg=a.n<0, ab=a.abs();
+    const coef = names[i]===''? ab.tex() : (ab.eq(1)?'':ab.tex());
+    const term=coef+names[i];
+    s += s===''?(neg?'-':'')+term:(neg?' - ':' + ')+term; });
+  return s||'0';
+}
+/* ---------- matrices ---------- */
+const Mat=arr=>arr.map(r=>r.map(x=>Q.of(x)));
+const ident=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>q(i===j?1:0)));
+const mmul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,k)=>s.add(a.mul(B[k][j])),q(0))));
+const mvec=(A,v)=>A.map(r=>r.reduce((s,a,k)=>s.add(a.mul(v[k])),q(0)));
+const tr=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+const mEq=(A,B)=>A.every((r,i)=>r.every((x,j)=>x.eq(B[i][j])));
+function det(A){const n=A.length;if(n===1)return A[0][0];
+  if(n===2)return A[0][0].mul(A[1][1]).sub(A[0][1].mul(A[1][0]));
+  let s=q(0);for(let j=0;j<n;j++){const mi=A.slice(1).map(r=>r.filter((_,k)=>k!==j));const t=A[0][j].mul(det(mi));s=j%2?s.sub(t):s.add(t)}return s}
+function minv(A){const n=A.length;const R=A.map((r,i)=>[...r,...ident(n)[i]]);
+  for(let c=0;c<n;c++){let p=-1;for(let i=c;i<n;i++)if(!R[i][c].z()){p=i;break}if(p<0)return null;[R[c],R[p]]=[R[p],R[c]];
+    const pv=R[c][c];R[c]=R[c].map(x=>x.div(pv));
+    for(let i=0;i<n;i++)if(i!==c&&!R[i][c].z()){const k=R[i][c];R[i]=R[i].map((x,j)=>x.sub(k.mul(R[c][j])))}}
+  return R.map(r=>r.slice(n));}
+const minor=(A,i,j)=>A.filter((_,a)=>a!==i).map(r=>r.filter((_,b)=>b!==j));
+/* ---------- polynômes (coeffs du degré 0 vers le haut) ---------- */
+const pnorm=p=>{p=p.slice();while(p.length>1&&p[p.length-1].z())p.pop();return p};
+const padd=(a,b)=>pnorm(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||q(0)).add(b[i]||q(0))));
+const pneg=a=>a.map(x=>x.neg());
+const psub=(a,b)=>padd(a,pneg(b));
+const pmul=(a,b)=>{const r=Array(a.length+b.length-1).fill(0).map(()=>q(0));a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]=r[i+j].add(x.mul(y))}));return pnorm(r)};
+const pscal=(a,k)=>pnorm(a.map(x=>x.mul(k)));
+const pev=(p,x)=>p.reduceRight((s,c)=>s.mul(x).add(c),q(0));
+function ptex(p,v='X'){ // degré décroissant
+  p=pnorm(p);let s='';
+  for(let i=p.length-1;i>=0;i--){const a=p[i];if(a.z())continue;const neg=a.n<0,ab=a.abs();
+    const mon=i===0?'':(i===1?v:v+'^{'+i+'}');
+    const coef=i===0?ab.tex():(ab.eq(1)?'':ab.tex());
+    s+= s===''?(neg?'-':'')+coef+mon:(neg?' - ':' + ')+coef+mon;}
+  return s||'0';
+}
+function linTex(p,v='X'){ // a + bX écrit "a - X" (constante d'abord, style A - XI)
+  const a=p[0]||q(0), b=p[1]||q(0); if(b.z()) return a.tex();
+  const bt = b.abs().eq(1)?v:b.abs().tex()+v;
+  if(a.z()) return (b.n<0?'-':'')+bt;
+  return a.tex()+(b.n<0?' - ':' + ')+bt;
+}
+function charPoly(A){const n=A.length;
+  if(n===2) return [det(A), A[0][0].add(A[1][1]).neg(), q(1)];
+  const t=A[0][0].add(A[1][1]).add(A[2][2]);
+  const s2=det(minor(A,0,0)).add(det(minor(A,1,1))).add(det(minor(A,2,2)));
+  return [det(A), s2.neg(), t, q(-1)];
+}
+function divisors(n){n=Math.abs(n);const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r}
+function synth(p,r){ // p/(X-r) -> quotient (reste supposé nul)
+  const n=p.length-1; const out=Array(n).fill(null); let acc=q(0);
+  for(let i=n;i>=1;i--){acc=acc.mul(r).add(p[i]);out[i-1]=acc} return out;
+}
+function findRoots(p){
+  p=pnorm(p); const lc=p[p.length-1]; const roots=[]; let cur=p.slice(); const order=[];
+  const add=v=>{const f=roots.find(o=>o.v.eq(v));if(f)f.m++;else roots.push({v,m:1});order.push(v)};
+  while(cur.length>1){
+    if(cur[0].z()){add(q(0));cur=cur.slice(1);continue}
+    let L=1;cur.forEach(c=>L=lcm(L,c.d));const ic=cur.map(c=>c.mul(L).n);
+    const a0=ic[0],an=ic[ic.length-1];let found=null;
+    const cands=[];divisors(a0).forEach(pp=>divisors(an).forEach(qq=>{cands.push(q(pp,qq));cands.push(q(-pp,qq))}));
+    cands.sort((x,y)=>Math.abs(x.v())-Math.abs(y.v())||y.v()-x.v());
+    for(const c of cands){if(pev(cur,c).z()){found=c;break}}
+    if(!found)break; add(found); cur=synth(cur,found);
+  }
+  let rest=null,disc=null,approx=[];
+  if(cur.length>1){rest=cur; if(cur.length===3){disc=cur[1].mul(cur[1]).sub(q(4).mul(cur[0]).mul(cur[2]));
+      if(disc.v()>=0){const s=Math.sqrt(disc.v());approx=[(-cur[1].v()-s)/(2*cur[2].v()),(-cur[1].v()+s)/(2*cur[2].v())]}}}
+  roots.sort((a,b)=>a.v.v()-b.v.v());
+  return {lc,roots,rest,disc,approx,order};
+}
+function factTex(lc,roots,rest){
+  let s='';
+  roots.forEach(({v,m})=>{const f=v.z()?'X':'(X '+(v.n<0?'+ '+v.abs().tex():'- '+v.tex())+')';
+    s+= (v.z()&&m===1)?'X':(v.z()?'X^{'+m+'}':f+(m>1?'^{'+m+'}':''));});
+  if(rest) s+='\\left('+ptex(rest)+'\\right)';
+  if(lc.eq(1)) return s; if(lc.eq(-1)) return '-'+s; return lc.tex()+s;
+}
+/* ---------- systèmes : élimination de Gauss avec étapes ---------- */
+const cloneRows=R=>R.map(r=>({c:r.c.slice(),r:r.r.slice()}));
+const comb=(a,Ri,b,Rj)=>({c:Ri.c.map((x,k)=>x.mul(a).add(Rj.c[k].mul(b))),r:Ri.r.map((x,k)=>x.mul(a).add(Rj.r[k].mul(b)))});
+const allInt=R=>R.c.every(x=>x.isInt())&&R.r.every(x=>x.isInt());
+const EQ=i=>'\\mathrm{Eq}_{'+i+'}';
+const isZeroRow=R=>R.c.every(x=>x.z())&&R.r.every(x=>x.z());
+function gauss(rows,full){
+  let R=cloneRows(rows);const m=R.length,n=R[0].c.length;const steps=[];let r=0;const piv=[];
+  for(let col=0;col<n&&r<m;col++){
+    let best=-1;for(let i=r;i<m;i++){const x=R[i].c[col];if(x.z())continue;
+      if(best<0||(x.abs().eq(1)&&!R[best].c[col].abs().eq(1)))best=i;}
+    if(best<0)continue;
+    const prev=R.map((_,i)=>i);const notes=Array(m).fill('');let changed=false;
+    if(best!==r){[R[r],R[best]]=[R[best],R[r]];[prev[r],prev[best]]=[prev[best],prev[r]];changed=true}
+    const p=R[r].c[col];
+    for(let i=r+1;i<m;i++){const e=R[i].c[col];
+      if(e.z()){if(prev[i]!==i)notes[i]='('+EQ(prev[i]+1)+')';continue}
+      const k=e.div(p);
+      if(k.isInt()||!allInt(R[i])||!allInt(R[r])){R[i]=comb(q(1),R[i],k.neg(),R[r]);notes[i]='('+lin([q(1),k.neg()],[EQ(prev[i]+1),EQ(prev[r]+1)])+')'}
+      else{const g=gcd(p.n,e.n);let a=q(p.n/g),b=q(e.n/g);if(a.n<0){a=a.neg();b=b.neg()}
+        R[i]=comb(a,R[i],b.neg(),R[r]);notes[i]='('+lin([a,b.neg()],[EQ(prev[i]+1),EQ(prev[r]+1)])+')'}
+      changed=true;}
+    if(prev[r]!==r)notes[r]='('+EQ(prev[r]+1)+')';
+    if(changed)steps.push({rows:cloneRows(R),notes});
+    piv.push({row:r,col});r++;
+  }
+  if(full){
+    for(let t=piv.length-1;t>=0;t--){const {row,col}=piv[t];const notes=Array(m).fill('');let changed=false;
+      const p=R[row].c[col];
+      for(let i=0;i<row;i++){const e=R[i].c[col];if(e.z())continue;const k=e.div(p);
+        R[i]=comb(q(1),R[i],k.neg(),R[row]);notes[i]='('+lin([q(1),k.neg()],[EQ(i+1),EQ(row+1)])+')';changed=true}
+      if(!p.eq(1)){R[row]=comb(q(1).div(p),R[row],q(0),R[row]);notes[row]='('+lin([q(1).div(p)],[EQ(row+1)])+')';changed=true}
+      if(changed)steps.push({rows:cloneRows(R),notes});}
+  }
+  return {steps,R,piv};
+}
+function texSys(rows,vars,rhsNames,notes,dropZero){
+  const L=[];rows.forEach((row,i)=>{if(dropZero&&isZeroRow(row))return;
+    L.push(lin(row.c,vars)+' &=& '+lin(row.r,rhsNames)+' & '+(notes&&notes[i]?'\\quad '+notes[i]:''))});
+  return '\\left\\{\\begin{array}{rcll}'+L.join(' \\\\ ')+'\\end{array}\\right.';
+}
+function rref(rows){const {R,piv}=gauss(rows,false);const m=R.length;
+  for(let t=piv.length-1;t>=0;t--){const {row,col}=piv[t];const p=R[row].c[col];R[row]=comb(q(1).div(p),R[row],q(0),R[row]);
+    for(let i=0;i<m;i++)if(i!==row&&!R[i].c[col].z()){const k=R[i].c[col];R[i]=comb(q(1),R[i],k.neg(),R[row])}}
+  return {R,piv};}
+function intScale(v){let L=1;v.forEach(x=>L=lcm(L,x.d));let w=v.map(x=>x.mul(L));let g=0;w.forEach(x=>g=gcd(g,x.n));if(g>1)w=w.map(x=>x.div(g));return w}
+/* noyau d'un système homogène : renvoie {html, basis} façon corrigé EPITA */
+function kernelHTML(A,vars,setName){
+  const n=A[0].length;const rows=A.map(r=>({c:r.slice(),r:[q(0)]}));
+  const R3='\\mathbb{R}^{'+n+'}', tup='('+vars.join(', ')+')';
+  const {steps}=gauss(rows,false);
+  let h='';
+  const Ls=['&= \\left\\{'+tup+' \\in '+R3+',\\ '+texSys(rows,vars,[''],null,false)+'\\right\\}'];
+  steps.forEach(st=>Ls.push('&= \\left\\{'+tup+' \\in '+R3+',\\ '+texSys(st.rows,vars,[''],st.notes,true)+'\\right\\}'));
+  const {R,piv}=rref(rows);const pc=piv.map(p=>p.col);const free=[...Array(n).keys()].filter(j=>!pc.includes(j));
+  if(free.length===0){Ls.push('&= \\{0\\}');h+=dm('\\begin{aligned}'+setName+' '+Ls.join('\\\\')+'\\end{aligned}');return {html:h,basis:[]}}
+  // expressions des variables pivots
+  const exprs=piv.map(({row,col})=>vars[col]+' = '+lin(free.map(f=>R[row].c[f].neg()),free.map(f=>vars[f])));
+  const basis=free.map(f=>{const v=Array(n).fill(0).map(()=>q(0));v[f]=q(1);piv.forEach(({row,col})=>{v[col]=R[row].c[f].neg()});return v});
+  const gen=basis.map((v,i)=>vars[free[i]]+texVec(v)).join(' + ');
+  const sb=basis.map(intScale);
+  let L=Ls.join('\\\\')+'\\\\ &= \\left\\{'+tup+' \\in '+R3+',\\ '+(exprs.length?'\\left\\{\\begin{array}{l}'+exprs.join('\\\\')+'\\end{array}\\right.':'')+'\\right\\}';
+  L+='\\\\ &= \\left\\{'+gen+',\\ '+free.map(f=>vars[f]).join(',')+' \\in \\mathbb{R}\\right\\}';
+  L+='\\\\ &= \\mathrm{Vect}\\left('+sb.map(texVec).join(',\\ ')+'\\right)';
+  h+=dm('\\begin{aligned}'+setName+' '+L+'\\end{aligned}');
+  return {html:h,basis:sb};
+}
+/* ---------- déterminant avec étapes ---------- */
+function detHTML(A){
+  const n=A.length;const d=det(A);let h='';
+  if(n===2){const [[a,b],[c,e]]=A;
+    h+=dm(texM(A,'vmatrix')+' = '+par(a)+'\\times'+par(e)+' - '+par(b)+'\\times'+par(c)+' = '+a.mul(e).tex()+' - '+par(b.mul(c))+' = '+d.tex());
+    return h;}
+  const terms=[0,1,2].map(j=>({a:A[0][j],m:minor(A,0,j)}));
+  h+='<p>Développement selon la 1<sup>re</sup> ligne (signes <b>+ − +</b>) :</p>';
+  h+=dm('\\begin{aligned}'+texM(A,'vmatrix')+' &= '+terms.map((t,j)=>(j?(j===1?' - ':' + '):'')+par(t.a)+texM(t.m,'vmatrix')).join('')+
+    '\\\\ &= '+terms.map((t,j)=>(j?(j===1?' - ':' + '):'')+par(t.a)+'\\times'+par(det(t.m))).join('')+
+    '\\\\ &= '+d.tex()+'\\end{aligned}');
+  const a=A;const P=[a[0][0].mul(a[1][1]).mul(a[2][2]),a[0][1].mul(a[1][2]).mul(a[2][0]),a[0][2].mul(a[1][0]).mul(a[2][1])];
+  const N=[a[0][2].mul(a[1][1]).mul(a[2][0]),a[0][0].mul(a[1][2]).mul(a[2][1]),a[0][1].mul(a[1][0]).mul(a[2][2])];
+  h+='<p class="muted">Vérif par Sarrus : (diagonales ↘) − (diagonales ↙)</p>';
+  h+=dm('('+P.map(x=>x.tex()).join(' + ')+') - ('+N.map(x=>x.tex()).join(' + ')+') = '+d.tex());
+  return h;
+}
+/* ---------- systèmes / inverse ---------- */
+function solveHTML(A,b,vars){
+  const rows=A.map((r,i)=>({c:r.slice(),r:[b[i]]}));const {steps}=gauss(rows,true);
+  let h=dm('\\begin{aligned}&'+texSys(rows,vars,[''])+steps.map(s=>'\\\\ \\iff &'+texSys(s.rows,vars,[''],s.notes,true)).join('')+'\\end{aligned}');
+  return h;
+}
+function inverseHTML(A){
+  const n=A.length;const d=det(A);let h='';
+  const X=n===2?['x','y']:['x','y','z'];const Y=n===2?['a','b']:['a','b','c'];
+  h+='<p><b>1. Inversibilité.</b></p>'+detHTML(A);
+  if(d.z()){h+='<p>'+im('\\det(A)=0')+' donc <b>A n\'est pas inversible</b>.</p>';return h}
+  h+='<p>'+im('\\det(A) = '+d.tex()+' \\neq 0')+' donc A est inversible.</p>';
+  if(n===2){const [[a,b],[c,e]]=A;
+    h+='<p><b>Formule 2×2 :</b></p>'+dm('A^{-1} = \\frac{1}{\\det A}\\begin{pmatrix} d & -b \\\\ -c & a\\end{pmatrix} = \\frac{1}{'+d.tex()+'}'+texM([[e,b.neg()],[c.neg(),a]])+' = '+texM(minv(A)));}
+  h+='<p><b>'+(n===2?'2. Ou par système :':'2. Par système :')+'</b> on résout '+im('AX = Y')+' avec '+im('X='+texCol(X.map(x=>({tex:()=>x})))+',\\ Y='+texCol(Y.map(x=>({tex:()=>x}))))+'. Si on trouve '+im('X = BY')+', alors '+im('A^{-1} = B')+'.</p>';
+  const rows=A.map((r,i)=>({c:r.slice(),r:ident(n)[i]}));const {steps}=gauss(rows,true);
+  h+=dm('\\begin{aligned}&'+texSys(rows,X,Y)+steps.map(s=>'\\\\ \\iff &'+texSys(s.rows,X,Y,s.notes)).join('')+'\\end{aligned}');
+  h+='<p>On lit les coefficients devant '+Y.map(y=>im(y)).join(', ')+' ligne par ligne :</p>'+dm('A^{-1} = '+texM(minv(A)));
+  return h;
+}
+/* ---------- polynôme caractéristique avec rédaction ---------- */
+function charHTML(A){
+  const n=A.length;const p=charPoly(A);const F=findRoots(p);
+  const E=A.map((r,i)=>r.map((x,j)=>i===j?[x,q(-1)]:[x])); // entrées linéaires
+  const Etex=M=>'\\begin{vmatrix}'+M.map(r=>r.map(e=>linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
+  let h='';
+  if(n===2){
+    const [[a,b],[c,d]]=A;
+    h+=dm('\\begin{aligned}P_A(X) = \\det(A - XI_2) &= '+Etex(E)+' = ('+linTex(E[0][0])+')('+linTex(E[1][1])+') - '+par(b.mul(c))+
+      '\\\\ &= '+ptex(p)+(F.roots.length?'\\\\ &= '+factTex(F.lc,F.roots,F.rest):'')+'\\end{aligned}');
+    if(!F.rest&&F.roots.length) h+='<p class="muted">(Δ = '+im(p[1].mul(p[1]).sub(q(4).mul(p[0])).tex())+', ou somme '+im('= \\mathrm{tr}(A)')+' et produit '+im('= \\det(A)')+' des racines.)</p>';
+    return {html:h,F,p};
+  }
+  // tentative "astuce" : C_i <- C_i ± C_j (ou L) qui fait apparaître (λ - X) en facteur
+  const trick=findTrick(E,F);
+  if(trick){h+=trick.html;h+=dm('\\text{Donc } P_A(X) = '+factTex(F.lc,F.roots,F.rest));return {html:h,F,p}}
+  // sinon : développement + racine évidente
+  h+=dm('P_A(X) = \\det(A - XI_3) = '+Etex(E));
+  h+='<p>En développant (1<sup>re</sup> ligne ou Sarrus) :</p>'+dm('P_A(X) = '+ptex(p));
+  if(F.order.length){const r=F.order[0];h+='<p>'+im('P_A('+r.tex()+') = 0')+' : '+im(r.tex())+' est <b>racine évidente</b>, on factorise par '+im('(X '+(r.n<0?'+'+r.abs().tex():'-'+r.tex())+')')+' :</p>';
+    const qd=synth(p,r);h+=dm('P_A(X) = (X '+(r.n<0?'+ '+r.abs().tex():'- '+r.tex())+')\\left('+ptex(qd)+'\\right)');
+    if(qd.length===3){const D=qd[1].mul(qd[1]).sub(q(4).mul(qd[0]).mul(qd[2]));h+='<p>Pour le facteur de degré 2 : '+im('\\Delta = '+D.tex())+'.</p>'}}
+  h+=dm('P_A(X) = '+factTex(F.lc,F.roots,F.rest));
+  return {html:h,F,p};
+}
+function findTrick(E,F){
+  const lams=F.roots.map(r=>r.v);if(!lams.length)return null;
+  const T=M=>M[0].map((_,j)=>M.map(r=>r[j]));
+  const vanish=(col,lam)=>col.every(e=>pev(e,lam).z())&&col.some(e=>!pnorm(e).every(x=>x.z()));
+  for(const kind of ['C','L']){
+    const M0=kind==='C'?E:T(E); // on travaille toujours sur des colonnes de M0
+    for(const lam of lams){
+      const tries=[];for(let i=0;i<3;i++){tries.push({i,j:-1,s:0});for(let j=0;j<3;j++)if(j!==i)for(const s of [1,-1])tries.push({i,j,s})}
+      for(const t of tries){
+        const M=M0.map(r=>r.map(e=>e.slice()));
+        if(t.j>=0)for(let r=0;r<3;r++)M[r][t.i]=padd(M[r][t.i],pscal(M[r][t.j],q(t.s)));
+        const col=M.map(r=>r[t.i]);if(!vanish(col,lam))continue;
+        // facteur (lam - X) : entrée = b(X - lam) = (-b)(lam - X)
+        const k=col.map(e=>(e[1]||q(0)).neg());
+        return trickRender(M0,M,t,lam,k,kind);
+      }
+    }
+  }
+  return null;
+}
+function trickRender(M0,M,t,lam,k,kind){
+  const show=X=>kind==='C'?X:X[0].map((_,j)=>X.map(r=>r[j]));
+  const Et=X=>'\\begin{vmatrix}'+show(X).map(r=>r.map(e=>typeof e==='string'?e:linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
+  const nm=(i)=>(kind==='C'?'C_':'L_')+(i+1);
+  const lamX=linTex([lam,q(-1)]);
+  let lines=[];
+  lines.push('P_A(X) &= '+Et(M0));
+  if(t.j>=0)lines.push('&= '+Et(M)+' \\quad '+nm(t.i)+' \\leftarrow '+nm(t.i)+(t.s>0?' + ':' - ')+nm(t.j));
+  // facteur
+  const Mf=M.map((r,ri)=>r.map((e,ci)=>ci===t.i?[k[ri]]:e));
+  lines.push('&= ('+lamX+')'+Et(Mf)+' \\quad \\text{(facteur commun de } '+nm(t.i)+')');
+  // zéros dans la colonne t.i via opérations sur l'autre type
+  let p=k.findIndex(x=>x.abs().eq(1));if(p<0)p=k.findIndex(x=>!x.z());
+  const other=kind==='C'?'L_':'C_';const ops=[];
+  const Mz=Mf.map(r=>r.map(e=>e.slice()));
+  for(let r=0;r<3;r++){if(r===p||Mz[r][t.i][0].z())continue;const c=Mz[r][t.i][0].div(Mz[p][t.i][0]);
+    Mz[r]=Mz[r].map((e,ci)=>psub(e,pscal(Mz[p][ci],c)));ops.push(other+(r+1)+' \\leftarrow '+lin([q(1),c.neg()],[other+(r+1),other+(p+1)]))}
+  if(ops.length)lines.push('&= ('+lamX+')'+Et(Mz)+' \\quad '+ops.join(',\\ '));
+  // développement selon la colonne t.i
+  const mi=Mz.filter((_,r)=>r!==p).map(r=>r.filter((_,c)=>c!==t.i));
+  const sgn=((p+t.i)%2?-1:1);const coef=Mz[p][t.i][0].mul(sgn);
+  const m2='\\begin{vmatrix}'+(kind==='C'?mi:mi[0].map((_,j)=>mi.map(r=>r[j]))).map(r=>r.map(e=>linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
+  const coefT=coef.eq(1)?'':(coef.eq(-1)?'-':coef.tex()+'\\times');
+  lines.push('&= ('+lamX+') \\times '+coefT+m2+' \\quad \\text{(développement selon } '+(kind==='C'?'C_':'L_')+(t.i+1)+')');
+  const d2=psub(pmul(mi[0][0],mi[1][1]),pmul(mi[0][1],mi[1][0]));
+  const d2c=pscal(d2,coef);
+  lines.push('&= ('+lamX+')\\left('+ptex(d2c)+'\\right)');
+  return {html:dm('\\begin{aligned}'+lines.join('\\\\')+'\\end{aligned}')};
+}
+/* ---------- diagonalisation complète ---------- */
+function diagHTML(A,name='A'){
+  const n=A.length;const vars=n===2?['x','y']:['x','y','z'];let h='';
+  const c=charHTML(A);const F=c.F;
+  h+='<h4>1. Polynôme caractéristique</h4>'+c.html.replace(/P_A/g,'P_{'+name+'}');
+  h+='<h4>2. Valeurs propres</h4>';
+  if(F.rest){
+    if(F.disc&&F.disc.v()<0){h+='<p>Le facteur '+im(ptex(F.rest))+' a un discriminant '+im('\\Delta='+F.disc.tex()+'<0')+' : '+im('P_'+name)+' n\'est <b>pas scindé sur ℝ</b>.</p><p class="verdict no">'+name+' n\'est pas diagonalisable dans '+im('\\mathcal{M}_'+n+'(\\mathbb{R})')+'.</p>';return {html:h,diag:false,F}}
+    h+='<p>Racines irrationnelles ≈ '+F.approx.map(x=>x.toFixed(3)).join(' ; ')+' (jamais le cas à l\'exam, vérifie la matrice !).</p>';
+    const distinct=F.roots.length+2;
+    if(distinct===n){h+='<p class="verdict ok">'+n+' valeurs propres distinctes ⇒ diagonalisable (mais vecteurs propres pas calculables proprement ici).</p>'}
+    return {html:h,diag:distinct===n,F};
+  }
+  h+=dm('\\mathrm{Sp}('+name+') = \\{'+F.roots.map(r=>r.v.tex()).join(',\\ ')+'\\}\\quad\\text{avec } '+F.roots.map(r=>'m('+r.v.tex()+') = '+r.m).join(',\\ '));
+  const multi=F.roots.filter(r=>r.m>1);
+  if(!multi.length)h+='<p><b>'+name+' a '+n+' valeurs propres distinctes</b> : '+name+' est diagonalisable (chaque '+im('E_\\lambda')+' est de dimension 1). On cherche quand même les vecteurs propres pour P.</p>';
+  else h+='<p>Donc '+name+' est diagonalisable <b>ssi</b> '+multi.map(r=>im('\\dim(E_{'+r.v.tex()+'}) = '+r.m)).join(' et ')+'.</p>';
+  h+='<h4>3. Sous-espaces propres</h4>';
+  const order=[...multi,...F.roots.filter(r=>r.m===1)];const bases={};
+  for(const r of order){
+    const M=A.map((row,i)=>row.map((x,j)=>i===j?x.sub(r.v):x));
+    const K=kernelHTML(M,vars,'E_{'+r.v.tex()+'}');
+    h+='<div class="esp"><p>'+im('E_{'+r.v.tex()+'} = \\mathrm{Ker}('+name+(r.v.z()?'':(r.v.n<0?' + ':' - ')+(r.v.abs().eq(1)?'':r.v.abs().tex())+'I_'+n)+')')+' :</p>'+K.html;
+    const dimE=K.basis.length;bases[r.v.str()]=K.basis;
+    if(r.m>1){
+      if(dimE<r.m){h+='<p>Donc '+im('\\dim(E_{'+r.v.tex()+'}) = '+dimE+' < m('+r.v.tex()+') = '+r.m)+'</p></div><p class="verdict no">'+name+' n\'est pas diagonalisable.</p>';return {html:h,diag:false,F}}
+      h+='<p>Famille libre, donc base de '+im('E_{'+r.v.tex()+'}')+' : '+im('\\dim(E_{'+r.v.tex()+'}) = '+dimE+' = m('+r.v.tex()+')')+'. ✔</p>';
+    }
+    h+='</div>';
+  }
+  const cols=[];const dg=[];F.roots.forEach(r=>{bases[r.v.str()].forEach(v=>{cols.push(v);dg.push(r.v)})});
+  const P=tr(cols);const D=ident(n).map((row,i)=>row.map((x,j)=>i===j?dg[i]:q(0)));
+  h+='<h4>4. Conclusion</h4><p class="verdict ok">'+name+' est diagonalisable : '+im(name+' = PDP^{-1}')+'</p>';
+  h+=dm('P = '+texM(P)+'\\qquad D = '+texM(D));
+  h+='<p class="muted">Colonnes de P = vecteurs propres, <b>dans le même ordre</b> que les valeurs propres sur la diagonale de D. Bonus : '+im('P^{-1} = '+texM(minv(P)))+'</p>';
+  const ok=mEq(mmul(A,P),mmul(P,D));if(!ok)h+='<p style="color:red">⚠ vérif AP=PD échouée</p>';
+  return {html:h,diag:true,F,P,D};
+}
+/* ---------- générateurs aléatoires ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const maxAbs=A=>Math.max(...A.flat().map(x=>Math.abs(x.v())));
+function randMat(n,lo,hi){return Array.from({length:n},()=>Array.from({length:n},()=>q(ri(lo,hi))))}
+function randUni(n,bound=3){ // det = ±1, petits coefficients
+  for(let t=0;t<500;t++){let P=ident(n);const k=ri(n,n+2);
+    for(let s=0;s<k;s++){const i=ri(0,n-1);let j=ri(0,n-2);if(j>=i)j++;const c=pick([-2,-1,1,1,2]);P=P.map((r,a)=>a===i?r.map((x,b)=>x.add(P[j][b].mul(c))):r)}
+    if(Math.random()<.5){const i=ri(0,n-1);P=P.map((r,a)=>a===i?r.map(x=>x.neg()):r)}
+    P=shuffle(P);
+    if(maxAbs(P)<=bound&&P.flat().filter(x=>x.z()).length<=n)return P;}
+  return ident(n);
+}
+function genDiag(n,wantDiag,opts={}){
+  const bound=opts.bound||8;
+  for(let t=0;t<3000;t++){
+    const P=randUni(n,opts.pb||2);let J;
+    if(n===2){const vals=shuffle([-2,-1,1,2,3,0]);
+      J=wantDiag?[[vals[0],0],[0,vals[1]]]:(()=>{const l=pick([-1,1,2,-2]);return [[l,1],[0,l]]})();}
+    else{const vals=shuffle([-2,-1,1,2,3]);const l=vals[0],m=vals[1],o=vals[2];
+      const dbl=opts.double!==undefined?opts.double:Math.random()<.7;
+      if(wantDiag)J=dbl?[[l,0,0],[0,l,0],[0,0,m]]:[[l,0,0],[0,m,0],[0,0,o]];
+      else J=[[l,1,0],[0,l,0],[0,0,m]];}
+    J=Mat(J);const A=mmul(mmul(P,J),minv(P));
+    if(A.flat().every(x=>x.isInt())&&maxAbs(A)<=bound&&A.flat().filter(x=>x.z()).length<=2)return A;
+  }
+  return null;
+}
+function genSystem(){for(let t=0;t<1000;t++){const A=randMat(3,-3,3);const d=det(A);if(d.z()||Math.abs(d.v())>12)continue;
+  if(!A.some(r=>r[0].abs().eq(1)))continue;const s=[q(ri(-3,3)),q(ri(-3,3)),q(ri(-3,3))];return {A,s,b:mvec(A,s)}}}
+
+/* ================= INTERFACE ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const renderMath=el=>{if(typeof renderMathInElement!=='undefined')renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})};
+const ANN={'2023A':[[2,-4,1],[0,-2,1],[4,-5,0]],'2023B':[[2,5,5],[-5,-8,-5],[5,5,2]],'2024A':[[1,3,3],[-2,-1,-2],[2,-1,0]],'2024B':[[2,3,1],[-1,-2,-1],[3,9,4]],'2025A':[[3,-4,-3],[1,-2,-2],[1,-1,0]],'2025B':[[2,2,-1],[-1,-1,1],[-2,-4,3]]};
+
+/* ---------- onglets ---------- */
+function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));
+  try{history.replaceState(null,'','#'+t)}catch(e){} if(t==='comprendre')drawViz();}
+$$('#tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);window.scrollTo({top:0})});
+
+/* ---------- visualisation 2x2 ---------- */
+const cv=$('#viz'),cx=cv.getContext('2d');let vv=[1,1];const U=52,O=260;
+function vizA(){const v=[...$$('#vizM input')].map(i=>parseQ(i.value));if(v.some(x=>!x))return null;return v.map(x=>x.v())}
+function eig2(a,b,c,d){const e=1e-9;if(Math.abs(b)<e&&Math.abs(c)<e)return [{l:a,v:[1,0]},{l:d,v:[0,1]}];
+  const t=a+d,D=a*d-b*c,disc=t*t-4*D;if(disc<-1e-12)return [];const s=Math.sqrt(Math.max(0,disc));
+  const ls=disc<1e-12?[t/2]:[(t-s)/2,(t+s)/2];
+  return ls.map(l=>{const v=Math.abs(b)>e?[b,l-a]:[l-d,c];const n=Math.hypot(...v);return {l,v:[v[0]/n,v[1]/n]}});}
+function drawViz(){
+  const A=vizA();const W=cv.width;cx.clearRect(0,0,W,W);if(!A)return;const [a,b,c,d]=A;const t=+$('#vizT').value;
+  const m=[1-t+t*a,t*b,t*c,1-t+t*d];const S=([x,y])=>[O+U*x,O-U*y];
+  const ap=([x,y],M=m)=>[M[0]*x+M[1]*y,M[2]*x+M[3]*y];
+  // grille fixe légère
+  cx.strokeStyle='#f3e8f6';cx.lineWidth=1;for(let i=-6;i<=6;i++){cx.beginPath();cx.moveTo(...S([i,-6]));cx.lineTo(...S([i,6]));cx.moveTo(...S([-6,i]));cx.lineTo(...S([6,i]));cx.stroke()}
+  // grille transformée
+  cx.strokeStyle='#c9a6dd';cx.lineWidth=1;for(let i=-8;i<=8;i++){cx.beginPath();cx.moveTo(...S(ap([i,-8])));cx.lineTo(...S(ap([i,8])));cx.moveTo(...S(ap([-8,i])));cx.lineTo(...S(ap([8,i])));cx.stroke()}
+  cx.strokeStyle='#2b183855';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,O);cx.lineTo(W,O);cx.moveTo(O,0);cx.lineTo(O,W);cx.stroke();
+  // droites propres
+  const E=eig2(a,b,c,d);cx.setLineDash([7,6]);cx.strokeStyle='#1f9d6b';cx.lineWidth=2.2;
+  E.forEach(({v})=>{cx.beginPath();cx.moveTo(...S([-8*v[0],-8*v[1]]));cx.lineTo(...S([8*v[0],8*v[1]]));cx.stroke()});cx.setLineDash([]);
+  const arrow=(p,col,w=3)=>{const [x0,y0]=S([0,0]),[x1,y1]=S(p);cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();
+    const an=Math.atan2(y1-y0,x1-x0);cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1-12*Math.cos(an-.4),y1-12*Math.sin(an-.4));cx.lineTo(x1-12*Math.cos(an+.4),y1-12*Math.sin(an+.4));cx.fill()};
+  const Av=ap(vv,[a,b,c,d]);
+  arrow(Av,'#d6336c',4);arrow(vv,'#2b1838',3);
+  cx.font='bold 16px Atkinson Hyperlegible, sans-serif';cx.fillStyle='#2b1838';cx.fillText('v',...S([vv[0]*1.08+.1,vv[1]*1.08+.1]));
+  cx.fillStyle='#d6336c';cx.fillText('Av',...S([Av[0]*1.05+.1,Av[1]*1.05+.15]));
+  const cross=vv[0]*Av[1]-vv[1]*Av[0];const nv=Math.hypot(...vv),na=Math.hypot(...Av);const st=$('#vizStatus');
+  if(nv>.05&&(na<1e-6||Math.abs(cross)<0.04*nv*Math.max(na,.3))){const l=na<1e-6?0:(vv[0]*Av[0]+vv[1]*Av[1])/(nv*nv);
+    st.className='status hit';st.innerHTML='🎯 v est un vecteur propre ! '+im('Av = '+(Math.abs(l-Math.round(l))<.02?Math.round(l):l.toFixed(2))+'\\,v');}
+  else{st.className='status';st.textContent='v a tourné : ce n\'est pas un vecteur propre. Cherche une direction où v et Av sont alignés.'}
+  const tq=parseQ($$('#vizM input')[0].value).add(parseQ($$('#vizM input')[3].value));const M2=Mat([[...$$('#vizM input')].slice(0,2).map(i=>parseQ(i.value)),[...$$('#vizM input')].slice(2).map(i=>parseQ(i.value))]);
+  const F=findRoots(charPoly(M2));
+  $('#vizInfo').innerHTML=im('P_A(X) = '+ptex(charPoly(M2)))+'<br>'+(E.length===0?'Aucune valeur propre réelle : <b>aucune</b> direction n\'est conservée → pas diagonalisable dans ℝ.':
+    (F.roots.length===1&&F.roots[0].m===2&&!(b===0&&c===0)?'Une seule droite propre pour une valeur propre double → <b>pas assez</b> de vecteurs propres : pas diagonalisable.':
+    'Deux droites propres → une base de vecteurs propres → <b>diagonalisable</b>.'));
+}
+function vizPointer(e){if(e.type!=='pointerdown'&&!(e.buttons&1))return;const r=cv.getBoundingClientRect();const k=cv.width/r.width;
+  vv=[((e.clientX-r.left)*k-O)/U,(O-(e.clientY-r.top)*k)/U];drawViz();}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);vizPointer(e)});cv.addEventListener('pointermove',vizPointer);
+$$('#vizM input').forEach(i=>i.oninput=drawViz);$('#vizT').oninput=drawViz;
+$$('[data-viz]').forEach(b=>b.onclick=()=>{b.dataset.viz.split(',').forEach((x,i)=>$$('#vizM input')[i].value=x);vv=[1,1];drawViz()});
+let snapI=0;$('#vizSnap').onclick=()=>{const A=vizA();if(!A)return;const E=eig2(...A);if(!E.length){$('#vizStatus').textContent='Pas de vecteur propre réel pour cette matrice (rotation) !';return}
+  const e=E[snapI++%E.length];vv=[e.v[0]*2,e.v[1]*2];drawViz();};
+
+/* ---------- calculatrice ---------- */
+let calcN=3;
+function buildCalc(vals){const g=$('#calcM');g.style.gridTemplateColumns=`repeat(${calcN},auto)`;g.innerHTML='';
+  for(let i=0;i<calcN*calcN;i++){const inp=document.createElement('input');inp.value=vals?vals[i]:'0';g.appendChild(inp)}}
+function readCalc(){const v=[...$$('#calcM input')].map(i=>parseQ(i.value));if(v.some(x=>!x))return null;
+  return Array.from({length:calcN},(_,i)=>v.slice(i*calcN,i*calcN+calcN))}
+$$('#calc .sub button').forEach(b=>b.onclick=()=>{calcN=+b.dataset.n;$$('#calc .sub button').forEach(x=>x.classList.toggle('on',x===b));buildCalc()});
+$('#calcRand').onclick=()=>{const A=genDiag(calcN,Math.random()<.6);buildCalc(A.flat().map(x=>x.str()))};
+$$('[data-ann]').forEach(b=>b.onclick=()=>{calcN=3;$$('#calc .sub button').forEach(x=>x.classList.toggle('on',x.dataset.n==='3'));buildCalc(ANN[b.dataset.ann].flat());
+  $('#calcOut').innerHTML='<p class="muted">Annale '+b.dataset.ann+' chargée. Clique sur « Diagonaliser ».</p>'});
+$$('[data-act]').forEach(b=>b.onclick=()=>{const A=readCalc();const o=$('#calcOut');if(!A){o.innerHTML='<p class="fb no">Une case n\'est pas un nombre valide.</p>';return}
+  const head='<p>'+im('A = '+texM(A))+'</p>';
+  if(b.dataset.act==='det')o.innerHTML='<h3>Déterminant</h3>'+head+detHTML(A);
+  if(b.dataset.act==='inv')o.innerHTML='<h3>Inverse</h3>'+head+inverseHTML(A);
+  if(b.dataset.act==='diag')o.innerHTML='<h3>Diagonalisation</h3>'+head+diagHTML(A).html;
+  o.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* ---------- entraînement ---------- */
+let mode='det',sc={ok:0,tot:0};
+const upd=()=>$('#score').textContent=`Score : ${sc.ok} / ${sc.tot}`;
+const mark=ok=>{sc.tot++;if(ok)sc.ok++;upd()};
+function inputGrid(n,id){return `<div class="mgrid" id="${id}" style="grid-template-columns:repeat(${n},auto)">`+Array(n*n).fill('<input>').join('')+'</div>'}
+function trainNew(){
+  const box=$('#trainBox');let html='',check=()=>{},sol='';
+  if(mode==='det'){const n=Math.random()<.35?2:3;const A=randMat(n,-4,4);if(n===3)A[ri(0,2)][ri(0,2)]=q(0);const d=det(A);
+    html=`<h3>Calcule le déterminant</h3>${dm(texM(A,'vmatrix'))}<div class="row">${im('\\det(A) =')}<input class="inp" id="ans"><button class="btn p" id="chk">Vérifier</button></div>`;
+    sol=detHTML(A);check=()=>{const x=parseQ($('#ans').value);return x&&x.eq(d)};}
+  if(mode==='sys'){const {A,b,s}=genSystem();const rows=A.map((r,i)=>({c:r,r:[b[i]]}));
+    html=`<h3>Résous le système</h3>${dm(texSys(rows,['x','y','z'],['']))}<div class="row">${im('x=')}<input class="inp" id="ax">${im('y=')}<input class="inp" id="ay">${im('z=')}<input class="inp" id="az"><button class="btn p" id="chk">Vérifier</button></div>`;
+    sol=solveHTML(A,b,['x','y','z']);check=()=>['ax','ay','az'].every((k,i)=>{const x=parseQ($('#'+k).value);return x&&x.eq(s[i])});}
+  if(mode==='inv'){const n=Math.random()<.4?2:3;let A;
+    if(n===2){do{A=randMat(2,-4,4)}while(det(A).z())}else{do{A=randUni(3,2)}while(A.flat().filter(x=>x.z()).length>4||mEq(A,ident(3)))}
+    const Ai=minv(A);
+    html=`<h3>Calcule l'inverse ${n===3?'(par système)':''}</h3>${dm('A = '+texM(A))}<div class="row">${im('A^{-1} =')}${inputGrid(n,'ig')}</div><div class="row"><button class="btn p" id="chk">Vérifier</button></div>`;
+    sol=inverseHTML(A);check=()=>{const v=[...$$('#ig input')].map(i=>parseQ(i.value));return v.every((x,k)=>x&&x.eq(Ai[Math.floor(k/n)][k%n]))};}
+  if(mode==='diag'){const n=Math.random()<.3?2:3;const want=Math.random()<.55;const A=genDiag(n,want);const R=diagHTML(A);
+    const sp=R.F.roots.map(r=>r.v);
+    html=`<h3>Diagonalise (si possible)</h3>${dm('A = '+texM(A))}
+      <div class="row">${im('\\mathrm{Sp}(A) = \\{')}<input class="inp wide" id="asp" placeholder="ex : -1, 2">${im('\\}')}</div>
+      <div class="row">Diagonalisable ? <span class="sub" style="margin:0" id="ayn"><button data-y="1">Oui</button><button data-y="0">Non</button></span></div>
+      <div class="row"><button class="btn p" id="chk">Vérifier</button></div>`;
+    sol=R.html;check=()=>{const got=$('#asp').value.split(/[;,]/).map(parseQ).filter(Boolean);const yn=$('#ayn .on');
+      const okSp=got.length===sp.length&&sp.every(v=>got.some(g=>g.eq(v)));return okSp&&yn&&(yn.dataset.y==='1')===R.diag};
+    setTimeout(()=>$$('#ayn button').forEach(b=>b.onclick=()=>$$('#ayn button').forEach(x=>x.classList.toggle('on',x===b))));}
+  box.innerHTML=html+`<div id="fb"></div><div class="row"><button class="btn v" id="nxt">Nouvel exercice</button></div><details class="corr"><summary>Voir le corrigé détaillé</summary>${sol}</details>`;
+  let done=false;
+  $('#chk').onclick=()=>{const ok=!!check();if(!done){mark(ok);done=true}
+    $('#fb').innerHTML=ok?'<p class="fb ok">✔ Bravo, c\'est juste !</p>':'<p class="fb no">✘ Pas encore. Réessaie ou ouvre le corrigé.</p>';
+    if(ok)box.querySelector('details').open=true;};
+  $('#nxt').onclick=trainNew;
+}
+$$('#trainSub button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#trainSub button').forEach(x=>x.classList.toggle('on',x===b));trainNew()});
+
+/* ---------- sujet type ---------- */
+const vecs=['\\varepsilon_1','\\varepsilon_2','\\varepsilon_3'];
+function exFamille(){
+  let e1,e2,e3,a,b;
+  for(;;){e1=[ri(-3,3),ri(-3,3),ri(-3,3)];e2=[ri(-3,3),ri(-3,3),ri(-3,3)];
+    const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];if(cr.every(x=>x===0))continue;
+    if(e1.filter(x=>x===0).length>1||e2.filter(x=>x===0).length>1)continue;
+    a=pick([-2,-1,1,2]);b=pick([-1,1,2,-2]);e3=e1.map((x,i)=>a*x+b*e2[i]);if(Math.max(...e3.map(Math.abs))<=6&&e3.some(x=>x))break;}
+  const F=shuffle([e1,e2,e3]).map(v=>v.map(x=>q(x)));
+  const Mcols=tr(F);// lignes = coordonnées
+  const K=kernelHTML(Mcols,['\\alpha','\\beta','\\gamma'],'S');
+  const rel=K.basis[0];const can=[[1,0,0],[0,1,0],[0,0,1]].map(v=>v.map(x=>q(x)));
+  let k=0;let P;for(;k<3;k++){P=tr([F[0],F[1],can[k]]);if(!det(P).z())break}
+  const u=[q(ri(-3,3)),q(ri(-3,3)),q(ri(-3,3))];if(u.every(x=>x.z()))u[0]=q(1);
+  const en=`<p>Dans ${im('E=\\mathbb{R}^3')}, on considère la famille ${im('\\mathcal{F} = \\big('+F.map((v,i)=>vecs[i]+'='+texVec(v)).join(',\\ ')+'\\big)')}.</p>
+   <ol class="qs"><li>Cette famille est-elle une base de ${im('E')} ? Sinon, en extraire une sous-famille libre maximale et la compléter pour obtenir une base ${im("\\mathcal{B}'")}.</li>
+   <li>Donner la matrice de passage ${im('P')} de la base canonique ${im('\\mathcal{B}')} à ${im("\\mathcal{B}'")}.</li>
+   <li>Déterminer les coordonnées dans ${im("\\mathcal{B}'")} du vecteur ${im('u = '+texVec(u))}.</li></ol>`;
+  const nm=['e_1','e_2','e_3'][k];
+  const co=`<p><b>1.</b> On cherche ${im('(\\alpha,\\beta,\\gamma)')} tels que ${im('\\alpha\\varepsilon_1+\\beta\\varepsilon_2+\\gamma\\varepsilon_3 = 0_E')} :</p>${K.html}
+   <p>Il y a des solutions non nulles : la famille est <b>liée</b>, avec par exemple ${im(lin(rel,vecs)+' = 0_E')}.</p>
+   <p>Donc ${im('\\mathrm{Vect}\\,\\mathcal{F} = \\mathrm{Vect}(\\varepsilon_1,\\varepsilon_2)')} et ${im('(\\varepsilon_1,\\varepsilon_2)')} est libre (deux vecteurs non colinéaires).</p>
+   <p>On complète par ${im(nm+' = '+texVec(can[k]))} : ${im("\\mathcal{B}' = (\\varepsilon_1,\\varepsilon_2,"+nm+')')}.</p>
+   <p>${im("\\det(\\varepsilon_1,\\varepsilon_2,"+nm+') = '+det(P).tex()+' \\neq 0')} donc ${im("\\mathcal{B}'")} est libre, et ${im("\\mathrm{Card}(\\mathcal{B}') = 3 = \\dim(E)")} : c'est une base.</p>
+   <p><b>2.</b> Colonnes = coordonnées des vecteurs de ${im("\\mathcal{B}'")} :</p>${dm('P = '+texM(P))}
+   <p><b>3.</b> ${im("X = PX'")} : on résout ${im("PX' = X")} avec ${im("X' = (x',y',z')")}.</p>${solveHTML(P,u,["x'","y'","z'"])}
+   <p>Coordonnées de ${im('u')} dans ${im("\\mathcal{B}'")} : ${im("X' = "+texCol(minv(P).map(r=>r.reduce((s,x,j)=>s.add(x.mul(u[j])),q(0)))))}.</p>`;
+  return {t:'Exercice 1 : famille de vecteurs',pts:6,en,co};
+}
+function termTex(c,l,kind){ // c * l^n  ou  c * e^{l t}
+  if(c.z())return null;let base;
+  if(kind==='n'){if(l.eq(1))base='';else if(l.isInt()&&l.n>0)base=l.tex()+'^{n}';else base='\\left('+l.tex()+'\\right)^{n}';}
+  else{if(l.z())base='';else base='e^{'+(l.eq(1)?'':l.eq(-1)?'-':l.tex())+'t}';}
+  return {c,base};
+}
+function sumTex(terms){let s='';terms.filter(Boolean).forEach(({c,base})=>{const neg=c.n<0,ab=c.abs();const coef=base===''?ab.tex():(ab.eq(1)?'':ab.tex());
+  s+= s===''?(neg?'-':'')+coef+base:(neg?' - ':' + ')+coef+base});return s||'0'}
+function limitTxt(terms,name){terms=terms.filter(Boolean);if(!terms.length)return name+' est la suite nulle, elle converge vers 0.';
+  const mx=Math.max(...terms.map(t=>Math.abs(t.l.v())));
+  if(mx<1)return im('('+name+')')+' converge vers 0 (car '+im('|\\lambda|<1')+').';
+  const dom=terms.filter(t=>Math.abs(t.l.v())===mx);
+  if(mx===1){if(dom.length===1&&dom[0].l.eq(1))return im('('+name+')')+' converge vers '+im(dom[0].c.tex())+'.';return im('('+name+')')+' n\'a pas de limite (oscille, à cause de '+im('(-1)^n')+').'}
+  if(dom.length===1&&dom[0].l.n>0)return im('('+name+')')+' diverge vers '+im(dom[0].c.n>0?'+\\infty':'-\\infty')+'.';
+  return im('('+name+')')+' diverge (pas de limite).';}
+function exSuite(){
+  const diff=Math.random()<.35;
+  const pairs=diff?[[-1,2],[1,-2],[-1,-2],[1,2],[-3,1],[2,-1],[-2,1]].map(p=>p.map(x=>q(x))):[[q(1,2),q(2)],[q(-1,2),q(3)],[q(1,2),q(1)],[q(-1,2),q(2)],[q(1,2),q(-1)],[q(1),q(1,2)],[q(2),q(3)]];
+  let P,D,A,u0,X0;
+  for(let t=0;t<2000;t++){P=randUni(2,3);if(P.flat().some(x=>x.z()))continue;const pr=pick(pairs);D=[[pr[0],q(0)],[q(0),pr[1]]];A=mmul(mmul(P,D),minv(P));
+    if(A.flat().some(x=>x.d>2||Math.abs(x.v())>6))continue;u0=[q(ri(-4,4)),q(ri(-4,4))];X0=mvec(minv(P),u0);if(X0.some(x=>x.z()))continue;break;}
+  const l1=D[0][0],l2=D[1][1];const e1=tr(P)[0],e2=tr(P)[1];
+  const xs=diff?['x','y']:['x_n','y_n'];
+  const rowsTex='\\left\\{\\begin{array}{rcl}'+(diff?["x'(t)","y'(t)"]:['x_{n+1}','y_{n+1}']).map((v,i)=>v+' &=& '+lin(A[i],diff?['x(t)','y(t)']:xs)).join('\\\\')+'\\end{array}\\right.';
+  const x0='x'+(diff?'(0)':'_0'),y0='y'+(diff?'(0)':'_0');
+  const en=diff?`<p>On cherche les fonctions réelles ${im('x')} et ${im('y')} dérivables sur ${im('\\mathbb{R}')} telles que ${im(x0+' = '+u0[0].tex()+',\\ '+y0+' = '+u0[1].tex())} et ${im('\\forall t\\in\\mathbb{R},')}</p>${dm(rowsTex)}
+   <p>On pose ${im('u(t) = (x(t),y(t))')}. On rappelle que la solution de ${im("z' = az,\\ z(0)=z_0")} est ${im('z(t) = z_0e^{at}')}.</p>`
+   :`<p>On considère les suites réelles définies par ${im(x0+' = '+u0[0].tex()+',\\ '+y0+' = '+u0[1].tex())} et ${im('\\forall n\\in\\mathbb{N},')}</p>${dm(rowsTex)}<p>On pose ${im('u_n = (x_n,y_n)')}.</p>`;
+  const v=diff?'(t)':'_n';
+  const en2=`<ol class="qs"><li>Déterminer ${im('f\\in\\mathcal{L}(\\mathbb{R}^2)')} telle que ${im(diff?"u'(t) = f(u(t))":'u_{n+1} = f(u_n)')}, et sa matrice ${im('A')} dans la base canonique.</li>
+   <li>On considère la base ${im("\\mathcal{B}' = (\\varepsilon_1 = "+texVec(e1)+',\\ \\varepsilon_2 = '+texVec(e2)+')')}.
+   <br>(a) Donner la matrice de passage ${im('P')}. &nbsp;(b) Trouver les coordonnées de ${im(diff?'u(0)':'u_0')} dans ${im("\\mathcal{B}'")}. &nbsp;(c) Donner la matrice ${im("A'")} de ${im('f')} dans ${im("\\mathcal{B}'")}.
+   <br>(d) Relation matricielle entre ${im(diff?"X_2'(t)":"X'_{n+1}")} et ${im(diff?'X_2(t)':"X'_n")}. &nbsp;(e) En déduire ${im("x'"+v)} et ${im("y'"+v)}. &nbsp;(f) En déduire ${im('x'+v)} et ${im('y'+v)}.${diff?'':' &nbsp;(g) Les suites convergent-elles ?'}</li></ol>`;
+  const Pi=minv(P);const Ae1=mvec(A,e1),Ae2=mvec(A,e2);
+  const xp=diff?"x_2(t)":"x'_n",yp=diff?"y_2(t)":"y'_n";
+  const tX=[termTex(P[0][0].mul(X0[0]),l1,diff?'t':'n'),termTex(P[0][1].mul(X0[1]),l2,diff?'t':'n')];
+  const tY=[termTex(P[1][0].mul(X0[0]),l1,diff?'t':'n'),termTex(P[1][1].mul(X0[1]),l2,diff?'t':'n')];
+  let co=`<p><b>1.</b> ${im('f(x,y) = \\big('+lin(A[0],['x','y'])+',\\ '+lin(A[1],['x','y'])+'\\big)')}, de matrice ${im('A = '+texM(A))}.</p>
+   <p><b>2.(a)</b> ${im('P = '+texM(P))} &nbsp; (colonnes = ${im('\\varepsilon_1,\\varepsilon_2')}).</p>
+   <p><b>(b)</b> ${im("X_0' = P^{-1}X_0")} avec ${im('P^{-1} = '+texM(Pi))} : ${im("X_0' = "+texCol(X0))}, i.e. ${im((diff?'u(0)':'u_0')+' = '+lin(X0,['\\varepsilon_1','\\varepsilon_2']))}.</p>
+   <p><b>(c)</b> ${im('f(\\varepsilon_1) = '+texVec(Ae1)+' = '+l1.tex()+'\\,\\varepsilon_1')} et ${im('f(\\varepsilon_2) = '+texVec(Ae2)+' = '+l2.tex()+'\\,\\varepsilon_2')}, donc ${im("A' = "+texM(D))}.</p>
+   <p><b>(d)</b> ${im(diff?"X_2'(t) = A'X_2(t)":"X'_{n+1} = A'X'_n")} : c'est diagonal, les deux équations sont <b>découplées</b>.</p>
+   <p><b>(e)</b> ${diff?'Équations':'Suites géométriques'} de ${diff?'coefficients':'raisons'} ${im(l1.tex())} et ${im(l2.tex())} :</p>
+   ${dm(xp+' = '+sumTex([termTex(X0[0],l1,diff?'t':'n')])+'\\qquad '+yp+' = '+sumTex([termTex(X0[1],l2,diff?'t':'n')]))}
+   <p><b>(f)</b> ${im(diff?'X(t) = PX_2(t)':"X_n = PX'_n")} :</p>
+   ${dm('x'+v+' = '+sumTex(tX)+'\\qquad y'+v+' = '+sumTex(tY))}`;
+  if(!diff)co+=`<p><b>(g)</b> ${limitTxt(tX.map((t,i)=>t&&{...t,l:[l1,l2][i]}),'x_n')} ${limitTxt(tY.map((t,i)=>t&&{...t,l:[l1,l2][i]}),'y_n')}</p>`;
+  co+=`<p class="muted">Vérif : en ${diff?'t = 0':'n = 0'} on retrouve bien ${im(texVec(u0))}.</p>`;
+  return {t:diff?'Exercice 2 : résolution d\'un système différentiel':'Exercice 2 : une suite vectorielle',pts:7.5,en:en+en2,co};
+}
+function exDiag(){
+  const Ad=genDiag(3,true,{double:true}),An=genDiag(3,false);const swap=Math.random()<.5;
+  const [A,B]=swap?[An,Ad]:[Ad,An];const RA=diagHTML(A,'A'),RB=diagHTML(B,'B');
+  const sp=R=>R.F.roots.map(r=>r.v.tex()).join('\\text{ et }');
+  const en=`<p>Soient les matrices ${im('A = '+texM(A))} et ${im('B = '+texM(B))}.</p>
+   <ol class="qs"><li>Calculer <b>sous forme factorisée</b> les polynômes caractéristiques de ${im('A')} et de ${im('B')}. Vérifier que les valeurs propres de ${im('A')} sont ${im(sp(RA))}, puis que celles de ${im('B')} sont ${im(sp(RB))}.</li>
+   <li>Les matrices ${im('A')} et ${im('B')} sont-elles diagonalisables dans ${im('\\mathcal{M}_3(\\mathbb{R})')} ? Si oui, donner ${im('P')} et ${im('D')}. Vous prendrez soin de votre rédaction.</li></ol>`;
+  const co=`<h4 style="color:var(--rose)">• Matrice A</h4>${RA.html}<h4 style="color:var(--rose)">• Matrice B</h4>${RB.html}`;
+  return {t:'Exercice 3 : diagonalisation de matrices carrées',pts:8,en,co};
+}
+function exInv(){let M;do{M=randUni(3,2)}while(M.flat().filter(x=>x.z()).length>3);
+  const en=`<p>Soit ${im('M = '+texM(M))}.</p><ol class="qs"><li>Calculer ${im('\\det(M)')}. En déduire que ${im('M')} est inversible.</li><li>Calculer ${im('M^{-1}')} en résolvant le système ${im('MX = Y')}.</li></ol>`;
+  return {t:'Exercice 4 : inverse par système',pts:5,en,co:inverseHTML(M)};}
+function genSujet(){
+  const ex=[exFamille(),exSuite(),exDiag(),exInv()];
+  $('#sujetOut').innerHTML=ex.map(e=>`<div class="card"><div class="ex-title"><h3>${e.t}</h3><span class="pts">${e.pts} pts</span></div>${e.en}<details class="corr"><summary>Voir le corrigé</summary>${e.co}</details></div>`).join('');
+}
+$('#genSujet').onclick=genSujet;
+
+/* ---------- QCM ---------- */
+const QCM=[
+ {q:'$\\begin{vmatrix} 2 & 1 \\\\ 3 & 4\\end{vmatrix} = \\ ?$',o:['$5$','$11$','$-5$','$8$'],a:0,e:'$ad - bc = 2\\times4 - 1\\times3 = 5$.'},
+ {q:'$\\lambda$ est valeur propre de $A$ si et seulement si…',o:['$\\det(A-\\lambda I_n)=0$','$\\det(A)=\\lambda$','$A-\\lambda I_n$ est inversible','$\\mathrm{tr}(A)=\\lambda$'],a:0,e:'$Av=\\lambda v$ avec $v\\neq0$ $\\iff$ $(A-\\lambda I)v=0$ a une solution non nulle $\\iff$ $A-\\lambda I$ non inversible.'},
+ {q:'$A\\in\\mathcal{M}_3(\\mathbb{R})$ avec $P_A(X) = -(X-1)^2(X-2)$. $A$ est diagonalisable ssi…',o:['$\\dim(E_1)=2$','$\\dim(E_2)=2$','$\\dim(E_1)=1$','toujours'],a:0,e:'On vérifie la valeur propre double : il faut $\\dim(E_1) = m(1) = 2$. Pour $\\lambda=2$ (simple), c\'est automatique.'},
+ {q:'Une matrice 3×3 avec 3 valeurs propres distinctes est…',o:['toujours diagonalisable','jamais diagonalisable','diagonalisable ssi inversible','ça dépend des $E_\\lambda$'],a:0,e:'Condition suffisante du cours : $n$ valeurs propres distinctes $\\Rightarrow$ diagonalisable.'},
+ {q:'Dans $A = PDP^{-1}$, les colonnes de $P$ sont…',o:['les vecteurs propres, dans l\'ordre de $D$','les valeurs propres','les lignes de $A$','les vecteurs propres, dans n\'importe quel ordre'],a:0,e:'La $k$-ième colonne de $P$ doit être un vecteur propre associé au $k$-ième coefficient diagonal de $D$.'},
+ {q:'Si $A = PDP^{-1}$, alors $A^n = \\ ?$',o:['$PD^nP^{-1}$','$P^nD^nP^{-n}$','$D^n$','$nPDP^{-1}$'],a:0,e:'$A^2 = PDP^{-1}PDP^{-1} = PD^2P^{-1}$, et ainsi de suite.'},
+ {q:'Pour $A\\in\\mathcal{M}_2$, $P_A(X) = \\ ?$',o:['$X^2 - \\mathrm{tr}(A)X + \\det(A)$','$X^2 + \\mathrm{tr}(A)X - \\det(A)$','$X^2 - \\det(A)X + \\mathrm{tr}(A)$','$\\det(A) - X$'],a:0,e:'$(a-X)(d-X)-bc = X^2-(a+d)X+(ad-bc)$.'},
+ {q:'$\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ est-elle diagonalisable ?',o:['Non','Oui','Oui car inversible','Oui car triangulaire'],a:0,e:'$\\mathrm{Sp}=\\{1\\}$ double, mais $E_1 = \\mathrm{Vect}((1,0))$ de dimension $1<2$.'},
+ {q:'Laquelle de ces opérations <b>ne change pas</b> un déterminant ?',o:['$C_1 \\leftarrow C_1 + C_2$','$C_1 \\leftarrow 2C_1 + C_2$','$L_1 \\leftrightarrow L_2$','$L_2 \\leftarrow -L_2$'],a:0,e:'Ajouter un multiple d\'une autre colonne : det inchangé. $2C_1$ multiplie par 2, l\'échange change le signe.'},
+ {q:'Si $0 \\in \\mathrm{Sp}(A)$ alors…',o:['$A$ n\'est pas inversible','$A$ est inversible','$A$ n\'est pas diagonalisable','$A = 0$'],a:0,e:'$\\det(A - 0\\cdot I) = \\det(A) = 0$.'},
+ {q:'On a toujours, pour $\\lambda\\in\\mathrm{Sp}(A)$ :',o:['$1 \\le \\dim(E_\\lambda) \\le m(\\lambda)$','$\\dim(E_\\lambda) = m(\\lambda)$','$\\dim(E_\\lambda) \\ge m(\\lambda)$','$\\dim(E_\\lambda) = 0$'],a:0,e:'C\'est pour ça qu\'une valeur propre simple donne $\\dim(E_\\lambda)=1$ automatiquement.'},
+ {q:'$X\'_{n+1} = \\begin{pmatrix}\\frac12 & 0\\\\0&2\\end{pmatrix}X\'_n$. Alors $x\'_n = \\ ?$',o:['$x\'_0\\left(\\frac12\\right)^n$','$x\'_0 + \\frac n2$','$x\'_0\\,2^n$','$\\frac{x\'_0}{2n}$'],a:0,e:'$x\'_{n+1} = \\frac12 x\'_n$ : suite géométrique de raison $\\frac12$.'},
+ {q:'La matrice de passage de $\\mathcal{B}$ à $\\mathcal{B}\'$ a pour colonnes…',o:['les coordonnées des vecteurs de $\\mathcal{B}\'$ dans $\\mathcal{B}$','les coordonnées des vecteurs de $\\mathcal{B}$ dans $\\mathcal{B}\'$','les valeurs propres','les vecteurs de $\\mathcal{B}$'],a:0,e:'On « écrit les nouveaux vecteurs dans l\'ancienne base ». Puis $X = PX\'$.'},
+ {q:'$\\begin{pmatrix}2&1\\\\5&3\\end{pmatrix}^{-1} = \\ ?$',o:['$\\begin{pmatrix}3&-1\\\\-5&2\\end{pmatrix}$','$\\begin{pmatrix}-3&1\\\\5&-2\\end{pmatrix}$','$\\begin{pmatrix}3&5\\\\1&2\\end{pmatrix}$','$\\begin{pmatrix}\\frac12&1\\\\\\frac15&\\frac13\\end{pmatrix}$'],a:0,e:'$\\det = 6-5 = 1$, on échange 2 et 3 et on met des moins sur 1 et 5.'},
+];
+let qOK=0,qDone=0;
+function buildQCM(){qOK=0;qDone=0;const box=$('#qcmBox');
+  box.innerHTML=shuffle(QCM).map((x,i)=>{const ord=shuffle(x.o.map((t,k)=>({t,k})));
+    return `<div class="card q" data-a="${x.a}"><p><b>${i+1}.</b> ${x.q}</p><div class="opts">${ord.map(o=>`<button class="opt" data-k="${o.k}">${o.t}</button>`).join('')}</div><p class="expl">💡 ${x.e}</p></div>`}).join('');
+  renderMath(box);qUpd();
+  $$('#qcmBox .q').forEach(card=>card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(card.classList.contains('answered'))return;card.classList.add('answered');qDone++;
+    const good=b.dataset.k===card.dataset.a;if(good)qOK++;b.classList.add(good?'good':'bad');card.querySelector(`.opt[data-k="${card.dataset.a}"]`).classList.add('good');qUpd()}));}
+const qUpd=()=>$('#qcmScore').textContent=`Score : ${qOK} / ${qDone}  (sur ${QCM.length} questions)`;
+$('#qcmReset').onclick=buildQCM;
+
+/* ---------- init ---------- */
+function init(){renderMath(document.body);buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
+  const h=location.hash.slice(1);if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+</script>
+</body>
+</html>
