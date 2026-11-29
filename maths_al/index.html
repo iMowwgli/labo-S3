@@ -30,7 +30,7 @@ h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2.2rem,6vw,3.6re
 .kicker{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
 nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.tabs .in{max-width:1100px;margin:0 auto;padding:.6rem 1.25rem;display:flex;gap:.4rem;overflow-x:auto}
-nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.95rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.45rem 1rem;border-radius:99px;cursor:pointer}
+nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.88rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.4rem .7rem;border-radius:99px;cursor:pointer}
 nav.tabs button:hover{color:var(--ink);background:var(--mauve-l)}
 nav.tabs button.on{background:var(--ink);color:#fff}
 main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
@@ -90,6 +90,43 @@ canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);back
 .pts{font-size:.85rem;color:var(--muted);font-weight:700}
 ol.qs>li{margin:.45rem 0}
 .tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:99px;background:var(--rose-l);color:var(--rose);margin-left:.4rem;vertical-align:middle}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:.6rem 0}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--mauve));transition:width .3s}
+.flip{perspective:1400px;max-width:720px;margin:1rem auto;cursor:pointer}
+.flip .in{position:relative;min-height:280px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem 2rem;background:#fff;overflow:auto}
+.flip .front{background:linear-gradient(135deg,#fff,var(--rose-l))}
+.flip .front b{font-family:'Fraunces',serif;font-size:clamp(1.4rem,4vw,2.1rem);color:var(--mauve)}
+.flip .back{transform:rotateY(180deg);background:linear-gradient(135deg,#fff,var(--mauve-l));font-size:1.05rem}
+.flip .hint{position:absolute;bottom:.7rem;font-size:.8rem;color:var(--muted)}
+.fcbtns{display:flex;gap:1rem;justify-content:center;margin:1.2rem 0}
+.btn.ko{background:var(--no-l);color:var(--no);border-color:var(--no);box-shadow:3px 3px 0 var(--no)}
+.btn.okb{background:var(--ok-l);color:var(--ok);border-color:var(--ok);box-shadow:3px 3px 0 var(--ok)}
+.demolist{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:1.4rem}
+.dcard{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
+.dcard:hover{border-color:var(--mauve)}.dcard.on{border-color:var(--rose);box-shadow:4px 4px 0 var(--rose)}
+.dcard b{display:block;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.3}
+.dcard .st{font-size:.8rem;color:var(--muted)}
+.enonce{background:var(--mauve-l);border-radius:14px;padding:.8rem 1.1rem;margin:.6rem 0 1rem}
+.proof{counter-reset:st;margin:.8rem 0}
+.proof .ln{position:relative;padding:.45rem .8rem .45rem 2.6rem;margin:.35rem 0;border-radius:12px;background:#fffaff;border:1px solid var(--line);animation:fade .25s}
+.proof .ln::before{counter-increment:st;content:counter(st);position:absolute;left:.7rem;top:.5rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--rose);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
+.choices{display:grid;gap:.6rem;margin:.8rem 0}
+.choice{font:inherit;text-align:left;padding:.7rem 1rem;border:2px dashed var(--mauve);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.choice:hover{background:var(--mauve-l);border-style:solid}
+.choice.bad{border-color:var(--no);background:var(--no-l);border-style:solid}.choice.good{border-color:var(--ok);background:var(--ok-l);border-style:solid}
+.blank{display:inline-block;min-width:4.5rem;border-bottom:3px solid var(--mauve);text-align:center;margin:0 .2rem;color:transparent}
+.blank.cur{border-color:var(--rose);background:var(--rose-l);border-radius:6px 6px 0 0;animation:pulse 1s infinite}
+.blank.done{color:var(--ok);border-color:var(--ok)}
+@keyframes pulse{50%{background:#fff}}
+.death{background:var(--ink);color:#fff;border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center;animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.toggle{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer;user-select:none}
+.toggle input{width:1.2rem;height:1.2rem;accent-color:var(--no)}
+.win{background:var(--ok-l);color:var(--ok);border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center}
+input[type=range]{accent-color:var(--rose)}
 @media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:#fff}.card{box-shadow:none}}
 </style>
 </head>
@@ -109,6 +146,8 @@ ol.qs>li{margin:.45rem 0}
   <button data-t="train">④ Entraînement</button>
   <button data-t="sujet">⑤ Sujet type</button>
   <button data-t="qcm">⑥ QCM</button>
+  <button data-t="defs">⑦ Définitions</button>
+  <button data-t="demos">⑧ Corner démos</button>
 </div></nav>
 <main>
 
@@ -315,6 +354,29 @@ ol.qs>li{margin:.45rem 0}
     <div class="row"><button class="btn p" id="genSujet">Générer un nouveau sujet</button><button class="btn sm" onclick="window.print()">Imprimer</button></div>
   </div>
   <div id="sujetOut"></div>
+</section>
+
+<!-- ============ DEFINITIONS (quizlet) ============ -->
+<section class="tab" id="defs">
+  <h2>Définitions · flashcards</h2>
+  <div class="row"><span class="muted">Paquet :</span><span class="sub" style="margin:0" id="deckSub"></span></div>
+  <div class="row"><span class="muted">Mode :</span><span class="sub" style="margin:0" id="fcMode">
+    <button data-m="cards" class="on">🃏 Cartes</button><button data-m="learn">🎯 Apprendre</button><button data-m="rev">🔁 À l'envers</button></span></div>
+  <div class="progress"><div id="fcBar"></div></div>
+  <p class="muted" id="fcStats"></p>
+  <div id="fcBox"></div>
+</section>
+
+<!-- ============ DEMOS ============ -->
+<section class="tab" id="demos">
+  <h2>Corner démos</h2>
+  <div class="card lines">
+    <p>Choisis une démo, lis-la, puis <b>reconstruis-la</b> étape par étape.</p>
+    <p>☠ <b>Mort subite</b> : une seule erreur et tu recommences depuis le début.</p>
+    <p class="muted">Les démos marquées <span class="tag">tombée</span> ont été demandées à un exam (exo 3, 5 à 6 points).</p>
+  </div>
+  <div class="demolist" id="demoList"></div>
+  <div id="demoBox"></div>
 </section>
 
 <!-- ============ QCM ============ -->
@@ -929,8 +991,238 @@ const qUpd=()=>$('#qcmScore').textContent=`Score : ${qOK} / ${qDone}  (sur ${QCM
 $('#qcmReset').onclick=buildQCM;
 
 /* ---------- init ---------- */
-function init(){renderMath(document.body);buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
+function init(){renderMath(document.body);initDefsDemos();buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
   const h=location.hash.slice(1);if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
+
+
+/* ================= DEFINITIONS (flashcards) ================= */
+const R=String.raw;
+const DECKS={
+ 'Algèbre linéaire':[
+  {t:R`$\mathrm{Vect}(\varepsilon_1,\dots,\varepsilon_n)$`,d:R`$\mathrm{Vect}(\varepsilon_1,\dots,\varepsilon_n) = \left\{\displaystyle\sum_{i=1}^n \lambda_i\varepsilon_i,\ (\lambda_1,\dots,\lambda_n)\in\mathbb{R}^n\right\}$`},
+  {t:'Sous-espace vectoriel',d:R`$F$ est un sev de $E$ si :<br>$F\subset E$,<br>$0_E\in F$,<br>$\forall\lambda\in\mathbb{R},\ \forall(u,v)\in F^2,\ \lambda u+v\in F$.`},
+  {t:'Famille libre',d:R`$\forall(\lambda_1,\dots,\lambda_n)\in\mathbb{R}^n,\ \displaystyle\sum_{i=1}^n\lambda_i\varepsilon_i = 0_E \Rightarrow \lambda_1=\dots=\lambda_n=0$`},
+  {t:'Famille liée',d:R`Il existe $(\lambda_1,\dots,\lambda_n)\in\mathbb{R}^n$ <b>non tous nuls</b> tels que $\displaystyle\sum_{i=1}^n\lambda_i\varepsilon_i = 0_E$.`},
+  {t:'Famille génératrice de $E$',d:R`$\forall u\in E,\ \exists(\lambda_1,\dots,\lambda_n)\in\mathbb{R}^n,\ u = \displaystyle\sum_{i=1}^n\lambda_i\varepsilon_i$`},
+  {t:'Base',d:R`Famille <b>libre</b> et <b>génératrice</b> de $E$.`},
+  {t:'Dimension',d:R`$\dim(E)$ = nombre de vecteurs d'une base de $E$.`},
+  {t:'Coordonnées dans une base',d:R`Si $\mathcal{B}=(e_1,\dots,e_n)$ est une base : l'unique $(a_1,\dots,a_n)\in\mathbb{R}^n$ tel que $u = a_1e_1+\dots+a_ne_n$.`},
+  {t:R`$E = F\oplus G$ (supplémentaires)`,d:R`1. $F\cap G = \{0_E\}$<br>2. $E = F+G$`},
+  {t:R`Matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$`,d:R`$P$ : on écrit <b>en colonnes</b> les coordonnées des vecteurs de $\mathcal{B}'$ dans $\mathcal{B}$.<br>Puis $X = PX'$.`},
+  {t:'Application linéaire',d:R`$f : E\to F$ telle que $\forall\lambda\in\mathbb{R},\ \forall(u,v)\in E^2,\ f(\lambda u+v) = \lambda f(u)+f(v)$.`},
+  {t:R`Matrice $\mathrm{Mat}_{\mathcal{B},\mathcal{B}'}(f)$`,d:R`Ses <b>colonnes</b> sont les coordonnées dans $\mathcal{B}'$ des images des vecteurs de $\mathcal{B}$ : colonne $j$ = $f(e_j)$.`},
+  {t:R`Noyau $\mathrm{Ker}(f)$`,d:R`$\mathrm{Ker}(f) = \{u\in E,\ f(u) = 0_F\}$<br><span class="muted">sev de l'espace de départ</span>`},
+  {t:R`Image $\mathrm{Im}(f)$`,d:R`$\mathrm{Im}(f) = \{f(u),\ u\in E\}$<br><span class="muted">sev de l'espace d'arrivée</span>`},
+  {t:'Rang',d:R`$\mathrm{rg}(f) = \dim(\mathrm{Im}(f))$`},
+  {t:'Théorème du rang',d:R`$\dim(E) = \dim(\mathrm{Ker}(f)) + \mathrm{rg}(f)$`},
+  {t:'Injective',d:R`$\forall(u,v)\in E^2,\ f(u) = f(v)\Rightarrow u = v$<br>$\iff \mathrm{Ker}(f) = \{0_E\}$ (si $f$ linéaire)`},
+  {t:'Surjective',d:R`$\forall y\in F,\ \exists u\in E,\ f(u) = y$<br>$\iff \mathrm{Im}(f) = F$`},
+  {t:'Bijective',d:R`Injective <b>et</b> surjective.`},
+ ],
+ 'Diagonalisation':[
+  {t:'Valeur propre',d:R`$\lambda\in\mathbb{R}$ est valeur propre de $A$ s'il existe $X\neq0$ tel que $AX = \lambda X$.<br>$\iff \det(A-\lambda I_n) = 0$`},
+  {t:'Vecteur propre',d:R`$X\neq 0$ tel que $AX = \lambda X$ (associé à la valeur propre $\lambda$).`},
+  {t:'Polynôme caractéristique',d:R`$P_A(X) = \det(A - XI_n)$`},
+  {t:R`Spectre $\mathrm{Sp}(A)$`,d:R`L'ensemble des valeurs propres de $A$ (= racines de $P_A$).`},
+  {t:R`Multiplicité $m(\lambda)$`,d:R`La puissance de $(X-\lambda)$ dans la factorisation de $P_A$.`},
+  {t:R`Sous-espace propre $E_\lambda$`,d:R`$E_\lambda = \mathrm{Ker}(A-\lambda I_n)$<br>et $1\le\dim(E_\lambda)\le m(\lambda)$.`},
+  {t:'Matrice diagonalisable',d:R`Il existe $P$ inversible et $D$ diagonale telles que $A = PDP^{-1}$.`},
+  {t:'Critère de diagonalisabilité',d:R`$A$ diagonalisable $\iff$ $P_A$ scindé et $\dim(E_\lambda) = m(\lambda)$ pour toute $\lambda\in\mathrm{Sp}(A)$.`},
+  {t:'Condition suffisante',d:R`$n$ valeurs propres <b>distinctes</b> $\Rightarrow$ $A$ diagonalisable.`},
+  {t:R`Changement de base d'un endomorphisme`,d:R`$A' = P^{-1}AP$, donc $A = PA'P^{-1}$.`},
+ ]};
+DECKS['Tout']=[...DECKS['Algèbre linéaire'],...DECKS['Diagonalisation']];
+let deck='Algèbre linéaire',fcMode='cards',pile=[],known=0,again=[],cur=null,flipped=false,total=0;
+function deckBtns(){$('#deckSub').innerHTML=Object.keys(DECKS).map(k=>`<button data-d="${k}" class="${k===deck?'on':''}">${k} (${DECKS[k].length})</button>`).join('');
+  $$('#deckSub button').forEach(b=>b.onclick=()=>{deck=b.dataset.d;deckBtns();fcStart()});}
+$$('#fcMode button').forEach(b=>b.onclick=()=>{fcMode=b.dataset.m;$$('#fcMode button').forEach(x=>x.classList.toggle('on',x===b));fcStart()});
+function fcStart(list){pile=shuffle(list||DECKS[deck]);total=pile.length;known=0;again=[];fcNext();}
+function fcStats(){const done=total-pile.length-(cur?1:0);$('#fcBar').style.width=(100*known/Math.max(1,total))+'%';
+  $('#fcStats').textContent=`✔ sues : ${known} · ✘ à revoir : ${again.length} · restantes : ${pile.length+(cur?1:0)}`;}
+function fcEnd(){cur=null;fcStats();const box=$('#fcBox');
+  box.innerHTML=`<div class="win">🎉 Paquet terminé : ${known} / ${total} sues du premier coup.</div><div class="fcbtns">${again.length?'<button class="btn p" id="fcAgain">Revoir les '+again.length+' ratées</button>':''}<button class="btn" id="fcRe">Recommencer tout</button></div>`;
+  const ag=again.slice();if($('#fcAgain'))$('#fcAgain').onclick=()=>fcStart(ag);$('#fcRe').onclick=()=>fcStart();}
+function fcNext(){cur=pile.shift();if(!cur)return fcEnd();flipped=false;fcStats();const box=$('#fcBox');
+  if(fcMode==='cards'){
+    box.innerHTML=`<div class="flip" id="fl"><div class="in"><div class="f front"><b>${cur.t}</b><span class="hint">clic ou espace pour retourner</span></div><div class="f back"><div>${cur.d}</div></div></div></div>
+     <div class="fcbtns"><button class="btn ko" id="fk">✘ À revoir</button><button class="btn okb" id="fo">✔ Je savais</button></div><p class="muted" style="text-align:center">Clavier : espace = retourner · ← à revoir · → je savais</p>`;
+    renderMath(box);$('#fl').onclick=()=>{flipped=!flipped;$('#fl').classList.toggle('on',flipped)};
+    $('#fk').onclick=()=>fcAnswer(false);$('#fo').onclick=()=>fcAnswer(true);
+  }else{
+    const pool=DECKS['Tout'].filter(c=>c!==cur);const opts=shuffle([cur,...shuffle(pool).slice(0,3)]);
+    const rev=fcMode==='rev';
+    box.innerHTML=`<div class="card"><p class="muted">${rev?'Quel est ce concept ?':'Quelle est la bonne définition ?'}</p><div class="enonce" style="font-size:1.15rem">${rev?cur.d:'<b>'+cur.t+'</b>'}</div>
+      <div class="choices">${opts.map((o,i)=>`<button class="choice" data-i="${i}">${rev?o.t:o.d}</button>`).join('')}</div><div id="fcFb"></div></div>`;
+    renderMath(box);let answered=false;
+    box.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const ok=opts[+b.dataset.i]===cur;
+      b.classList.add(ok?'good':'bad');box.querySelectorAll('.choice').forEach(x=>{if(opts[+x.dataset.i]===cur)x.classList.add('good')});
+      $('#fcFb').innerHTML=(ok?'<p class="fb ok">✔ Exact</p>':'<p class="fb no">✘ Raté, elle reviendra plus tard.</p>')+'<button class="btn v" id="fcN">Suivante →</button>';
+      $('#fcN').onclick=()=>fcAnswer(ok);});
+  }}
+function fcAnswer(ok){if(!cur)return;if(ok)known++;else{again.push(cur);pile.splice(Math.min(pile.length,ri(2,4)),0,cur);total++;}cur=null;fcNext();}
+document.addEventListener('keydown',e=>{if(!$('#defs').classList.contains('on')||fcMode!=='cards'||!cur||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();$('#fl')&&$('#fl').click()}if(e.key==='ArrowLeft')fcAnswer(false);if(e.key==='ArrowRight')fcAnswer(true);});
+
+/* ================= CORNER DEMOS ================= */
+/* [[bonne|fausse|fausse]] = trou ; traps = fausses étapes plausibles */
+const DEMOS=[
+ {id:'coord',title:'Existence et unicité des coordonnées',src:'Poly AL §1',
+  en:R`Soient $E$ un $\mathbb{R}$-ev et $\mathcal{B} = (e_1,\dots,e_n)$ une base de $E$. Alors pour tout $u\in E$, il existe un <b>unique</b> $(a_1,\dots,a_n)\in\mathbb{R}^n$ tel que $u = a_1e_1+\dots+a_ne_n$.`,
+  steps:[R`Soit $u\in E$. On montre d'abord l'[[existence|injectivité|linéarité]], puis l'unicité.`,
+   R`<b>Existence :</b> $\mathcal{B}$ est une base, donc c'est une famille [[génératrice|libre|finie]] de $E$.`,
+   R`Ainsi, il existe $(a_1,\dots,a_n)\in\mathbb{R}^n$ tel que $u = a_1e_1+\dots+a_ne_n$.`,
+   R`<b>Unicité :</b> supposons $u = a_1e_1+\dots+a_ne_n$ et $u = b_1e_1+\dots+b_ne_n$.`,
+   R`En [[soustrayant|additionnant|multipliant]] ces deux relations : $0_E = (a_1-b_1)e_1+\dots+(a_n-b_n)e_n$.`,
+   R`Or $\mathcal{B}$ est [[libre|génératrice|carrée]] : $\lambda_1e_1+\dots+\lambda_ne_n = 0_E \Rightarrow (\lambda_1,\dots,\lambda_n) = (0,\dots,0)$.`,
+   R`En posant $\lambda_i = a_i-b_i$ : $(a_1-b_1,\dots,a_n-b_n) = (0,\dots,0)$, donc $(a_1,\dots,a_n) = (b_1,\dots,b_n)$.`],
+  traps:[R`Comme $\mathcal{B}$ est libre, il existe $(a_1,\dots,a_n)$ tel que $u = a_1e_1+\dots+a_ne_n$.`,R`Donc $a_1 = \dots = a_n = 0$, et $u = 0_E$.`]},
+ {id:'sum1',title:R`$E = F\oplus G \Rightarrow$ concaténation = base`,src:'Poly AL §1 (sens ⇒)',
+  en:R`$F$, $G$ sev de $E$, $\mathcal{B}_1 = (e_1,\dots,e_n)$ base de $F$, $\mathcal{B}_2 = (\varepsilon_1,\dots,\varepsilon_p)$ base de $G$.<br>Si $E = F\oplus G$, alors $\mathcal{B}_3 = (e_1,\dots,e_n,\varepsilon_1,\dots,\varepsilon_p)$ est une base de $E$.`,
+  steps:[R`<b>(a) $\mathcal{B}_3$ libre :</b> soit $(a_1,\dots,a_n,b_1,\dots,b_p)\in\mathbb{R}^{n+p}$ tel que $a_1e_1+\dots+a_ne_n+b_1\varepsilon_1+\dots+b_p\varepsilon_p = 0_E$.`,
+   R`On a alors $a_1e_1+\dots+a_ne_n = -b_1\varepsilon_1-\dots-b_p\varepsilon_p$.`,
+   R`Le membre de gauche est dans $F$, celui de droite dans $G$ : ce vecteur est dans [[$F\cap G$|$F+G$|$F\cup G$]].`,
+   R`Or $F\cap G = \{0_E\}$, donc $a_1e_1+\dots+a_ne_n = -b_1\varepsilon_1-\dots-b_p\varepsilon_p = 0_E$.`,
+   R`$\mathcal{B}_1$ est une base de $F$, donc [[libre|génératrice de $E$|vide]] : $(a_1,\dots,a_n) = (0,\dots,0)$.`,
+   R`De même $\mathcal{B}_2$ est libre : $(b_1,\dots,b_p) = (0,\dots,0)$. Donc $\mathcal{B}_3$ est libre.`,
+   R`<b>(b) $\mathcal{B}_3$ génératrice :</b> soit $u\in E$. Il existe $v\in F$ et $w\in G$ tels que $u = v+w$ (car $E = [[F+G|F\cap G|F\cup G]]$).`,
+   R`$\mathcal{B}_1$ engendre $F$ : $v = a_1e_1+\dots+a_ne_n$. $\mathcal{B}_2$ engendre $G$ : $w = b_1\varepsilon_1+\dots+b_p\varepsilon_p$.`,
+   R`En ajoutant : $u = a_1e_1+\dots+a_ne_n+b_1\varepsilon_1+\dots+b_p\varepsilon_p$. Donc $\mathcal{B}_3$ est génératrice : c'est une base de $E$.`],
+  traps:[R`Comme $F\cap G = \{0_E\}$, on a directement $u = 0_E$.`,R`Donc $\mathcal{B}_3$ est libre car $\mathrm{Card}(\mathcal{B}_3) = n+p$.`]},
+ {id:'sum2',title:R`Concaténation = base $\Rightarrow E = F\oplus G$`,src:'Poly AL §1 (sens ⇐)',
+  en:R`Mêmes notations. Si $\mathcal{B}_3 = (e_1,\dots,e_n,\varepsilon_1,\dots,\varepsilon_p)$ est une base de $E$, alors $E = F\oplus G$.`,
+  steps:[R`<b>(a) $F\cap G = \{0_E\}$.</b> $\{0_E\}\subset F\cap G$ car $F$ et $G$ sont des sev de $E$ : ils contiennent $0_E$.`,
+   R`Soit $u\in F\cap G$. Comme $u\in F = \mathrm{Vect}(\mathcal{B}_1)$ : $\exists(a_1,\dots,a_n)\in\mathbb{R}^n,\ u = a_1e_1+\dots+a_ne_n$.`,
+   R`De même $u\in G = \mathrm{Vect}(\mathcal{B}_2)$ : $\exists(b_1,\dots,b_p)\in\mathbb{R}^p,\ u = b_1\varepsilon_1+\dots+b_p\varepsilon_p$.`,
+   R`En [[soustrayant|additionnant|égalisant]] ces deux expressions : $0_E = a_1e_1+\dots+a_ne_n-b_1\varepsilon_1-\dots-b_p\varepsilon_p$.`,
+   R`$\mathcal{B}_3$ est [[libre|génératrice|une base de $F$]], donc $(a_1,\dots,a_n,-b_1,\dots,-b_p) = (0,\dots,0)$, d'où $u = 0_E$.`,
+   R`<b>(b) $E = F+G$.</b> $F+G\subset E$ car $F+G$ est un sev de $E$.`,
+   R`Soit $u\in E$. $\mathcal{B}_3$ est [[génératrice|libre|orthogonale]] : $u = a_1e_1+\dots+a_ne_n+b_1\varepsilon_1+\dots+b_p\varepsilon_p$.`,
+   R`Or $a_1e_1+\dots+a_ne_n\in F$ et $b_1\varepsilon_1+\dots+b_p\varepsilon_p\in G$. Donc $u\in F+G$.`],
+  traps:[R`Soit $u\in F\cup G$.`,R`Comme $\mathcal{B}_3$ est libre, $F = G$.`]},
+ {id:'a2024',title:R`$\mathcal{F}$ libre $\Rightarrow F\cap G = \{0_E\}$`,src:'Annale 2024 · Exo 3',exam:true,
+  en:R`$F$, $G$ sev de $E$ de dimensions $n$ et $p$, $\mathcal{B}_1 = (e_1,\dots,e_n)$ base de $F$, $\mathcal{B}_2 = (\varepsilon_1,\dots,\varepsilon_p)$ base de $G$, $\mathcal{F} = (e_1,\dots,e_n,\varepsilon_1,\dots,\varepsilon_p)$.<br>Montrer que : $\mathcal{F}$ libre $\Rightarrow F\cap G = \{0_E\}$.`,
+  steps:[R`Supposons $\mathcal{F}$ libre. $\{0_E\}\subset F\cap G$ car $F$ et $G$ sont des sev : ils contiennent $0_E$.`,
+   R`Soit $u\in F\cap G$. Montrons que $u = 0_E$.`,
+   R`$u\in F = \mathrm{Vect}(\mathcal{B}_1)$ donc $\exists(a_1,\dots,a_n)\in\mathbb{R}^n,\ u = a_1e_1+\dots+a_ne_n$.`,
+   R`$u\in G = \mathrm{Vect}(\mathcal{B}_2)$ donc $\exists(b_1,\dots,b_p)\in\mathbb{R}^p,\ u = b_1\varepsilon_1+\dots+b_p\varepsilon_p$.`,
+   R`En soustrayant : $0_E = a_1e_1+\dots+a_ne_n-b_1\varepsilon_1-\dots-b_p\varepsilon_p$.`,
+   R`$\mathcal{F}$ est [[libre|génératrice|liée]] donc $(a_1,\dots,a_n,-b_1,\dots,-b_p) = (0,\dots,0)$.`,
+   R`Donc $u = a_1e_1+\dots+a_ne_n = $ [[$0_E$|$e_1$|$0_F$]]. Ainsi $F\cap G\subset\{0_E\}$, d'où $F\cap G = \{0_E\}$.`],
+  traps:[R`Comme $\mathcal{F}$ est libre, elle est génératrice de $E$, donc $E = F+G$.`,R`Soit $u\in F$ : alors $u\in G$.`]},
+ {id:'a2023',title:R`$F\cap G = \{0_E\} \Rightarrow \mathcal{F}$ libre`,src:'Annale 2023 · Exo 3',exam:true,
+  en:R`Mêmes notations. Montrer que : $F\cap G = \{0_E\} \Rightarrow \mathcal{F} = (e_1,\dots,e_n,\varepsilon_1,\dots,\varepsilon_p)$ est libre.`,
+  steps:[R`Supposons $F\cap G = \{0_E\}$. Soit $(a_1,\dots,a_n,b_1,\dots,b_p)\in\mathbb{R}^{n+p}$ tel que $a_1e_1+\dots+a_ne_n+b_1\varepsilon_1+\dots+b_p\varepsilon_p = 0_E$.`,
+   R`Alors $a_1e_1+\dots+a_ne_n = -b_1\varepsilon_1-\dots-b_p\varepsilon_p$.`,
+   R`$(e_1,\dots,e_n)\in F^n$ donc $a_1e_1+\dots+a_ne_n\in F$ ; $(\varepsilon_1,\dots,\varepsilon_p)\in G^p$ donc $-b_1\varepsilon_1-\dots-b_p\varepsilon_p\in G$.`,
+   R`Ce vecteur est donc dans [[$F\cap G$|$F+G$|$\mathrm{Ker}(f)$]] $= \{0_E\}$ : $a_1e_1+\dots+a_ne_n = -b_1\varepsilon_1-\dots-b_p\varepsilon_p = 0_E$.`,
+   R`$\mathcal{B}_1$ est libre (base de $F$) : $a_1e_1+\dots+a_ne_n = 0_E\Rightarrow(a_1,\dots,a_n) = (0,\dots,0)$.`,
+   R`De même $\mathcal{B}_2$ libre : $(-b_1,\dots,-b_p) = (0,\dots,0)$ donc $(b_1,\dots,b_p) = (0,\dots,0)$.`,
+   R`Finalement $(a_1,\dots,a_n,b_1,\dots,b_p) = (0,\dots,0)$ : $\mathcal{F}$ est [[libre|génératrice|une base de $F$]].`],
+  traps:[R`Comme $F\cap G = \{0_E\}$, on a $a_1 = b_1 = 0$ directement.`,R`Donc $\mathcal{F}$ est génératrice de $E$.`]},
+ {id:'ker',title:R`$\mathrm{Ker}(f)$ est un sev de $E$`,src:'Poly AL §2',
+  en:R`Soient $E$, $F$ deux $\mathbb{R}$-ev et $f\in\mathcal{L}(E,F)$. Alors $\mathrm{Ker}(f)$ est un sous-espace vectoriel de $E$.`,
+  steps:[R`$\mathrm{Ker}(f)\subset$ [[$E$|$F$|$\mathrm{Im}(f)$]] par définition de $\mathrm{Ker}(f)$.`,
+   R`Comme $f$ est linéaire, $f(0_E) =$ [[$0_F$|$0_E$|$1$]], donc $0_E\in\mathrm{Ker}(f)$.`,
+   R`Soient $(u_1,u_2)\in\mathrm{Ker}(f)^2$ et $\lambda\in\mathbb{R}$ : $f(u_1) = f(u_2) = 0_F$.`,
+   R`$f(\lambda u_1+u_2) =$ [[$\lambda f(u_1)+f(u_2)$|$f(\lambda)f(u_1)+f(u_2)$|$\lambda f(u_1)f(u_2)$]] car $f$ est linéaire.`,
+   R`$= \lambda 0_F+0_F = 0_F$. Ainsi $\lambda u_1+u_2\in\mathrm{Ker}(f)$.`],
+  traps:[R`$0_F\in\mathrm{Ker}(f)$ car $f(0_F) = 0_E$.`,R`Donc $\mathrm{Ker}(f) = \{0_E\}$.`]},
+ {id:'im',title:R`$\mathrm{Im}(f)$ est un sev de $F$`,src:'Poly AL §2',
+  en:R`Soient $E$, $F$ deux $\mathbb{R}$-ev et $f\in\mathcal{L}(E,F)$. Alors $\mathrm{Im}(f)$ est un sous-espace vectoriel de $F$.`,
+  steps:[R`$\mathrm{Im}(f)\subset$ [[$F$|$E$|$\mathrm{Ker}(f)$]] par définition de $\mathrm{Im}(f)$.`,
+   R`$0_F = f(0_E)$ donc [[$0_F$|$0_E$|$f$]] $\in\mathrm{Im}(f)$.`,
+   R`Soient $(v_1,v_2)\in\mathrm{Im}(f)^2$ et $\lambda\in\mathbb{R}$ : $\exists u_1\in E,\ v_1 = f(u_1)$ et $\exists u_2\in E,\ v_2 = f(u_2)$.`,
+   R`$\lambda v_1+v_2 = \lambda f(u_1)+f(u_2) =$ [[$f(\lambda u_1+u_2)$|$\lambda f(u_1+u_2)$|$f(\lambda)+f(u_1+u_2)$]] car $f$ est linéaire.`,
+   R`Donc $\lambda v_1+v_2\in\mathrm{Im}(f)$.`],
+  traps:[R`$\mathrm{Im}(f)\subset E$ par définition.`,R`Donc $f(v_1) = f(v_2)$.`]},
+ {id:'inj',title:R`$f$ injective $\iff \mathrm{Ker}(f) = \{0_E\}$`,src:'Poly AL §2 · Annale 2025 · Exo 3',exam:true,
+  en:R`Soient $E$, $F$ deux $\mathbb{R}$-ev et $f\in\mathcal{L}(E,F)$. Alors $f$ est injective si et seulement si $\mathrm{Ker}(f) = \{0_E\}$.`,
+  steps:[R`<b>⇒ :</b> supposons $f$ injective. Comme $f$ est [[linéaire|injective|surjective]], $f(0_E) = 0_F$, donc $\{0_E\}\subset\mathrm{Ker}(f)$.`,
+   R`Soit $u\in\mathrm{Ker}(f)$ : $f(u) = 0_F$, donc $f(u) = f(0_E)$.`,
+   R`$f$ est [[injective|surjective|linéaire]] : $f(u) = f(0_E)\Rightarrow u = 0_E$. Donc $\mathrm{Ker}(f) = \{0_E\}$.`,
+   R`<b>⇐ :</b> supposons $\mathrm{Ker}(f) = \{0_E\}$. Soient $(u,v)\in E^2$ tels que $f(u) = f(v)$.`,
+   R`Alors $f(u)-f(v) = 0_F$, donc [[$f(u-v)$|$f(u)f(v)$|$f(u+v)$]] $= 0_F$ car $f$ est linéaire.`,
+   R`Donc $u-v\in$ [[$\mathrm{Ker}(f)$|$\mathrm{Im}(f)$|$F$]] $= \{0_E\}$, d'où $u-v = 0_E$, c'est-à-dire $u = v$.`],
+  traps:[R`Soit $u\in\mathrm{Im}(f)$ : $f(u) = 0_F$.`,R`Donc $u = v = 0_E$.`]},
+ {id:'surj',title:R`$f$ surjective $\iff \mathrm{Im}(f) = F$`,src:'Poly AL §2',
+  en:R`Soient $E$, $F$ deux $\mathbb{R}$-ev et $f\in\mathcal{L}(E,F)$. Alors $f$ est surjective si et seulement si $\mathrm{Im}(f) = F$.`,
+  steps:[R`$f$ surjective $\iff \forall v\in F,\ \exists u\in E,\ v = f(u)$`,
+   R`$\iff \forall v\in F,\ v\in\mathrm{Im}(f)$`,
+   R`$\iff$ [[$F\subset\mathrm{Im}(f)$|$\mathrm{Im}(f)\subset F$|$F = \mathrm{Ker}(f)$]]`,
+   R`$\iff F = \mathrm{Im}(f)$ car on a toujours [[$\mathrm{Im}(f)\subset F$|$F\subset E$|$\mathrm{Ker}(f)\subset E$]].`],
+  traps:[R`$\iff \mathrm{Ker}(f) = \{0_E\}$`,R`$\iff \forall u\in E,\ f(u)\in F$`]},
+ {id:'mat',title:R`Représentation matricielle : $Y = AX$`,src:'Poly AL §2',
+  en:R`$\mathcal{B} = (e_1,\dots,e_p)$ base de $E$, $\mathcal{B}' = (\varepsilon_1,\dots,\varepsilon_n)$ base de $F$, $A = \mathrm{Mat}_{\mathcal{B},\mathcal{B}'}(f)$. Pour $u\in E$, $X$ = coordonnées de $u$ dans $\mathcal{B}$, $Y$ = coordonnées de $f(u)$ dans $\mathcal{B}'$. Alors $Y = AX$.`,
+  steps:[R`Soit $u\in E$. $\mathcal{B}$ base de $E$ : $\exists!(\lambda_1,\dots,\lambda_p)\in\mathbb{R}^p,\ u = \lambda_1e_1+\dots+\lambda_pe_p$, et $X = \begin{pmatrix}\lambda_1\\ \vdots\\ \lambda_p\end{pmatrix}$.`,
+   R`Par [[linéarité de $f$|injectivité de $f$|définition de $Y$]] : $f(u) = \lambda_1f(e_1)+\dots+\lambda_pf(e_p)$.`,
+   R`La colonne $j$ de $A$ contient les coordonnées de $f(e_j)$ dans $\mathcal{B}'$ : $f(e_j) = a_{1,j}\varepsilon_1+\dots+a_{n,j}\varepsilon_n$.`,
+   R`Donc $f(u) = \lambda_1(a_{1,1}\varepsilon_1+\dots+a_{n,1}\varepsilon_n)+\dots+\lambda_p(a_{1,p}\varepsilon_1+\dots+a_{n,p}\varepsilon_n)$.`,
+   R`On regroupe selon les [[$\varepsilon_i$|$e_j$|$\lambda_j$]] : $f(u) = (\lambda_1a_{1,1}+\dots+\lambda_pa_{1,p})\varepsilon_1+\dots+(\lambda_1a_{n,1}+\dots+\lambda_pa_{n,p})\varepsilon_n$.`,
+   R`Les coordonnées de $f(u)$ sont donc $Y = \begin{pmatrix}\lambda_1a_{1,1}+\dots+\lambda_pa_{1,p}\\ \vdots\\ \lambda_1a_{n,1}+\dots+\lambda_pa_{n,p}\end{pmatrix} = AX$.`],
+  traps:[R`Les <b>lignes</b> de $A$ sont les coordonnées des $f(e_j)$.`,R`Donc $X = AY$.`]},
+];
+const fill=s=>s.replace(/\[\[([^\]|]+)\|[^\]]*\]\]/g,'$1');
+const blanksOf=s=>[...s.matchAll(/\[\[([^\]]+)\]\]/g)].map(m=>m[1].split('|'));
+let D=null,dMode='read',sudden=true,st={};
+const mast=JSON.parse((()=>{try{return localStorage.getItem('demoMastery')||'{}'}catch(e){return '{}'}})());
+const saveM=()=>{try{localStorage.setItem('demoMastery',JSON.stringify(mast))}catch(e){}};
+function demoList(){$('#demoList').innerHTML=DEMOS.map(d=>{const m=mast[d.id]||{};
+  const s=(m.build?'🧩':'')+(m.trous?'✍️':'')+(m.sudden?'☠':'');
+  return `<button class="dcard ${D&&D.id===d.id?'on':''}" data-id="${d.id}"><b>${d.title}</b><span class="st">${d.src}${d.exam?' <span class="tag">tombée</span>':''}</span><div class="st">${s?'Réussie : '+s:'Pas encore réussie'}</div></button>`}).join('');
+  renderMath($('#demoList'));$$('.dcard').forEach(b=>b.onclick=()=>{D=DEMOS.find(x=>x.id===b.dataset.id);demoList();demoOpen();$('#demoBox').scrollIntoView({behavior:'smooth',block:'start'})});}
+function demoOpen(){const box=$('#demoBox');
+  box.innerHTML=`<div class="card"><h3>${D.title}</h3><p class="muted">${D.src}</p><div class="enonce">${D.en}</div>
+   <div class="row"><span class="sub" style="margin:0" id="dMode"><button data-m="read">📖 Lire</button><button data-m="build">🧩 Reconstruire</button><button data-m="trous">✍️ Textes à trous</button></span>
+   <label class="toggle"><input type="checkbox" id="sudden" ${sudden?'checked':''}> ☠ Mort subite</label></div>
+   <div class="progress"><div id="dBar"></div></div><div id="dPlay"></div></div>`;
+  renderMath(box);
+  $$('#dMode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===dMode);b.onclick=()=>{dMode=b.dataset.m;$$('#dMode button').forEach(x=>x.classList.toggle('on',x===b));demoStart()}});
+  $('#sudden').onchange=e=>{sudden=e.target.checked;demoStart()};demoStart();}
+function demoStart(){st={k:0,err:0,tries:(st.id===D.id&&st.mode===dMode?st.tries:0)+1,id:D.id,mode:dMode,bi:0,dead:false};
+  if(dMode==='trous'){st.blanks=[];D.steps.forEach((s,i)=>blanksOf(s).forEach((o,j)=>st.blanks.push({i,j,o})))}
+  demoRender();}
+function lineHTML(s,i){ // pour le mode trous
+  let j=0;return s.replace(/\[\[([^\]]+)\]\]/g,(m,g)=>{const idx=st.blanks.findIndex(b=>b.i===i&&b.j===j);j++;const ans=g.split('|')[0];
+    if(idx<st.bi)return `<span class="blank done" style="color:var(--ok)">${ans}</span>`;return `<span class="blank ${idx===st.bi?'cur':''}">?</span>`;});}
+function demoRender(){const P=$('#dPlay');const n=D.steps.length;
+  if(dMode==='read'){
+    $('#dBar').style.width=(100*st.k/n)+'%';
+    P.innerHTML=`<div class="proof">${D.steps.slice(0,st.k).map(s=>`<div class="ln">${fill(s)}</div>`).join('')}</div>
+     <div class="row">${st.k<n?'<button class="btn p" id="dNext">Ligne suivante ↓</button><button class="btn sm" id="dAll">Tout afficher</button>':'<span class="fb ok">Fin de la démo. Passe en 🧩 Reconstruire !</span><button class="btn sm" id="dRe">Relire depuis le début</button>'}</div>
+     <p class="muted">Astuce : essaie de deviner la ligne suivante <b>avant</b> de cliquer.</p>`;
+    renderMath(P);if($('#dNext')){$('#dNext').onclick=()=>{st.k++;demoRender()};$('#dAll').onclick=()=>{st.k=n;demoRender()}}else $('#dRe').onclick=()=>{st.k=0;demoRender()};
+    return;}
+  if(dMode==='build'){
+    $('#dBar').style.width=(100*st.k/n)+'%';
+    let h=`<p class="muted">Essai n°${st.tries}${sudden?' · ☠ mort subite activée':''}${st.err?' · erreurs : '+st.err:''}</p><div class="proof">${D.steps.slice(0,st.k).map(s=>`<div class="ln">${fill(s)}</div>`).join('')}</div>`;
+    if(st.k>=n){h+=winHTML();P.innerHTML=h;renderMath(P);winBind('build');return}
+    if(!st.opts){const pool=shuffle([...D.steps.slice(st.k+1),...D.traps]).slice(0,2);st.opts=shuffle([D.steps[st.k],...pool])}
+    h+=`<p><b>Quelle est l'étape ${st.k+1} ?</b></p><div class="choices">${st.opts.map((o,i)=>`<button class="choice" data-i="${i}">${fill(o)}</button>`).join('')}</div><div id="dFb"></div>`;
+    P.innerHTML=h;renderMath(P);
+    P.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(st.dead)return;const ok=st.opts[+b.dataset.i]===D.steps[st.k];
+      if(ok){st.k++;st.opts=null;demoRender()}else wrong(b,P.querySelector(`.choice[data-i="${st.opts.indexOf(D.steps[st.k])}"]`))});
+    return;}
+  if(dMode==='trous'){
+    const nb=st.blanks.length;$('#dBar').style.width=(100*st.bi/nb)+'%';
+    let h=`<p class="muted">Essai n°${st.tries}${sudden?' · ☠ mort subite activée':''}${st.err?' · erreurs : '+st.err:''} · trou ${Math.min(st.bi+1,nb)} / ${nb}</p><div class="proof">${D.steps.map((s,i)=>`<div class="ln">${lineHTML(s,i)}</div>`).join('')}</div>`;
+    if(st.bi>=nb){h+=winHTML();P.innerHTML=h;renderMath(P);winBind('trous');return}
+    if(!st.opts)st.opts=shuffle(st.blanks[st.bi].o.map((t,i)=>({t,ok:i===0})));
+    h+=`<p><b>Complète le trou surligné :</b></p><div class="choices" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${st.opts.map((o,i)=>`<button class="choice" data-i="${i}" style="text-align:center">${o.t}</button>`).join('')}</div><div id="dFb"></div>`;
+    P.innerHTML=h;renderMath(P);const cur=P.querySelector('.blank.cur');if(cur)cur.scrollIntoView({block:'center',behavior:'smooth'});
+    P.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(st.dead)return;const ok=st.opts[+b.dataset.i].ok;
+      if(ok){st.bi++;st.opts=null;demoRender()}else wrong(b,P.querySelector(`.choice[data-i="${st.opts.findIndex(o=>o.ok)}"]`))});}
+}
+function wrong(b,good){st.err++;b.classList.add('bad');
+  if(sudden){st.dead=true;good&&good.classList.add('good');
+    $('#dFb').innerHTML=`<div class="death">💀 MORT SUBITE ! La bonne réponse est en vert. Tu recommences depuis le début…</div><div class="row" style="justify-content:center"><button class="btn p" id="dRestart">Recommencer (essai n°${st.tries+1})</button></div>`;
+    $('#dRestart').onclick=()=>{st.opts=null;demoStart()};}
+  else{$('#dFb').innerHTML='<p class="fb no">✘ Non, réessaie.</p>';b.disabled=true;}}
+function winHTML(){return `<div class="win">🏆 Démo ${st.err===0?'parfaite':'terminée'} ! ${st.err?st.err+' erreur(s).':'Zéro erreur'} ${sudden&&st.err===0?'en mort subite ☠':''} (essai n°${st.tries})</div>
+  <div class="row" style="justify-content:center"><button class="btn p" id="dAgain">Refaire</button><button class="btn v" id="dNextDemo">Démo suivante →</button></div>`}
+function winBind(m){if(st.err===0){mast[D.id]=mast[D.id]||{};mast[D.id][m]=true;if(sudden)mast[D.id].sudden=true;saveM();demoList()}
+  $('#dAgain').onclick=()=>{st.opts=null;demoStart()};$('#dNextDemo').onclick=()=>{const i=DEMOS.indexOf(D);D=DEMOS[(i+1)%DEMOS.length];demoList();demoOpen()};}
+function initDefsDemos(){deckBtns();fcStart();D=DEMOS[0];demoList();demoOpen();}
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
 </script>
