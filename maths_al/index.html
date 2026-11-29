@@ -208,11 +208,10 @@ nav.tabs button{scroll-snap-align:start}
   <button data-t="cours">② Cours</button>
   <button data-t="calc">③ Calculatrice</button>
   <button data-t="train">④ Entraînement</button>
-  <button data-t="sujet">⑤ Sujet type</button>
-  <button data-t="qcm">⑥ QCM</button>
-  <button data-t="defs">⑦ Définitions</button>
-  <button data-t="demos">⑧ Corner démos</button>
-  <button data-t="annales">⑨ Annales</button>
+  <button data-t="qcm">⑤ QCM</button>
+  <button data-t="defs">⑥ Définitions</button>
+  <button data-t="demos">⑦ Corner démos</button>
+  <button data-t="annales">⑧ Annales</button>
 </div></nav>
 <main>
 
@@ -409,16 +408,6 @@ nav.tabs button{scroll-snap-align:start}
   </div>
   <p class="score" id="score">Score : 0 / 0</p>
   <div class="card" id="trainBox"></div>
-</section>
-
-<!-- ============ SUJET TYPE ============ -->
-<section class="tab" id="sujet">
-  <h2>Sujet type « Examen B6 / AL »</h2>
-  <div class="card">
-    <p class="lines">Même structure que les annales 2023 → 2025, nombres tirés au hasard. Fais-le sur papier, puis ouvre le corrigé exercice par exercice.</p>
-    <div class="row"><button class="btn p" id="genSujet">Générer un nouveau sujet</button><button class="btn sm" onclick="window.print()">Imprimer</button></div>
-  </div>
-  <div id="sujetOut"></div>
 </section>
 
 <!-- ============ DEFINITIONS (quizlet) ============ -->
@@ -1042,7 +1031,7 @@ function genSujet(){
   const ex=[exFamille(),exSuite(),exDiag(),exInv()];
   $('#sujetOut').innerHTML=ex.map(e=>`<div class="card"><div class="ex-title"><h3>${e.t}</h3><span class="pts">${e.pts} pts</span></div>${e.en}<details class="corr"><summary>Voir le corrigé</summary>${e.co}</details></div>`).join('');
 }
-$('#genSujet').onclick=genSujet;
+
 
 /* ---------- QCM ---------- */
 const QCM=[
@@ -1072,7 +1061,7 @@ const qUpd=()=>$('#qcmScore').textContent=`Score : ${qOK} / ${qDone}  (sur ${QCM
 $('#qcmReset').onclick=buildQCM;
 
 /* ---------- init ---------- */
-function init(){renderMath(document.body);initDefsDemos();annInit();buildCalc(ANN['2025B'].flat());trainNew();genSujet();buildQCM();upd();drawViz();
+function init(){renderMath(document.body);initDefsDemos();annInit();buildCalc(ANN['2025B'].flat());trainNew();buildQCM();upd();drawViz();
   const h=location.hash.slice(1);if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
 
 
