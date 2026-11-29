@@ -191,6 +191,25 @@ nav.tabs button{scroll-snap-align:start}
   body.pa .sheet{zoom:1!important;width:auto;min-height:0;margin:0;padding:0 17mm;box-shadow:none;break-after:page;transform:none!important}
   body.pa .sheet:last-child{break-after:auto}
 }
+.cpanel{display:none}.cpanel.on{display:grid}.cpanel[data-c=trap].on{display:block}
+.kc .key{font-size:1.08rem;margin:.2rem 0;overflow-x:auto;overflow-y:hidden}.kc.wide{grid-column:1/-1}.cpanel .card{margin:0}.cpanel{gap:1rem;grid-auto-flow:dense}
+@media (max-width:640px){.kc .key{font-size:.92rem}}.kc .one{margin:.3rem 0;color:var(--muted)}
+details.more{margin-top:.5rem}details.more>summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--mauve);list-style:none}
+details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'− '}
+.intro{color:var(--muted);margin:-.4rem 0 1.2rem}
+.help{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;border:1.5px solid var(--muted);font-size:.8rem;font-weight:700;cursor:help}
+details.stp{border-left:3px solid var(--mauve);background:var(--paper2);border-radius:0 12px 12px 0;margin:.55rem 0;padding:.15rem .9rem}
+details.stp>summary{cursor:pointer;list-style:none;padding:.45rem 0;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+details.stp>summary::-webkit-details-marker,details.more>summary::-webkit-details-marker{display:none}
+details.stp>summary::before{content:'▸';color:var(--rose);transition:transform .2s}
+details.stp[open]>summary::before{transform:rotate(90deg)}
+details.stp>summary .lbl{font-weight:700;color:var(--mauve);font-size:.9rem}
+details.stp>div{padding-bottom:.5rem}
+.unfold{text-align:right;margin:.2rem 0 .4rem}
+.concl{margin-top:.8rem}
+.sheet details.stp{border:none;padding:0;margin:1mm 0}.sheet details.stp>summary::before{content:none}.sheet .unfold{display:none}
+.sheet details.stp>summary .lbl{font-weight:bold}
+@media (max-width:640px){header>.muted{display:none}.kicker{font-size:.68rem;margin-top:.7rem!important}h1{font-size:2.1rem}}
 @media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:var(--paper2)}.card{box-shadow:none}}
 </style>
 </head>
@@ -233,7 +252,7 @@ nav.tabs button{scroll-snap-align:start}
     <div class="vizwrap">
       <canvas id="viz" width="520" height="520"></canvas>
       <div>
-        <p class="muted">Clique / glisse dans le repère pour déplacer $v$. Tu vois $v$ (noir) et $Av$ (rose).</p>
+        <p class="muted">Glisse dans le repère pour déplacer $v$.</p>
         <div class="row">
           <span>$A =$</span>
           <div class="mgrid" style="grid-template-columns:repeat(2,auto)" id="vizM">
@@ -278,99 +297,40 @@ nav.tabs button{scroll-snap-align:start}
 
 <!-- ============ COURS ============ -->
 <section class="tab" id="cours">
-  <h2>Le cours, en court</h2>
-  <div class="grid2">
-  <div class="card lines">
-    <h3>Déterminant 2×2</h3>
-    <p>$$\begin{vmatrix} a & b \\ c & d\end{vmatrix} = ad - bc$$</p>
-    <p>« Diagonale ↘ moins diagonale ↙ ».</p>
-    <p>Exemple : $\begin{vmatrix} 2 & 1 \\ 3 & 4\end{vmatrix} = 8 - 3 = 5$.</p>
+  <h2>Le cours</h2>
+  <div class="sub" id="coursSub"><button data-c="det" class="on">Déterminants</button><button data-c="inv">Inverse</button><button data-c="base">Changement de base</button><button data-c="diag">Diagonalisation</button><button data-c="app">Applications</button><button data-c="trap">Pièges</button></div>
+  <div class="cpanel grid2 on" data-c="det">
+    <div class="card kc"><h3>Déterminant 2×2</h3><div class="key">$$\begin{vmatrix} a & b \\ c & d\end{vmatrix} = ad - bc$$</div><p class="one">Diagonale ↘ moins diagonale ↙.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Exemple : $\begin{vmatrix} 2 & 1 \\ 3 & 4\end{vmatrix} = 8 - 3 = 5$.</p></div></details></div>
+    <div class="card kc wide"><h3>Déterminant 3×3</h3><div class="key">$$\begin{vmatrix} a & b & c\\ d & e & f \\ g & h & i\end{vmatrix} = a\begin{vmatrix} e & f\\ h & i\end{vmatrix} - b\begin{vmatrix} d & f\\ g & i\end{vmatrix} + c\begin{vmatrix} d & e\\ g & h\end{vmatrix}$$</div><p class="one">Développe selon la ligne ou colonne qui a le plus de 0.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Signes : $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$</p><p>Sarrus (3×3 seulement) : 3 diagonales ↘ − 3 diagonales ↙.</p></div></details></div>
+    <div class="card kc"><h3>Opérations</h3><div class="key">$$C_i \leftarrow C_i + kC_j \ :\ \det \text{ inchangé}$$</div><p class="one">C'est l'astuce pour factoriser $P_A$ (marche aussi sur les lignes).</p><details class="more"><summary>Détails</summary><div class="lines"><p>Échanger deux lignes : le det change de signe.</p><p>$L_i \leftarrow kL_i$ : det multiplié par $k$.</p><p>Facteur commun dans une colonne : on le sort.</p><p>Triangulaire : det = produit de la diagonale.</p></div></details></div>
+    <div class="card kc"><h3>Propriétés</h3><div class="key">$$A \text{ inversible} \iff \det(A) \neq 0$$</div><p class="one">Et $0 \in \mathrm{Sp}(A) \iff A$ non inversible.</p><details class="more"><summary>Détails</summary><div class="lines"><p>$\det(AB) = \det(A)\det(B)$</p><p>$\det(A^{-1}) = \dfrac{1}{\det A}$</p></div></details></div>
   </div>
-  <div class="card lines">
-    <h3>Déterminant 3×3</h3>
-    <p><b>Développement</b> selon une ligne/colonne, signes $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$ :</p>
-    <p>$$\begin{vmatrix} a & b & c\\ d & e & f \\ g & h & i\end{vmatrix} = a\begin{vmatrix} e & f\\ h & i\end{vmatrix} - b\begin{vmatrix} d & f\\ g & i\end{vmatrix} + c\begin{vmatrix} d & e\\ g & h\end{vmatrix}$$</p>
-    <p><b>Sarrus</b> (3×3 seulement) : 3 diagonales ↘ − 3 diagonales ↙.</p>
-    <p>Choisis la ligne/colonne avec <b>le plus de 0</b>.</p>
+  <div class="cpanel grid2" data-c="inv">
+    <div class="card kc"><h3>Inverse 2×2</h3><div class="key">$$\begin{pmatrix} a & b \\ c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a\end{pmatrix}$$</div><p class="one">On échange $a$ et $d$, on change le signe de $b$ et $c$.</p></div>
+    <div class="card kc"><h3>Inverse par système</h3><div class="key">$$AX = Y \iff X = A^{-1}Y$$</div><p class="one">Exprime $x, y, z$ en fonction de $a, b, c$ : les coefficients forment $A^{-1}$.</p><details class="more"><summary>Détails</summary><div class="lines"><p>On pose $X = \begin{pmatrix}x\\y\\z\end{pmatrix}$ et $Y = \begin{pmatrix}a\\b\\c\end{pmatrix}$.</p><p>On résout par pivot de Gauss.</p><p>Vérif : $AA^{-1} = I_3$.</p></div></details></div>
+    <div class="card kc"><h3>Pivot de Gauss</h3><div class="key">$$(\mathrm{Eq}_2 - 2\,\mathrm{Eq}_1)$$</div><p class="one">Élimine $x$, puis $y$, puis remonte : $z$, $y$, $x$.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Écris toujours l'opération à droite, comme dans les corrigés.</p></div></details></div>
   </div>
-  <div class="card lines">
-    <h3>Opérations sur un déterminant</h3>
-    <p>$C_i \leftarrow C_i + kC_j$ (ou $L_i$) : <b>ne change pas</b> le det. ✔</p>
-    <p>Échanger deux lignes : det <b>change de signe</b>.</p>
-    <p>$L_i \leftarrow kL_i$ : det <b>multiplié par $k$</b>.</p>
-    <p>Facteur commun dans une colonne : on le <b>sort</b>.</p>
-    <p>Triangulaire : det = produit de la diagonale.</p>
+  <div class="cpanel grid2" data-c="base">
+    <div class="card kc"><h3>Matrice de passage</h3><div class="key">$$X = PX' \qquad X' = P^{-1}X$$</div><p class="one">Colonnes de $P$ = vecteurs de $\mathcal{B}'$ écrits dans $\mathcal{B}$.</p></div>
+    <div class="card kc"><h3>Endomorphisme</h3><div class="key">$$A' = P^{-1}AP$$</div><p class="one">Donc $A = PA'P^{-1}$.</p></div>
   </div>
-  <div class="card lines">
-    <h3>Propriétés</h3>
-    <p>$A$ inversible $\iff \det(A) \neq 0$.</p>
-    <p>$\det(AB) = \det(A)\det(B)$.</p>
-    <p>$\det(A^{-1}) = \dfrac{1}{\det A}$.</p>
-    <p>$0 \in \mathrm{Sp}(A) \iff A$ non inversible.</p>
+  <div class="cpanel grid2" data-c="diag">
+    <div class="card kc"><h3>Valeurs propres</h3><div class="key">$$P_A(X) = \det(A - XI_n)$$</div><p class="one">$\mathrm{Sp}(A)$ = ses racines, $m(\lambda)$ = leur multiplicité.</p><details class="more"><summary>Détails</summary><div class="lines"><p>$\lambda$ valeur propre $\iff \exists X \neq 0,\ AX = \lambda X$.</p><p>En 2×2 : $P_A(X) = X^2 - \mathrm{tr}(A)X + \det(A)$.</p></div></details></div>
+    <div class="card kc"><h3>Sous-espaces propres</h3><div class="key">$$E_\lambda = \mathrm{Ker}(A - \lambda I_n)$$</div><p class="one">Toujours $1 \le \dim(E_\lambda) \le m(\lambda)$.</p></div>
+    <div class="card kc wide"><h3>Critère</h3><div class="key">$$A \text{ diagonalisable} \iff \dim(E_\lambda) = m(\lambda)\ \ \forall \lambda$$</div><p class="one">En pratique : on ne vérifie que la valeur propre double.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Il faut aussi $P_A$ scindé sur $\mathbb{R}$.</p><p>$n$ valeurs propres distinctes $\Rightarrow$ diagonalisable.</p><p>Alors $A = PDP^{-1}$ : vecteurs propres en colonnes de $P$, dans l'ordre de $D$.</p></div></details></div>
   </div>
-  <div class="card lines">
-    <h3>Inverse 2×2</h3>
-    <p>$$\begin{pmatrix} a & b \\ c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a\end{pmatrix}$$</p>
-    <p>On <b>échange</b> $a$ et $d$, on met des <b>moins</b> sur $b$ et $c$.</p>
+  <div class="cpanel grid2" data-c="app">
+    <div class="card kc"><h3>Puissances</h3><div class="key">$$A^n = PD^nP^{-1}$$</div><p class="one">$D^n$ : chaque $\lambda$ à la puissance $n$.</p></div>
+    <div class="card kc"><h3>Suites vectorielles</h3><div class="key">$$x'_n = x'_0\,\lambda_1^{\,n}$$</div><p class="one">Dans la base propre, chaque coordonnée est géométrique. Puis $X_n = PX'_n$.</p><details class="more"><summary>Détails</summary><div class="lines"><p>$|\lambda| < 1 \Rightarrow \lambda^n \to 0$</p><p>$\lambda > 1 \Rightarrow \lambda^n \to +\infty$</p><p>$\lambda = -1$ : oscille, pas de limite.</p></div></details></div>
+    <div class="card kc"><h3>Systèmes différentiels</h3><div class="key">$$x_2(t) = x_2(0)\,e^{\lambda_1 t}$$</div><p class="one">Même méthode, avec des exponentielles. Puis $X(t) = PX_2(t)$.</p></div>
   </div>
-  <div class="card lines">
-    <h3>Inverse par système (3×3)</h3>
-    <p>On pose $X = \begin{pmatrix}x\\y\\z\end{pmatrix}$, $Y = \begin{pmatrix}a\\b\\c\end{pmatrix}$.</p>
-    <p>On résout $AX = Y$ (pivot de Gauss).</p>
-    <p>On obtient $x, y, z$ en fonction de $a, b, c$.</p>
-    <p>Les coefficients forment $A^{-1}$ : $X = A^{-1}Y$.</p>
-    <p class="muted">Vérif : $AA^{-1} = I_3$.</p>
-  </div>
-  <div class="card lines">
-    <h3>Pivot de Gauss</h3>
-    <p>On garde $\mathrm{Eq}_1$, on élimine $x$ des autres : $(\mathrm{Eq}_2 - 2\,\mathrm{Eq}_1)$.</p>
-    <p>Puis on élimine $y$ de $\mathrm{Eq}_3$.</p>
-    <p>On remonte : $z$, puis $y$, puis $x$.</p>
-    <p>Écris <b>toujours</b> l'opération à droite, comme dans les corrigés.</p>
-  </div>
-  <div class="card lines">
-    <h3>Changement de base</h3>
-    <p>$P$ = matrice de passage de $\mathcal{B}$ à $\mathcal{B}'$ :</p>
-    <p>colonnes = coordonnées des vecteurs de $\mathcal{B}'$ dans $\mathcal{B}$.</p>
-    <p>Coordonnées : $X = PX'$ donc $X' = P^{-1}X$.</p>
-    <p>Matrices : $A' = P^{-1}AP$, donc $A = PA'P^{-1}$.</p>
-  </div>
-  </div>
-
-  <div class="card lines">
-    <h3>Diagonalisation : les définitions</h3>
-    <p>$\lambda$ valeur propre de $A$ $\iff$ il existe $v \neq 0$ avec $Av = \lambda v$ $\iff \det(A - \lambda I_n) = 0$.</p>
-    <p>Polynôme caractéristique : $P_A(X) = \det(A - XI_n)$.</p>
-    <p>En 2×2 : $P_A(X) = X^2 - \mathrm{tr}(A)\,X + \det(A)$.</p>
-    <p>Spectre : $\mathrm{Sp}(A)$ = ensemble des racines de $P_A$.</p>
-    <p>Multiplicité $m(\lambda)$ : puissance de $(X-\lambda)$ dans $P_A$.</p>
-    <p>Sous-espace propre : $E_\lambda = \mathrm{Ker}(A - \lambda I_n)$.</p>
-    <p>On a toujours $1 \le \dim(E_\lambda) \le m(\lambda)$.</p>
-  </div>
-  <div class="card lines">
-    <h3>Diagonalisation : les théorèmes</h3>
-    <div class="box">$A$ diagonalisable $\iff$ $P_A$ scindé et $\dim(E_\lambda) = m(\lambda)$ pour <b>toute</b> $\lambda$.</div>
-    <p>Condition suffisante : $n$ valeurs propres <b>distinctes</b> $\Rightarrow$ diagonalisable.</p>
-    <p>Valeur propre simple ($m=1$) : $\dim(E_\lambda)=1$ automatiquement, rien à vérifier.</p>
-    <p>Donc on ne vérifie que la valeur propre <b>double</b>.</p>
-    <p>Alors $A = PDP^{-1}$ et $A^n = PD^nP^{-1}$.</p>
-  </div>
-  <div class="card lines">
-    <h3>Suites vectorielles & systèmes différentiels</h3>
-    <p>$X_{n+1} = AX_n$. Dans la base propre : $X'_{n+1} = DX'_n$.</p>
-    <p>Donc $x'_n = x'_0\,\lambda_1^{\,n}$ et $y'_n = y'_0\,\lambda_2^{\,n}$ (suites géométriques).</p>
-    <p>On revient avec $X_n = PX'_n$.</p>
-    <p>Système diff : $X'(t) = AX(t)$ donne $x_2(t) = x_2(0)\,e^{\lambda_1 t}$, même logique.</p>
-    <p>Convergence : si $|\lambda| < 1$, $\lambda^n \to 0$ ; si $\lambda>1$, $\lambda^n \to +\infty$.</p>
-  </div>
-  <div class="trap lines">
-    <h3 style="color:var(--no)">Pièges classiques</h3>
-    <p>Oublier « sous forme <b>factorisée</b> » : développer $P_A$ en entier fait perdre du temps.</p>
-    <p>Mettre les colonnes de $P$ dans un ordre <b>différent</b> de $D$.</p>
-    <p>Dire « diagonalisable » sans calculer $\dim(E_\lambda)$ pour la valeur propre double.</p>
-    <p>Faire $L_2 \leftarrow 2L_2 - L_1$ dans un <b>déterminant</b> : ça multiplie le det par 2 ! (OK dans un système, pas dans un det.)</p>
-    <p>Prendre $(0,0,0)$ comme vecteur propre : interdit, $v \neq 0$.</p>
-  </div>
+  <div class="cpanel" data-c="trap"><div class="card lines">
+    <p>✘ Développer $P_A$ en entier au lieu de le <b>factoriser</b>.</p>
+    <p>✘ Colonnes de $P$ dans un ordre différent de $D$.</p>
+    <p>✘ Dire « diagonalisable » sans calculer $\dim(E_\lambda)$ pour la valeur propre double.</p>
+    <p>✘ $L_2 \leftarrow 2L_2 - L_1$ dans un <b>déterminant</b> : ça le multiplie par 2.</p>
+    <p>✘ Prendre $(0,0,0)$ comme vecteur propre.</p>
+  </div></div>
 </section>
 
 <!-- ============ CALCULATRICE ============ -->
@@ -424,11 +384,7 @@ nav.tabs button{scroll-snap-align:start}
 <!-- ============ DEMOS ============ -->
 <section class="tab" id="demos">
   <h2>Corner démos</h2>
-  <div class="card lines">
-    <p>Choisis une démo, lis-la, puis <b>reconstruis-la</b> étape par étape.</p>
-    <p>☠ <b>Mort subite</b> : une seule erreur et tu recommences depuis le début.</p>
-    <p class="muted">Les démos marquées <span class="tag">tombée</span> ont été demandées à un exam (exo 3, 5 à 6 points).</p>
-  </div>
+  <p class="intro">Lis la démo, puis reconstruis-la. ☠ Mort subite : une erreur, retour au début.</p>
   <div class="demolist" id="demoList"></div>
   <div id="demoBox"></div>
 </section>
@@ -437,10 +393,8 @@ nav.tabs button{scroll-snap-align:start}
 <section class="tab" id="annales">
   <div class="actl">
   <h2>Générateur d'annales</h2>
-  <div class="card lines">
-    <p>Un examen B6/AL complet, sur le modèle des sujets 2023 → 2025 : 6 exercices, 40 points, 3 heures.</p>
-    <p>Bouton PDF → la fenêtre d'impression s'ouvre → choisis <b>« Enregistrer au format PDF »</b>.</p>
-    <p class="muted">Sur iPhone/iPad : Partager → Imprimer → pince l'aperçu pour l'ouvrir en PDF.</p>
+  <div class="card">
+    <p class="intro" style="margin-top:0">Un examen B6/AL complet : 6 exercices, 40 points. PDF : choisis « Enregistrer au format PDF ». <span class="help" title="iPhone / iPad : Partager → Imprimer → écarte deux doigts sur l'aperçu pour l'ouvrir en PDF.">?</span></p>
     <div class="row"><button class="btn p" id="annNew">🎲 Nouvelle annale</button><label class="muted">Année : <input class="inp" id="annY" value="2026" inputmode="numeric"></label></div>
     <div class="row"><span class="sub" style="margin:0" id="annMode"><button data-m="suj" class="on">Sujet</button><button data-m="cor">Corrigé</button></span></div>
     <div class="row"><button class="btn v" id="annPdfS">📄 PDF du sujet</button><button class="btn v" id="annPdfC">📄 PDF du corrigé</button></div>
@@ -672,17 +626,17 @@ function solveHTML(A,b,vars){
   return h;
 }
 function inverseHTML(A){
-  const n=A.length;const d=det(A);let h='';
+  const n=A.length;const d=det(A);let h='<div class="foldroot">'+unfoldBtn;
   const X=n===2?['x','y']:['x','y','z'];const Y=n===2?['a','b']:['a','b','c'];
-  h+='<p><b>1. Inversibilité.</b></p>'+detHTML(A);
-  if(d.z()){h+='<p>'+im('\\det(A)=0')+' donc <b>A n\'est pas inversible</b>.</p>';return h}
-  h+='<p>'+im('\\det(A) = '+d.tex()+' \\neq 0')+' donc A est inversible.</p>';
+  if(d.z())return h+sec('1. Déterminant',im('\\det(A) = 0'),detHTML(A))+'<p class="verdict no concl">A n\'est pas inversible.</p></div>';
+  h+=sec('1. Inversibilité',im('\\det(A) = '+d.tex()+' \\neq 0'),detHTML(A));
   if(n===2){const [[a,b],[c,e]]=A;
-    h+='<p><b>Formule 2×2 :</b></p>'+dm('A^{-1} = \\frac{1}{\\det A}\\begin{pmatrix} d & -b \\\\ -c & a\\end{pmatrix} = \\frac{1}{'+d.tex()+'}'+texM([[e,b.neg()],[c.neg(),a]])+' = '+texM(minv(A)));}
-  h+='<p><b>'+(n===2?'2. Ou par système :':'2. Par système :')+'</b> on résout '+im('AX = Y')+' avec '+im('X='+texCol(X.map(x=>({tex:()=>x})))+',\\ Y='+texCol(Y.map(x=>({tex:()=>x}))))+'. Si on trouve '+im('X = BY')+', alors '+im('A^{-1} = B')+'.</p>';
+    h+=sec('2. Formule 2×2',im('A^{-1} = '+texM(minv(A))),dm('A^{-1} = \\frac{1}{'+d.tex()+'}'+texM([[e,b.neg()],[c.neg(),a]])+' = '+texM(minv(A))));}
   const rows=A.map((r,i)=>({c:r.slice(),r:ident(n)[i]}));const {steps}=gauss(rows,true);
-  h+=dm('\\begin{aligned}&'+texSys(rows,X,Y)+steps.map(s=>'\\\\ \\iff &'+texSys(s.rows,X,Y,s.notes)).join('')+'\\end{aligned}');
-  h+='<p>On lit les coefficients devant '+Y.map(y=>im(y)).join(', ')+' ligne par ligne :</p>'+dm('A^{-1} = '+texM(minv(A)));
+  const body='<p>On résout '+im('AX = Y')+' : si '+im('X = BY')+', alors '+im('A^{-1} = B')+'.</p>'+
+    dm('\\begin{aligned}&'+texSys(rows,X,Y)+steps.map(s=>'\\\\ \\iff &'+texSys(s.rows,X,Y,s.notes)).join('')+'\\end{aligned}')+'<p>On lit les coefficients devant '+Y.map(y=>im(y)).join(', ')+'.</p>';
+  h+=sec((n===2?'3. Ou par système':'2. Par système'),'',body);
+  h+='<div class="concl">'+dm('A^{-1} = '+texM(minv(A)))+'</div></div>';
   return h;
 }
 /* ---------- polynôme caractéristique avec rédaction ---------- */
@@ -760,41 +714,41 @@ function trickRender(M0,M,t,lam,k,kind){
   return {html:dm('\\begin{aligned}'+lines.join('\\\\')+'\\end{aligned}')};
 }
 /* ---------- diagonalisation complète ---------- */
+const sec=(lbl,sum,body,open)=>`<details class="stp"${open?' open':''}><summary><span class="lbl">${lbl}</span>${sum}</summary><div>${body}</div></details>`;
+const unfoldBtn='<div class="unfold"><button class="btn sm" data-unfold>Tout déplier</button></div>';
 function diagHTML(A,name='A'){
-  const n=A.length;const vars=n===2?['x','y']:['x','y','z'];let h='';
-  const c=charHTML(A);const F=c.F;
-  h+='<h4>1. Polynôme caractéristique</h4>'+c.html.replace(/P_A/g,'P_{'+name+'}');
-  h+='<h4>2. Valeurs propres</h4>';
+  const n=A.length;const vars=n===2?['x','y']:['x','y','z'];
+  const c=charHTML(A);const F=c.F;let h='<div class="foldroot">'+unfoldBtn;
+  const PA='P_{'+name+'}';
+  h+=sec('1. Polynôme caractéristique',F.roots.length?im(PA+'(X) = '+factTex(F.lc,F.roots,F.rest)):'',c.html.replace(/P_A/g,PA));
   if(F.rest){
-    if(F.disc&&F.disc.v()<0){h+='<p>Le facteur '+im(ptex(F.rest))+' a un discriminant '+im('\\Delta='+F.disc.tex()+'<0')+' : '+im('P_'+name)+' n\'est <b>pas scindé sur ℝ</b>.</p><p class="verdict no">'+name+' n\'est pas diagonalisable dans '+im('\\mathcal{M}_'+n+'(\\mathbb{R})')+'.</p>';return {html:h,diag:false,F}}
-    h+='<p>Racines irrationnelles ≈ '+F.approx.map(x=>x.toFixed(3)).join(' ; ')+' (jamais le cas à l\'exam, vérifie la matrice !).</p>';
+    if(F.disc&&F.disc.v()<0){h+=sec('2. Valeurs propres','pas toutes réelles','<p>Le facteur '+im(ptex(F.rest))+' a un discriminant '+im('\\Delta='+F.disc.tex()+'<0')+' : '+im(PA)+' n\'est pas scindé sur ℝ.</p>');
+      h+='<p class="verdict no concl">'+name+' n\'est pas diagonalisable dans '+im('\\mathcal{M}_'+n+'(\\mathbb{R})')+'.</p></div>';return {html:h,diag:false,F}}
     const distinct=F.roots.length+2;
-    if(distinct===n){h+='<p class="verdict ok">'+n+' valeurs propres distinctes ⇒ diagonalisable (mais vecteurs propres pas calculables proprement ici).</p>'}
-    return {html:h,diag:distinct===n,F};
+    h+=sec('2. Valeurs propres','racines irrationnelles','<p>≈ '+F.approx.map(x=>x.toFixed(3)).join(' ; ')+' (jamais le cas à l\'exam, vérifie la matrice).</p>');
+    if(distinct===n)h+='<p class="verdict ok concl">'+n+' valeurs propres distinctes : diagonalisable.</p>';
+    return {html:h+'</div>',diag:distinct===n,F};
   }
-  h+=dm('\\mathrm{Sp}('+name+') = \\{'+F.roots.map(r=>r.v.tex()).join(',\\ ')+'\\}\\quad\\text{avec } '+F.roots.map(r=>'m('+r.v.tex()+') = '+r.m).join(',\\ '));
   const multi=F.roots.filter(r=>r.m>1);
-  if(!multi.length)h+='<p><b>'+name+' a '+n+' valeurs propres distinctes</b> : '+name+' est diagonalisable (chaque '+im('E_\\lambda')+' est de dimension 1). On cherche quand même les vecteurs propres pour P.</p>';
-  else h+='<p>Donc '+name+' est diagonalisable <b>ssi</b> '+multi.map(r=>im('\\dim(E_{'+r.v.tex()+'}) = '+r.m)).join(' et ')+'.</p>';
-  h+='<h4>3. Sous-espaces propres</h4>';
-  const order=[...multi,...F.roots.filter(r=>r.m===1)];const bases={};
+  h+=sec('2. Valeurs propres',im('\\mathrm{Sp}('+name+') = \\{'+F.roots.map(r=>r.v.tex()).join(',\\ ')+'\\}'),
+    dm(F.roots.map(r=>'m('+r.v.tex()+') = '+r.m).join(',\\quad '))+(multi.length?'<p>'+name+' est diagonalisable <b>ssi</b> '+multi.map(r=>im('\\dim(E_{'+r.v.tex()+'}) = '+r.m)).join(' et ')+'.</p>'
+      :'<p>'+n+' valeurs propres distinctes : '+name+' est diagonalisable. On cherche quand même les vecteurs propres pour '+im('P')+'.</p>'));
+  const order=[...multi,...F.roots.filter(r=>r.m===1)];const bases={};let k=3;
   for(const r of order){
     const M=A.map((row,i)=>row.map((x,j)=>i===j?x.sub(r.v):x));
-    const K=kernelHTML(M,vars,'E_{'+r.v.tex()+'}');
-    h+='<div class="esp"><p>'+im('E_{'+r.v.tex()+'} = \\mathrm{Ker}('+name+(r.v.z()?'':(r.v.n<0?' + ':' - ')+(r.v.abs().eq(1)?'':r.v.abs().tex())+'I_'+n)+')')+' :</p>'+K.html;
-    const dimE=K.basis.length;bases[r.v.str()]=K.basis;
-    if(r.m>1){
-      if(dimE<r.m){h+='<p>Donc '+im('\\dim(E_{'+r.v.tex()+'}) = '+dimE+' < m('+r.v.tex()+') = '+r.m)+'</p></div><p class="verdict no">'+name+' n\'est pas diagonalisable.</p>';return {html:h,diag:false,F}}
-      h+='<p>Famille libre, donc base de '+im('E_{'+r.v.tex()+'}')+' : '+im('\\dim(E_{'+r.v.tex()+'}) = '+dimE+' = m('+r.v.tex()+')')+'. ✔</p>';
-    }
-    h+='</div>';
+    const L='E_{'+r.v.tex()+'}';
+    const K=kernelHTML(M,vars,L);const dimE=K.basis.length;bases[r.v.str()]=K.basis;
+    const body='<p>'+im(L+' = \\mathrm{Ker}('+name+(r.v.z()?'':(r.v.n<0?' + ':' - ')+(r.v.abs().eq(1)?'':r.v.abs().tex())+'I_'+n)+')')+' :</p>'+K.html;
+    const ok=dimE===r.m;
+    const sum=im(L+' = \\mathrm{Vect}\\left('+K.basis.map(texVec).join(',\\ ')+'\\right)')+(r.m>1?' &nbsp;'+im('\\dim = '+dimE)+(ok?' ✔':' ✘'):'');
+    h+=sec((k++)+'. Sous-espace propre',sum,body+(r.m>1?'<p>'+im('\\dim('+L+') = '+dimE+(ok?' = ':' < ')+'m('+r.v.tex()+') = '+r.m)+'</p>':''));
+    if(r.m>1&&!ok){h+='<p class="verdict no concl">'+im('\\dim('+L+') < m('+r.v.tex()+')')+' donc '+name+' n\'est pas diagonalisable.</p></div>';return {html:h,diag:false,F}}
   }
   const cols=[];const dg=[];F.roots.forEach(r=>{bases[r.v.str()].forEach(v=>{cols.push(v);dg.push(r.v)})});
   const P=tr(cols);const D=ident(n).map((row,i)=>row.map((x,j)=>i===j?dg[i]:q(0)));
-  h+='<h4>4. Conclusion</h4><p class="verdict ok">'+name+' est diagonalisable : '+im(name+' = PDP^{-1}')+'</p>';
-  h+=dm('P = '+texM(P)+'\\qquad D = '+texM(D));
-  h+='<p class="muted">Colonnes de P = vecteurs propres, <b>dans le même ordre</b> que les valeurs propres sur la diagonale de D. Bonus : '+im('P^{-1} = '+texM(minv(P)))+'</p>';
-  const ok=mEq(mmul(A,P),mmul(P,D));if(!ok)h+='<p style="color:red">⚠ vérif AP=PD échouée</p>';
+  h+='<div class="concl"><p class="verdict ok">'+name+' est diagonalisable : '+im(name+' = PDP^{-1}')+'</p>'+dm('P = '+texM(P)+'\\qquad D = '+texM(D))+
+     '<p class="muted">Colonnes de P = vecteurs propres, dans le même ordre que D. '+im('P^{-1} = '+texM(minv(P)))+'</p></div></div>';
+  if(!mEq(mmul(A,P),mmul(P,D)))h+='<p style="color:red">⚠ vérif AP=PD échouée</p>';
   return {html:h,diag:true,F,P,D};
 }
 /* ---------- générateurs aléatoires ---------- */
@@ -882,6 +836,10 @@ $$('[data-viz]').forEach(b=>b.onclick=()=>{b.dataset.viz.split(',').forEach((x,i
 let snapI=0;$('#vizSnap').onclick=()=>{const A=vizA();if(!A)return;const E=eig2(...A);if(!E.length){$('#vizStatus').textContent='Pas de vecteur propre réel pour cette matrice (rotation) !';return}
   const e=E[snapI++%E.length];vv=[e.v[0]*2,e.v[1]*2];drawViz();};
 
+/* ---------- cours : sous-onglets + dépliage ---------- */
+$$('#coursSub button').forEach(b=>b.onclick=()=>{$$('#coursSub button').forEach(x=>x.classList.toggle('on',x===b));$$('.cpanel').forEach(p=>p.classList.toggle('on',p.dataset.c===b.dataset.c))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-unfold]');if(!b)return;const root=b.closest('.foldroot');const ds=[...root.querySelectorAll('details.stp')];
+  const open=!ds.every(d=>d.open);ds.forEach(d=>d.open=open);b.textContent=open?'Tout replier':'Tout déplier';});
 /* ---------- calculatrice ---------- */
 let calcN=3;
 function buildCalc(vals){const g=$('#calcM');g.style.gridTemplateColumns=`repeat(${calcN},auto)`;g.innerHTML='';
