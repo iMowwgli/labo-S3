@@ -205,6 +205,10 @@ details.stp>summary::before{content:'▸';color:var(--rose);transition:transform
 details.stp[open]>summary::before{transform:rotate(90deg)}
 details.stp>summary .lbl{font-weight:700;color:var(--mauve);font-size:.9rem}
 details.stp>div{padding-bottom:.5rem}
+.why{background:var(--mauve-l);border-radius:12px;padding:.6rem .9rem;margin:.5rem 0;font-size:.95rem}.why p{margin:.35rem 0}
+.legend2{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.8rem;margin-bottom:.3rem}.legend2 span{display:inline-flex;align-items:center;gap:.35rem}
+.legend2 span::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sheet .why{display:none}
 .unfold{text-align:right;margin:.2rem 0 .4rem}
 .concl{margin-top:.8rem}
 .sheet details.stp{border:none;padding:0;margin:1mm 0}.sheet details.stp>summary::before{content:none}.sheet .unfold{display:none}
@@ -325,15 +329,21 @@ details.stp>div{padding-bottom:.5rem}
 <p>4. Développe : coefficient × $(-1)^{i+j}$ × mineur 2×2.</p>
 <p>5. Mineur : $ad - bc$, puis factorise.</p>
 <p style="margin-top:.8rem"><b>Exemple</b> : $A_3 = \begin{pmatrix}1&2&-2\\2&1&-2\\2&2&-3\end{pmatrix}$</p>
+<div class="legend2"><span style="--c:#ff5c93">modifié</span><span style="--c:#b98aff">facteur sorti</span><span style="--c:#5cc8ff">ligne modifiée</span><span style="--c:#45d49b">pivot</span><span style="--c:#7d7094">barré</span></div>
 $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{vmatrix}\\
-&= \begin{vmatrix}1-X&1+X&-2\\2&-1-X&-2\\2&0&-3-X\end{vmatrix} \quad C_2\leftarrow C_2-C_1\\
-&= \begin{vmatrix}-1-X&1+X&-2\\0&-1-X&-2\\-1-X&0&-3-X\end{vmatrix} \quad C_1\leftarrow C_1+C_3\\
-&= (-1-X)\begin{vmatrix}1&1+X&-2\\0&-1-X&-2\\1&0&-3-X\end{vmatrix}\\
-&= (-1-X)\begin{vmatrix}1&1+X&-2\\1&0&-4\\1&0&-3-X\end{vmatrix} \quad L_2\leftarrow L_2+L_1\\
-&= (-1-X)(1+X)\begin{vmatrix}1&1&-2\\1&0&-4\\1&0&-3-X\end{vmatrix}\\
-&= (-1-X)(1+X)\times 1\times(-1)^{1+2}\begin{vmatrix}1&-4\\1&-3-X\end{vmatrix}\quad \text{(selon } C_2)\\
+&= \begin{vmatrix}1-X&\textcolor{#ff5c93}{1+X}&-2\\2&\textcolor{#ff5c93}{-1-X}&-2\\2&\textcolor{#ff5c93}{0}&-3-X\end{vmatrix} \quad \textcolor{#ff5c93}{C_2\leftarrow C_2-C_1}\\
+&= \begin{vmatrix}\textcolor{#ff5c93}{-1-X}&1+X&-2\\\textcolor{#ff5c93}{0}&-1-X&-2\\\textcolor{#ff5c93}{-1-X}&0&-3-X\end{vmatrix} \quad \textcolor{#ff5c93}{C_1\leftarrow C_1+C_3}\\
+&= \textcolor{#b98aff}{(-1-X)}\begin{vmatrix}\textcolor{#b98aff}{1}&1+X&-2\\\textcolor{#b98aff}{0}&-1-X&-2\\\textcolor{#b98aff}{1}&0&-3-X\end{vmatrix}\\
+&= \textcolor{#b98aff}{(-1-X)}\begin{vmatrix}1&1+X&-2\\\textcolor{#5cc8ff}{1}&\textcolor{#5cc8ff}{0}&\textcolor{#5cc8ff}{-4}\\1&0&-3-X\end{vmatrix} \quad \textcolor{#5cc8ff}{L_2\leftarrow L_2+L_1}\\
+&= \textcolor{#b98aff}{(-1-X)(1+X)}\begin{vmatrix}\textcolor{#7d7094}{1}&\textcolor{#45d49b}{1}&\textcolor{#7d7094}{-2}\\1&\textcolor{#7d7094}{0}&-4\\1&\textcolor{#7d7094}{0}&-3-X\end{vmatrix} \quad \text{on barre } \textcolor{#7d7094}{L_1\text{ et }C_2}\\
+&= \textcolor{#b98aff}{(-1-X)(1+X)}\times \textcolor{#45d49b}{1}\times(-1)^{1+2}\begin{vmatrix}1&-4\\1&-3-X\end{vmatrix}\\
 &= (X+1)(X+1)\big[1\times(-3-X) - (-4)\times 1\big]\\
 &= (X+1)^2(1-X)\end{aligned}$$
+<p><b>Comment choisir ?</b></p>
+<p>① En $X = -1$, $C_1 + C_3 = 0$ : d'où le facteur $(-1-X)$.</p>
+<p>② On cherche une colonne qui s'annule pour une valeur de $X$ (souvent $\pm1$, $\pm2$).</p>
+<p>③ On fait des 0 avec la ligne qui contient un 1.</p>
+<p>④ On développe selon la colonne (ou ligne) qui n'a plus <b>qu'un seul</b> coefficient non nul.</p>
 <p>Signes : $(-1-X)\times(-1) = X+1$. Et $-(-4) = +4$.</p>
 </div></details></div>
     <div class="card kc"><h3>Sous-espaces propres</h3><div class="key">$$E_\lambda = \mathrm{Ker}(A - \lambda I_n)$$</div><p class="one">Toujours $1 \le \dim(E_\lambda) \le m(\lambda)$.</p></div>
@@ -704,40 +714,49 @@ function findTrick(E,F){
   }
   return null;
 }
+const COL={ch:'#ff5c93',fa:'#b98aff',op:'#5cc8ff',pv:'#45d49b',gr:'#7d7094'};
+const tc=(c,t)=>c?'\\textcolor{'+c+'}{'+t+'}':t;
 function trickRender(M0,M,t,lam,k,kind){
-  const show=X=>kind==='C'?X:X[0].map((_,j)=>X.map(r=>r[j]));
-  const Et=X=>'\\begin{vmatrix}'+show(X).map(r=>r.map(e=>typeof e==='string'?e:linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
-  const nm=(i)=>(kind==='C'?'C_':'L_')+(i+1);
-  const lamX=linTex([lam,q(-1)]);
-  let lines=[];
+  // tout est calculé en "colonnes" internes ; si kind==='L', on transpose à l'affichage
+  const Et=(X,cf)=>{let S=X.map((r,ri)=>r.map((e,ci)=>tc(cf?cf(ri,ci):null,typeof e==='string'?e:linTex(e))));
+    if(kind==='L')S=S[0].map((_,j)=>S.map(r=>r[j]));return '\\begin{vmatrix}'+S.map(r=>r.join(' & ')).join(' \\\\ ')+'\\end{vmatrix}'};
+  const N=kind==='C'?'C':'L', O=kind==='C'?'L':'C';
+  const nm=i=>N+'_'+(i+1);
+  const lamX=linTex([lam,q(-1)]);const F='('+lamX+')';const Fc=tc(COL.fa,F);
+  const lines=[];
   lines.push('P_A(X) &= '+Et(M0));
-  if(t.j>=0)lines.push('&= '+Et(M)+' \\quad '+nm(t.i)+' \\leftarrow '+nm(t.i)+(t.s>0?' + ':' - ')+nm(t.j));
-  // facteur
+  if(t.j>=0)lines.push('&= '+Et(M,(r,c)=>c===t.i?COL.ch:null)+' \\quad '+tc(COL.ch,nm(t.i)+' \\leftarrow '+nm(t.i)+(t.s>0?' + ':' - ')+nm(t.j)));
   const Mf=M.map((r,ri)=>r.map((e,ci)=>ci===t.i?[k[ri]]:e));
-  lines.push('&= ('+lamX+')'+Et(Mf)+' \\quad \\text{(facteur commun de } '+nm(t.i)+')');
-  // zéros dans la colonne t.i via opérations sur l'autre type
+  lines.push('&= '+Fc+Et(Mf,(r,c)=>c===t.i?COL.fa:null)+' \\quad '+tc(COL.fa,'\\text{on sort } '+F+'\\text{ de } '+nm(t.i)));
   let p=k.findIndex(x=>x.abs().eq(1));if(p<0)p=k.findIndex(x=>!x.z());
-  const other=kind==='C'?'L_':'C_';const ops=[];
-  const Mz=Mf.map(r=>r.map(e=>e.slice()));
+  const ops=[],chg=[];const Mz=Mf.map(r=>r.map(e=>e.slice()));
   for(let r=0;r<3;r++){if(r===p||Mz[r][t.i][0].z())continue;const c=Mz[r][t.i][0].div(Mz[p][t.i][0]);
-    Mz[r]=Mz[r].map((e,ci)=>psub(e,pscal(Mz[p][ci],c)));ops.push(other+(r+1)+' \\leftarrow '+lin([q(1),c.neg()],[other+(r+1),other+(p+1)]))}
-  if(ops.length)lines.push('&= ('+lamX+')'+Et(Mz)+' \\quad '+ops.join(',\\ '));
-  // développement selon la colonne t.i : coefficient x (-1)^{i+j} x mineur
+    Mz[r]=Mz[r].map((e,ci)=>psub(e,pscal(Mz[p][ci],c)));chg.push(r);ops.push(O+'_'+(r+1)+' \\leftarrow '+lin([q(1),c.neg()],[O+'_'+(r+1),O+'_'+(p+1)]))}
+  // en interne, une "ligne" de l'autre type = indice r (premier indice)
+  if(ops.length)lines.push('&= '+Fc+Et(Mz,(r,c)=>chg.includes(r)?COL.op:null)+' \\quad '+tc(COL.op,ops.join(',\\ ')));
+  const ri_=kind==='C'?p+1:t.i+1, cj_=kind==='C'?t.i+1:p+1;
+  lines.push('&= '+Fc+Et(Mz,(r,c)=>r===p&&c===t.i?COL.pv:(r===p||c===t.i)?COL.gr:null)+' \\quad \\text{on barre }'+tc(COL.gr,'L_'+ri_+'\\text{ et }C_'+cj_));
   const mi=Mz.filter((_,r)=>r!==p).map(r=>r.filter((_,c)=>c!==t.i));
   const Dm=kind==='C'?mi:mi[0].map((_,j)=>mi.map(r=>r[j]));
   const v=Mz[p][t.i][0];const sgn=((p+t.i)%2?-1:1);const coef=v.mul(sgn);
-  const ri_=kind==='C'?p+1:t.i+1, cj_=kind==='C'?t.i+1:p+1;
   const m2='\\begin{vmatrix}'+Dm.map(r=>r.map(e=>linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
-  const nm2=(kind==='C'?'C_':'L_')+(t.i+1);
-  lines.push('&= ('+lamX+') \\times '+par(v)+' \\times (-1)^{'+ri_+'+'+cj_+'} \\times '+m2+' \\quad \\text{(développement selon } '+nm2+'\\text{, case }('+ri_+','+cj_+'))');
-  const pt=e=>{const s=linTex(e);return /[+-]/.test(s.slice(1))||s.startsWith('-')?'('+s+')':s};
-  lines.push('&= ('+lamX+') \\times '+par(coef)+' \\times \\Big['+pt(Dm[0][0])+'\\times'+pt(Dm[1][1])+' - '+pt(Dm[0][1])+'\\times'+pt(Dm[1][0])+'\\Big] \\quad (-1)^{'+(ri_+cj_)+'} = '+sgn+',\\ \\ ad-bc');
-  const d2=psub(pmul(mi[0][0],mi[1][1]),pmul(mi[0][1],mi[1][0]));
-  const d2c=pscal(d2,coef);
-  lines.push('&= ('+lamX+')\\left('+ptex(d2c)+'\\right)');
-  const F2=findRoots(d2c);
-  if(d2c.length===3&&!F2.rest)lines.push('&= ('+lamX+')\\times '+factTex(F2.lc,F2.roots,null));
-  return {html:dm('\\begin{aligned}'+lines.join('\\\\')+'\\end{aligned}')};
+  lines.push('&= '+Fc+' \\times '+tc(COL.pv,par(v))+' \\times (-1)^{'+ri_+'+'+cj_+'} \\times '+m2+' \\quad \\text{(case }('+ri_+','+cj_+'))');
+  const pt=x=>{const s=linTex(x);return /[+-]/.test(s.slice(1))||s.startsWith('-')?'('+s+')':s};
+  lines.push('&= '+Fc+' \\times '+par(coef)+' \\times \\Big['+pt(Dm[0][0])+'\\times'+pt(Dm[1][1])+' - '+pt(Dm[0][1])+'\\times'+pt(Dm[1][0])+'\\Big] \\quad ad-bc');
+  const d2=psub(pmul(mi[0][0],mi[1][1]),pmul(mi[0][1],mi[1][0]));const d2c=pscal(d2,coef);
+  lines.push('&= '+Fc+'\\left('+ptex(d2c)+'\\right)');
+  const F2=findRoots(d2c);if(d2c.length===3&&!F2.rest)lines.push('&= '+Fc+'\\times '+factTex(F2.lc,F2.roots,null));
+  // ----- explications : comment choisir -----
+  const kv=texVec(k), col=nm(t.i);
+  const word=kind==='C'?'colonne':'ligne', other=kind==='C'?'ligne':'colonne';
+  let why='<div class="why"><div class="legend2"><span style="--c:'+COL.ch+'">modifié par l\'opération</span><span style="--c:'+COL.fa+'">facteur sorti</span><span style="--c:'+COL.op+'">'+other+'s modifiées</span><span style="--c:'+COL.pv+'">pivot</span><span style="--c:'+COL.gr+'">barré</span></div>';
+  why+='<p><b>① Quelle opération ?</b> '+(t.j>=0
+    ?'En '+im('X = '+lam.tex())+', les '+word+'s '+im(nm(t.i))+' et '+im(nm(t.j))+' deviennent '+(t.s>0?'opposées':'égales')+'. Donc '+im(nm(t.i)+(t.s>0?' + ':' - ')+nm(t.j))+' vaut 0 en '+im('X='+lam.tex())+' : elle a '+im(F)+' en facteur.'
+    :'La '+word+' '+im(col)+' s\'annule déjà en '+im('X = '+lam.tex())+' : elle a '+im(F)+' en facteur.')+'</p>';
+  why+='<p><b>② Le facteur.</b> Toute la '+word+' '+im(col)+' vaut '+im(F+'\\times'+kv)+' : on sort '+im(F)+'.</p>';
+  if(ops.length)why+='<p><b>③ Des 0.</b> On garde la '+other+' '+im(O+'_'+(p+1))+' (le '+im(v.tex())+') et on s\'en sert pour annuler le reste de '+im(col)+'.</p>';
+  why+='<p><b>'+(ops.length?'④':'③')+' Où développer ?</b> Selon '+im(col)+' : elle n\'a plus qu\'<b>un seul</b> coefficient non nul, donc un seul terme. On barre sa ligne et sa colonne, signe '+im('(-1)^{'+ri_+'+'+cj_+'} = '+sgn)+'.</p></div>';
+  return {html:why+dm('\\begin{aligned}'+lines.join('\\\\')+'\\end{aligned}')};
 }
 /* ---------- diagonalisation complète ---------- */
 const sec=(lbl,sum,body,open)=>`<details class="stp"${open?' open':''}><summary><span class="lbl">${lbl}</span>${sum}</summary><div>${body}</div></details>`;
