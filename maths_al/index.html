@@ -302,6 +302,7 @@ details.stp>div{padding-bottom:.5rem}
   <div class="cpanel grid2 on" data-c="det">
     <div class="card kc"><h3>Déterminant 2×2</h3><div class="key">$$\begin{vmatrix} a & b \\ c & d\end{vmatrix} = ad - bc$$</div><p class="one">Diagonale ↘ moins diagonale ↙.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Exemple : $\begin{vmatrix} 2 & 1 \\ 3 & 4\end{vmatrix} = 8 - 3 = 5$.</p></div></details></div>
     <div class="card kc wide"><h3>Déterminant 3×3</h3><div class="key">$$\begin{vmatrix} a & b & c\\ d & e & f \\ g & h & i\end{vmatrix} = a\begin{vmatrix} e & f\\ h & i\end{vmatrix} - b\begin{vmatrix} d & f\\ g & i\end{vmatrix} + c\begin{vmatrix} d & e\\ g & h\end{vmatrix}$$</div><p class="one">Développe selon la ligne ou colonne qui a le plus de 0.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Signes : $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$</p><p>Sarrus (3×3 seulement) : 3 diagonales ↘ − 3 diagonales ↙.</p></div></details></div>
+    <div class="card kc wide"><h3>Développer selon une colonne</h3><div class="key">$$\det = \sum_i a_{i,j}\,(-1)^{i+j}\,M_{i,j}$$</div><p class="one">Coefficient × signe × mineur (on barre sa ligne et sa colonne). Choisis la colonne avec le plus de 0.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Signe de la case $(i,j)$ : $(-1)^{i+j}$, soit le damier $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$.</p><p>Si la colonne vaut $(1,0,0)$ : un seul terme, $1\times(-1)^{1+j}\times M_{1,j}$.</p><p>On barre la ligne <b>du coefficient non nul</b>, pas celle d'un 0.</p></div></details></div>
     <div class="card kc"><h3>Opérations</h3><div class="key">$$C_i \leftarrow C_i + kC_j \ :\ \det \text{ inchangé}$$</div><p class="one">C'est l'astuce pour factoriser $P_A$ (marche aussi sur les lignes).</p><details class="more"><summary>Détails</summary><div class="lines"><p>Échanger deux lignes : le det change de signe.</p><p>$L_i \leftarrow kL_i$ : det multiplié par $k$.</p><p>Facteur commun dans une colonne : on le sort.</p><p>Triangulaire : det = produit de la diagonale.</p></div></details></div>
     <div class="card kc"><h3>Propriétés</h3><div class="key">$$A \text{ inversible} \iff \det(A) \neq 0$$</div><p class="one">Et $0 \in \mathrm{Sp}(A) \iff A$ non inversible.</p><details class="more"><summary>Détails</summary><div class="lines"><p>$\det(AB) = \det(A)\det(B)$</p><p>$\det(A^{-1}) = \dfrac{1}{\det A}$</p></div></details></div>
   </div>
@@ -316,6 +317,25 @@ details.stp>div{padding-bottom:.5rem}
   </div>
   <div class="cpanel grid2" data-c="diag">
     <div class="card kc"><h3>Valeurs propres</h3><div class="key">$$P_A(X) = \det(A - XI_n)$$</div><p class="one">$\mathrm{Sp}(A)$ = ses racines, $m(\lambda)$ = leur multiplicité.</p><details class="more"><summary>Détails</summary><div class="lines"><p>$\lambda$ valeur propre $\iff \exists X \neq 0,\ AX = \lambda X$.</p><p>En 2×2 : $P_A(X) = X^2 - \mathrm{tr}(A)X + \det(A)$.</p></div></details></div>
+    <div class="card kc wide"><h3>Méthode : $P_A$ en 3×3</h3><div class="key">$$C_i \leftarrow C_i \pm C_j \ \to\ \text{facteur } (\lambda - X)\ \to\ \text{des } 0\ \to\ \text{développer}$$</div><p class="one">Le but : un déterminant déjà factorisé, sans tout développer.</p>
+<details class="more"><summary>Les 5 étapes + l'exemple $A_3$</summary><div class="lines">
+<p>1. Cherche $C_i \leftarrow C_i \pm C_j$ qui rend une colonne proportionnelle à $(\lambda - X)$.</p>
+<p>2. Sors le facteur $(\lambda - X)$ de cette colonne.</p>
+<p>3. Fais des 0 dans cette colonne avec $L_i \leftarrow L_i \pm L_j$.</p>
+<p>4. Développe : coefficient × $(-1)^{i+j}$ × mineur 2×2.</p>
+<p>5. Mineur : $ad - bc$, puis factorise.</p>
+<p style="margin-top:.8rem"><b>Exemple</b> : $A_3 = \begin{pmatrix}1&2&-2\\2&1&-2\\2&2&-3\end{pmatrix}$</p>
+$$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{vmatrix}\\
+&= \begin{vmatrix}1-X&1+X&-2\\2&-1-X&-2\\2&0&-3-X\end{vmatrix} \quad C_2\leftarrow C_2-C_1\\
+&= \begin{vmatrix}-1-X&1+X&-2\\0&-1-X&-2\\-1-X&0&-3-X\end{vmatrix} \quad C_1\leftarrow C_1+C_3\\
+&= (-1-X)\begin{vmatrix}1&1+X&-2\\0&-1-X&-2\\1&0&-3-X\end{vmatrix}\\
+&= (-1-X)\begin{vmatrix}1&1+X&-2\\1&0&-4\\1&0&-3-X\end{vmatrix} \quad L_2\leftarrow L_2+L_1\\
+&= (-1-X)(1+X)\begin{vmatrix}1&1&-2\\1&0&-4\\1&0&-3-X\end{vmatrix}\\
+&= (-1-X)(1+X)\times 1\times(-1)^{1+2}\begin{vmatrix}1&-4\\1&-3-X\end{vmatrix}\quad \text{(selon } C_2)\\
+&= (X+1)(X+1)\big[1\times(-3-X) - (-4)\times 1\big]\\
+&= (X+1)^2(1-X)\end{aligned}$$
+<p>Signes : $(-1-X)\times(-1) = X+1$. Et $-(-4) = +4$.</p>
+</div></details></div>
     <div class="card kc"><h3>Sous-espaces propres</h3><div class="key">$$E_\lambda = \mathrm{Ker}(A - \lambda I_n)$$</div><p class="one">Toujours $1 \le \dim(E_\lambda) \le m(\lambda)$.</p></div>
     <div class="card kc wide"><h3>Critère</h3><div class="key">$$A \text{ diagonalisable} \iff \dim(E_\lambda) = m(\lambda)\ \ \forall \lambda$$</div><p class="one">En pratique : on ne vérifie que la valeur propre double.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Il faut aussi $P_A$ scindé sur $\mathbb{R}$.</p><p>$n$ valeurs propres distinctes $\Rightarrow$ diagonalisable.</p><p>Alors $A = PDP^{-1}$ : vecteurs propres en colonnes de $P$, dans l'ordre de $D$.</p></div></details></div>
   </div>
@@ -702,15 +722,21 @@ function trickRender(M0,M,t,lam,k,kind){
   for(let r=0;r<3;r++){if(r===p||Mz[r][t.i][0].z())continue;const c=Mz[r][t.i][0].div(Mz[p][t.i][0]);
     Mz[r]=Mz[r].map((e,ci)=>psub(e,pscal(Mz[p][ci],c)));ops.push(other+(r+1)+' \\leftarrow '+lin([q(1),c.neg()],[other+(r+1),other+(p+1)]))}
   if(ops.length)lines.push('&= ('+lamX+')'+Et(Mz)+' \\quad '+ops.join(',\\ '));
-  // développement selon la colonne t.i
+  // développement selon la colonne t.i : coefficient x (-1)^{i+j} x mineur
   const mi=Mz.filter((_,r)=>r!==p).map(r=>r.filter((_,c)=>c!==t.i));
-  const sgn=((p+t.i)%2?-1:1);const coef=Mz[p][t.i][0].mul(sgn);
-  const m2='\\begin{vmatrix}'+(kind==='C'?mi:mi[0].map((_,j)=>mi.map(r=>r[j]))).map(r=>r.map(e=>linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
-  const coefT=coef.eq(1)?'':(coef.eq(-1)?'-':coef.tex()+'\\times');
-  lines.push('&= ('+lamX+') \\times '+coefT+m2+' \\quad \\text{(développement selon } '+(kind==='C'?'C_':'L_')+(t.i+1)+')');
+  const Dm=kind==='C'?mi:mi[0].map((_,j)=>mi.map(r=>r[j]));
+  const v=Mz[p][t.i][0];const sgn=((p+t.i)%2?-1:1);const coef=v.mul(sgn);
+  const ri_=kind==='C'?p+1:t.i+1, cj_=kind==='C'?t.i+1:p+1;
+  const m2='\\begin{vmatrix}'+Dm.map(r=>r.map(e=>linTex(e)).join(' & ')).join(' \\\\ ')+'\\end{vmatrix}';
+  const nm2=(kind==='C'?'C_':'L_')+(t.i+1);
+  lines.push('&= ('+lamX+') \\times '+par(v)+' \\times (-1)^{'+ri_+'+'+cj_+'} \\times '+m2+' \\quad \\text{(développement selon } '+nm2+'\\text{, case }('+ri_+','+cj_+'))');
+  const pt=e=>{const s=linTex(e);return /[+-]/.test(s.slice(1))||s.startsWith('-')?'('+s+')':s};
+  lines.push('&= ('+lamX+') \\times '+par(coef)+' \\times \\Big['+pt(Dm[0][0])+'\\times'+pt(Dm[1][1])+' - '+pt(Dm[0][1])+'\\times'+pt(Dm[1][0])+'\\Big] \\quad (-1)^{'+(ri_+cj_)+'} = '+sgn+',\\ \\ ad-bc');
   const d2=psub(pmul(mi[0][0],mi[1][1]),pmul(mi[0][1],mi[1][0]));
   const d2c=pscal(d2,coef);
   lines.push('&= ('+lamX+')\\left('+ptex(d2c)+'\\right)');
+  const F2=findRoots(d2c);
+  if(d2c.length===3&&!F2.rest)lines.push('&= ('+lamX+')\\times '+factTex(F2.lc,F2.roots,null));
   return {html:dm('\\begin{aligned}'+lines.join('\\\\')+'\\end{aligned}')};
 }
 /* ---------- diagonalisation complète ---------- */
