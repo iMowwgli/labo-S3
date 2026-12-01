@@ -30,9 +30,12 @@ function circEdges(n, extra, maxGap) {
   let t = 0; while (E.length < n - 1 + extra && t++ < 500) { const a = ri(0, n - 1), g = ri(2, maxGap); add(a, (a + g) % n); }
   return E;
 }
-function randConnected(n, extra) {
-  const E = circEdges(n, extra, 3); const { p, edges } = relabel(n, E);
-  const G = mkG(n, false, edges); G.pos = circlePos(n, p); return G;
+function randConnected(n, extra) { // arbre aléatoire + arêtes qui ferment de petits cycles (comme les graphes des sujets)
+  const E = [], has = new Set(), add = (a, b) => { const k = Math.min(a, b) + '-' + Math.max(a, b); if (a !== b && !has.has(k)) { has.add(k); E.push([a, b]); } };
+  for (let i = 1; i < n; i++) add(ri(Math.max(0, i - 4), i - 1), i);
+  let t = 0; while (E.length < n - 1 + extra && t++ < 600) { const a = ri(0, n - 1), b = ri(0, n - 1); if (a === b) continue;
+    const d = distFrom(mkG(n, false, E), a)[b]; if (d >= 2 && d <= 3) add(a, b); }
+  const { edges } = relabel(n, E); const G = mkG(n, false, edges); G.pos = forcePos(G); return G;
 }
 function randDigraph(n, m) { // orienté : une arborescence depuis 0 + arcs en plus (retour, avant, croisés)
   const E = [], has = new Set(), add = (a, b) => { const k = a + '>' + b; if (a !== b && !has.has(k) && !has.has(b + '>' + a)) { has.add(k); E.push([a, b]); } };
@@ -41,7 +44,7 @@ function randDigraph(n, m) { // orienté : une arborescence depuis 0 + arcs en p
   if (free) add(n - 1, ri(n - 4, n - 2));
   let t = 0; while (E.length < m && t++ < 800) { const a = ri(0, n - 1), g = ri(1, 3), b = (a + g) % n; if (b === n - 1 && free) continue; Math.random() < .5 ? add(a, b) : add(b, a); }
   const p = [0, ...shuffle(range(n).slice(1))];                  // la racine garde le numéro 0
-  const G = mkG(n, true, E.map(([x, y]) => [p[x], p[y]])); G.pos = circlePos(n, p); return G;
+  const G = mkG(n, true, E.map(([x, y]) => [p[x], p[y]])); G.pos = forcePos(G); return G;
 }
 function randDAG(n, m) { // ordre caché : arcs de i vers j>i (positions), puis renumérotation
   const E = []; const has = new Set(); const add = (a, b) => { const k = a + '>' + b; if (a < b && !has.has(k)) { has.add(k); E.push([a, b]); } };
@@ -64,8 +67,39 @@ function randComponents(n, k) { // non orienté, k composantes
   const pos = Array(n); let b2 = 0; const W = 130;            // une grappe par composante
   sizes.forEach((sz, c) => { const cx = 70 + c * W, cy = 110 + (c % 2 ? 40 : -10), R = sz < 3 ? 26 : 42;
     for (let i = 0; i < sz; i++) { const a = -Math.PI / 2 + 2 * Math.PI * i / sz; pos[p[b2 + i]] = [cx + R * Math.cos(a), cy + R * Math.sin(a)]; } b2 += sz; });
-  G.pos = pos;
+  G.pos = forcePos(G, 420, 260);
   return G;
+}
+
+
+/* ---------- placement « à la Graphviz » (ressorts), on garde le meilleur de plusieurs essais ---------- */
+function segX(a, b, c, d) { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
+function layoutScore(G, pos) {
+  const E = edgesOf(G); let sc = 0;
+  for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) { const [a, b] = E[i], [c, d] = E[j]; if (a === c || a === d || b === c || b === d) continue; if (segX(pos[a], pos[b], pos[c], pos[d])) sc += 10; }
+  for (let v = 0; v < G.n; v++) for (const [a, b] of E) { if (v === a || v === b) continue; const [x1, y1] = pos[a], [x2, y2] = pos[b], [px, py] = pos[v];
+    const L2 = (x2 - x1) ** 2 + (y2 - y1) ** 2, t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / L2)); const dd = Math.hypot(px - x1 - t * (x2 - x1), py - y1 - t * (y2 - y1)); if (dd < 24) sc += 6; }
+  for (let u = 0; u < G.n; u++) for (let v = u + 1; v < G.n; v++) if (Math.hypot(pos[u][0] - pos[v][0], pos[u][1] - pos[v][1]) < 46) sc += 8;
+  return sc;
+}
+function forcePos(G, W, H, tries = 14) {
+  W = W || Math.round(118 * Math.sqrt(G.n)); H = H || Math.round(W * .74);
+  const n = G.n, E = edgesOf(G); let best = null, bs = Infinity;
+  for (let t = 0; t < tries; t++) {
+    const P = range(n).map(() => [Math.random() * W, Math.random() * H]); const k = Math.sqrt(W * H / n) * .62; let temp = W / 6;
+    for (let it = 0; it < 260; it++) {
+      const D = range(n).map(() => [0, 0]);
+      for (let u = 0; u < n; u++) for (let v = u + 1; v < n; v++) { let dx = P[u][0] - P[v][0], dy = P[u][1] - P[v][1], d = Math.hypot(dx, dy) || .01; const f = k * k / d; dx /= d; dy /= d; D[u][0] += dx * f; D[u][1] += dy * f; D[v][0] -= dx * f; D[v][1] -= dy * f; }
+      for (const [a, b] of E) { let dx = P[a][0] - P[b][0], dy = P[a][1] - P[b][1], d = Math.hypot(dx, dy) || .01; const f = d * d / k; dx /= d; dy /= d; D[a][0] -= dx * f; D[a][1] -= dy * f; D[b][0] += dx * f; D[b][1] += dy * f; }
+      for (let u = 0; u < n; u++) { D[u][0] += (W / 2 - P[u][0]) * .05; D[u][1] += (H / 2 - P[u][1]) * .05; const d = Math.hypot(D[u][0], D[u][1]) || .01; const m = Math.min(d, temp); P[u][0] += D[u][0] / d * m; P[u][1] += D[u][1] / d * m; }
+      temp *= .985;
+    }
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mx = Math.min(...xs), Mx = Math.max(...xs), my = Math.min(...ys), My = Math.max(...ys);
+    const sc = Math.min((W - 40) / ((Mx - mx) || 1), (H - 40) / ((My - my) || 1));
+    const Q = P.map(([x, y]) => [20 + (x - mx) * sc, 20 + (y - my) * sc]); const score = layoutScore(G, Q);
+    if (score < bs) { bs = score; best = Q; } if (bs === 0) break;
+  }
+  return best;
 }
 
 /* ---------- positions ---------- */
@@ -80,7 +114,9 @@ function layerPos(G, W = 420, H = 260) {
   const L = Math.max(...lvl) + 1; const cols = range(L).map(() => []);
   order.forEach(x => cols[lvl[x]].push(x));
   const pos = Array(G.n);
-  cols.forEach((c, i) => c.forEach((x, j) => { pos[x] = [30 + (W - 60) * (L === 1 ? .5 : i / (L - 1)), 30 + (H - 60) * ((j + .5) / c.length) + (i % 2 ? 12 : -12) * (c.length > 1 ? 1 : 0)]; }));
+  const step = Math.min(110, (W - 60) / Math.max(1, L - 1)), Hh = Math.max(...cols.map(c => c.length)) * 62;
+  cols.forEach((c, i) => c.forEach((x, j) => { pos[x] = [30 + step * i, 30 + Hh * ((j + .5) / c.length) + (i % 2 ? 22 : -22)]; }));
+  G.lvl = lvl;
   return pos;
 }
 
@@ -162,6 +198,15 @@ function rootedTree(G) { const d = inDeg(G); const roots = range(G.n).filter(x =
   return c === G.n ? roots[0] : null;
 }
 
+
+function levelSizes(G, s) { const d = distFrom(G, s), m = Math.max(...d), L = Array(m + 1).fill(0); d.forEach(x => { if (x >= 0) L[x]++; }); return L; }
+function farthest(G, s) { const d = distFrom(G, s), m = Math.max(...d); return bfsFull(G, s).lines[0].filter(x => d[x] === m); }
+function findCircuit(G) { const st = Array(G.n).fill(0), P = Array(G.n).fill(-1); let hit = null;
+  const rec = x => { st[x] = 1; for (const y of G.adj[x]) { if (st[y] === 0) { P[y] = x; if (rec(y)) return true; } else if (st[y] === 1) { hit = [x, y]; return true; } } st[x] = 2; return false; };
+  for (let s = 0; s < G.n; s++) if (!st[s] && rec(s)) { let [x, y] = hit; const L = []; while (x !== y) { L.push(x); x = P[x]; } L.push(y); return L.reverse(); }
+  return [];
+}
+
 /* ---------- Union-Find ---------- */
 function ufFind(P, x, comp) { let r = x; while (P[r] >= 0) r = P[r]; if (comp) while (x !== r) { const nx = P[x]; P[x] = r; x = nx; } return r; }
 function ufUnion(P, x, y, weighted, comp) {
@@ -194,11 +239,11 @@ const KCOL = { T: 'var(--mauve)', R: 'var(--rose)', A: 'var(--sky)', C: 'var(--a
 /* opts : {pos, W, H, ek:{key:type}, col:[classe par sommet], cur, hot:[x,y], label} */
 function ekey(G, x, y) { return G.d ? x + '>' + y : Math.min(x, y) + '-' + Math.max(x, y); }
 function svgGraph(G, o = {}) {
-  const id = 'g' + (++SVGID), r = 15, pos = o.pos || G.pos || circlePos(G.n);
+  const id = 'g' + (++SVGID), ell = !!o.ell, r = ell ? 14 : 15, pos = o.pos || G.pos || circlePos(G.n);
   const xs = pos.map(p => p[0]), ys = pos.map(p => p[1]);
   const minX = Math.min(...xs) - 24, minY = Math.min(...ys) - 24, W = Math.max(...xs) - minX + 24, H = Math.max(...ys) - minY + 24;
   const cols = Object.entries(KCOL);
-  let s = `<svg class="gsvg" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="graphe"><defs>`;
+  let s = `<svg class="gsvg" ${o.ell ? `width="${(W * .82).toFixed(0)}"` : ''} viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="graphe"><defs>`;
   s += `<marker id="${id}m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>`;
   cols.forEach(([k, c]) => s += `<marker id="${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`);
   s += `</defs>`;
@@ -206,16 +251,17 @@ function svgGraph(G, o = {}) {
   for (const [x, y] of edgesOf(G)) {
     const k = ekey(G, x, y); if (done.has(k)) continue; done.add(k);
     const [x1, y1] = pos[x], [x2, y2] = pos[y], L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L;
-    const bend = G.d && G.adj[y].includes(x) ? 16 : 0, mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
+    const rr = ell ? 19 * 13 / Math.sqrt((13 * ux) ** 2 + (19 * uy) ** 2) : r;
+    const bend = G.d && G.adj[y].includes(x) ? 16 : (G.lvl && Math.abs(G.lvl[y] - G.lvl[x]) > 1 ? 38 * (Math.abs(G.lvl[y] - G.lvl[x]) - 1) * ((x + y) % 2 ? 1 : -1) : 0), mx = (x1 + x2) / 2 - uy * bend, my = (y1 + y2) / 2 + ux * bend;
     const t = o.ek ? o.ek[k] : null, hot = o.hot && ekey(G, o.hot[0], o.hot[1]) === k;
     const st = t ? `stroke:${KCOL[t]};stroke-width:${t === 'T' ? 3.2 : 2.4}${t !== 'T' ? ';stroke-dasharray:6 4' : ''}` : 'stroke:currentColor;stroke-width:1.6;opacity:.75';
-    const d = `M${(x1 + ux * r).toFixed(1)} ${(y1 + uy * r).toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${(x2 - ux * (r + 2)).toFixed(1)} ${(y2 - uy * (r + 2)).toFixed(1)}`;
+    const d = `M${(x1 + ux * rr).toFixed(1)} ${(y1 + uy * rr).toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${(x2 - ux * (rr + 2)).toFixed(1)} ${(y2 - uy * (rr + 2)).toFixed(1)}`;
     if (hot) s += `<path d="${d}" fill="none" style="stroke:var(--rose);stroke-opacity:.35;stroke-width:11"/>`;
     s += `<path d="${d}" fill="none" style="${st}" ${G.d ? `marker-end="url(#${id}${t || 'm'})"` : ''}/>`;
   }
   for (let i = 0; i < G.n; i++) {
     const [x, y] = pos[i], c = o.col ? o.col[i] : '', cur = o.cur === i;
-    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + (cur ? 3 : 0)}" class="gn ${c}${cur ? ' cur' : ''}"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" class="gt ${c}">${o.labels ? o.labels[i] : i}</text>`;
+    s += (ell ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="19" ry="13" class="gn"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + (cur ? 3 : 0)}" class="gn ${c}${cur ? ' cur' : ''}"/>`) + `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" class="gt ${c}">${o.labels ? o.labels[i] : i}</text>`;
   }
   return s + '</svg>';
 }
@@ -225,7 +271,7 @@ function svgForest(kids, roots, directed = true) {
   const place = (x, d) => { const k = kids[x]; if (!k.length) { pos[x] = [leaf++ * dx, d * dy]; return; } k.forEach(c => place(c, d + 1)); pos[x] = [(pos[k[0]][0] + pos[k[k.length - 1]][0]) / 2, d * dy]; };
   roots.forEach((r, i) => { place(r, 0); leaf += .6; });
   const P = Object.values(pos), W = Math.max(...P.map(p => p[0])) + 40, H = Math.max(...P.map(p => p[1])) + 40;
-  let s = `<svg class="gsvg forest" viewBox="-20 -20 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="forêt couvrante"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  let s = `<svg class="gsvg forest" width="${(W * .62).toFixed(0)}" viewBox="-20 -20 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="forêt couvrante"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
   for (const x in pos) for (const y of kids[x]) { const [x1, y1] = pos[x], [x2, y2] = pos[y], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
     s += `<line x1="${(x1 + ux * 15).toFixed(1)}" y1="${(y1 + uy * 15).toFixed(1)}" x2="${(x2 - ux * 17).toFixed(1)}" y2="${(y2 - uy * 17).toFixed(1)}" stroke="currentColor" stroke-width="1.8" ${directed ? `marker-end="url(#${id})"` : ''}/>`; }
   for (const x in pos) s += `<circle cx="${pos[x][0]}" cy="${pos[x][1]}" r="15" class="gn"/><text x="${pos[x][0]}" y="${pos[x][1] + 5}" text-anchor="middle" class="gt">${x}</text>`;
@@ -245,4 +291,4 @@ const BANK = {
 };
 Object.values(BANK).forEach(b => b.G.pos = b.pos);
 
-if (typeof module !== 'undefined') module.exports = { ri, shuffle, pick, range, mkG, edgesOf, nbEdges, randConnected, randDigraph, randDAG, randComponents, bfsFull, dfsFull, distFrom, eccOf, components, topo, longest, smallestLevel, center, bipartite, fakenews, within, shortestPath, inDeg, rootedTree, ufFind, ufUnion, ufRun, ufDepth, ufCheckSimple, svgGraph, svgForest, BANK, ekey };
+if (typeof module !== 'undefined') module.exports = { ri, shuffle, pick, range, mkG, edgesOf, nbEdges, randConnected, randDigraph, randDAG, randComponents, bfsFull, dfsFull, distFrom, eccOf, components, topo, longest, smallestLevel, center, bipartite, fakenews, within, shortestPath, inDeg, rootedTree, ufFind, ufUnion, ufRun, ufDepth, ufCheckSimple, svgGraph, svgForest, BANK, ekey, forcePos, layoutScore, levelSizes, farthest, findCircuit };

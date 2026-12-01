@@ -529,54 +529,212 @@ function fcInit() { $('#fc').onclick = () => $('#fc').classList.toggle('on');
   $('#fcKo').onclick = () => { fc.deck.push(fc.deck[fc.i]); fc.i++; fcShow(); }; fcStart(); }
 
 /* =========================================================
-   GÉNÉRATEUR D'ANNALES
+   GÉNÉRATEUR D'ANNALES — style des partiels P3 EPITA
    ========================================================= */
 let ANNALE = null;
-const fig = (G, sm, cap) => `<div class="gfig${sm ? ' sm' : ''}">${svgGraph(G)}</div>${cap ? `<div class="figcap">${cap}</div>` : ''}`;
 const ptsTxt = p => String(p).replace('.', ',');
+const arrow = L => L.join(' → ');
+function sfig(ctx, G, name, o = {}) { ctx.f++; return `<div class="sfig${o.sm ? ' sm' : ''}">${svgGraph(G, { ell: true, pos: o.pos })}<div class="figcap"><span class="sc">Figure</span> ${ctx.f} – Graphe ${name}</div></div>`; }
+const cbox = lines => `<div class="cbox">${lines.map((l, i) => `<div><span class="ln">${i + 1}</span>${esc(l) || ' '}</div>`).join('')}</div>`;
+const dash = items => `<ul class="dash">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+const plur = (k, w) => k + ' ' + w + (k > 1 ? 's' : '');
+function levelsProse(G, s) {
+  const L = levelSizes(G, s), m = L.length - 1, d = distFrom(G, s);
+  return range(m).map(i => i + 1).map(k => k === 1 ? `${plur(L[k], 'sommet')} à la distance ${k},` : k < m ? `${L[k]} à la distance ${k}${k === m - 1 ? '' : ','}` :
+    (L[k] === 1 ? `et 1 seul à la distance ${k} (le sommet ${range(G.n).find(x => d[x] === k)}).` : `et ${L[k]} à la distance ${k}.`));
+}
 
-/* ---- Ex 1 : Union-Find ---- */
+/* ---------- Exercice 1 : Connectivity (Union-Find) ---------- */
 function exUF() {
-  let G, P, edges, t = 0;
-  do { G = randComponents(10, 3); edges = shuffle(edgesOf(G)); P = ufRun(10, edges, true, true); } while (ufDepth(P) < 2 && t++ < 40);
+  let G, P, t = 0;
+  do { G = randComponents(10, 3); P = ufRun(10, shuffle(edgesOf(G)), true, true); } while (ufDepth(P) < 2 && t++ < 40);
   const cc = components(G).cc, comp = r => range(10).filter(x => cc[x] === cc[r]);
   const simple = () => ufRun(10, shuffle(edgesOf(G)), false, false);
   let v1 = simple(), v2 = simple(); for (let k = 0; k < 20 && v1.join() === v2.join(); k++) v2 = simple();
-  const nonRoot = v => range(10).filter(x => v[x] >= 0);
-  const bads = [];
+  const nonRoot = v => range(10).filter(x => v[x] >= 0), bads = [];
   { const v = simple(); range(10).forEach(x => { if (v[x] < 0) v[x] = -comp(x).length; }); bads.push({ v, why: 'les racines contiennent une taille : impossible sans union pondérée (racine = -1)' }); }
   { const v = simple(); const x = pick(nonRoot(v)); const y = pick(range(10).filter(z => cc[z] !== cc[x])); v[x] = y; bads.push({ v, why: `P[${x}] = ${y} relie ${x} à une autre composante` }); }
-  { const v = simple(); const xs = nonRoot(v); let a, b, k = 0; do { a = pick(xs); b = pick(xs); } while ((a === b || cc[a] !== cc[b]) && k++ < 50);
+  { const v = simple(); const xs = nonRoot(v); let a, b, k = 0; do { a = pick(xs); b = pick(xs); } while ((a === b || cc[a] !== cc[b]) && k++ < 60);
     if (a !== b && cc[a] === cc[b]) { v[a] = b; v[b] = a; bads.push({ v, why: `P[${a}] = ${b} et P[${b}] = ${a} forment une boucle : pas de racine` }); } }
   { const v = simple(); const x = pick(nonRoot(v)); v[x] = -1; bads.push({ v, why: `${x} est une racine en trop : sa composante aurait deux représentants` }); }
-  const cands = shuffle([{ v: v1, ok: true }, { v: v2, ok: true }, ...shuffle(bads).slice(0, 2)]);
-  cands.forEach(c => c.bad = ufCheckSimple(c.v, cc));
-  const r = range(10).filter(x => P[x] < 0); const [ra, rb] = shuffle(r);
+  const cands = shuffle([{ v: v1, ok: true }, { v: v2, ok: true }, ...shuffle(bads).slice(0, 2)]); cands.forEach(c => c.bad = ufCheckSimple(c.v, cc));
+  const roots = range(10).filter(x => P[x] < 0), [ra, rb] = shuffle(roots);
   const a = pick(comp(ra).filter(x => x !== ra).concat([ra])), b = pick(comp(rb));
-  const P2 = P.slice(); ufUnion(P2, a, b, true, true);
-  const sa = comp(a).length, sb = comp(b).length;
+  const P2 = P.slice(); ufUnion(P2, a, b, true, true); const sa = comp(a).length, sb = comp(b).length;
   const head = '<tr><th></th>' + range(10).map(i => `<th>${i}</th>`).join('') + '</tr>';
-  const en = `<p>Soit le graphe non orienté $G=\\langle S,A\\rangle$, où les sommets sont numérotés de 0 à 9. Les algorithmes <code>trouver</code> (avec compression des chemins) et <code>réunir</code> (union pondérée) appliqués à la liste des arêtes $A$ de $G$ ont permis de construire le vecteur $P$ suivant :</p>
+  const en = `<p>Soit le graphe non orienté $G=\\langle S,A\\rangle$, où les sommets sont numérotés de 0 à 9.</p>
+  <p>Les algorithmes <code>trouver</code> (avec compression des chemins) et <code>réunir</code> (union pondérée) appliqués à la liste des arêtes $A$ de $G$ ont permis de construire le vecteur $P$ suivant.</p>
   <table class="vt" style="margin:2mm auto">${head}<tr><th>P</th>${P.map(v => `<td>${v}</td>`).join('')}</tr></table>
-  <ol class="qs"><li>Donner la matrice d'adjacence de $G^*$, la fermeture transitive de $G$ (pas de valeur = faux, 1 = vrai).</li>
-  <li>On applique cette fois les versions <b>non optimisées</b> de <code>trouver</code> et <code>réunir</code> à la liste des arêtes $A$ (mélangée aléatoirement à chaque fois). Pour chaque vecteur, indiquer s'il peut correspondre au résultat. Dans le cas contraire, entourer les valeurs qui posent problème.
-  <table class="vt" style="margin:2mm 0">${head}${cands.map((c, i) => `<tr><th>P${i + 1}</th>${c.v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></li>
-  <li>À partir de $P$, on ajoute l'arête $\\{${a},${b}\\}$ (avec l'union pondérée et la compression des chemins). Donner le nouveau vecteur $P$, puis le nombre d'arêtes ajoutées à la fermeture transitive.</li></ol>`;
-  const co = `<p><b>Composantes</b> (on remonte jusqu'aux racines ${r.join(', ')}) : ${r.map(x => `$\\{${comp(x).join(',')}\\}$ (racine ${x}, taille ${-P[x]})`).join(' ; ')}.</p>
-  <h4>1. Un bloc de 1 par composante</h4>${closureTable(cc)}
-  <h4>2. Vecteurs (valeurs en cause marquées)</h4><table class="vt">${head}${cands.map((c, i) => `<tr><th>P${i + 1} ${c.ok ? '✓' : '✗'}</th>${c.v.map((x, j) => `<td class="${c.bad.includes(j) ? 'bad' : ''}">${x}</td>`).join('')}</tr>`).join('')}</table>
-  <ul class="lines">${cands.map((c, i) => `<li>P${i + 1} : ${c.ok ? 'possible : chaque arbre correspond à une composante, racines à -1.' : 'impossible : ' + c.why + '.'}</li>`).join('')}</ul>
-  <h4>3. Ajout de {${a}, ${b}}</h4><ul class="lines"><li><code>trouver(${a})</code> → ${P[a] < 0 ? a : ufFind(P.slice(), a, false)}, <code>trouver(${b})</code> → ${P[b] < 0 ? b : ufFind(P.slice(), b, false)} (les chemins parcourus sont compressés).</li><li>Tailles ${sa} et ${sb} : ${sa >= sb ? `la racine de ${b} passe sous celle de ${a}` : `la racine de ${a} passe sous celle de ${b}`}${sa === sb ? ' (égalité : la première racine garde son rôle)' : ''}.</li></ul>
+  <ol class="qs"><li>Donner la matrice d'adjacence de $G^*$ la fermeture transitive de $G$ (pas de valeur = <i>faux</i>, 1 = <i>vrai</i>).</li>
+  <li>On applique cette fois-ci les versions non optimisées de <code>trouver</code> et <code>réunir</code> à la liste des arêtes $A$ (mélangée aléatoirement à chaque fois) de $G$.<br>Pour chaque vecteur donné ci-dessous (feuille de réponses), indiquer s'il peut correspondre au résultat. Dans le cas contraire, entourer les valeurs qui posent problème.
+  <table class="vt" style="margin:2mm 0">${head}${cands.map((c, i) => `<tr><th>P<sub>${i + 1}</sub></th>${c.v.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></li>
+  <li>À partir de $P$, on ajoute l'arête $\\{${a}, ${b}\\}$ (avec l'union pondérée et la compression des chemins). Donner le nouveau vecteur $P$, et le nombre d'arêtes ajoutées à la fermeture transitive.</li></ol>`;
+  const co = `<p><b>Composantes</b> (on remonte jusqu'aux racines) : ${roots.map(x => `$\\{${comp(x).join(', ')}\\}$ (racine ${x}, taille ${-P[x]})`).join(' ; ')}.</p>
+  <p><b>1.</b> Un bloc de 1 par composante :</p>${closureTable(cc)}
+  <p><b>2.</b> ✓ = vecteur possible ; les valeurs qui posent problème sont encadrées.</p><table class="vt">${head}${cands.map((c, i) => `<tr><th>P<sub>${i + 1}</sub> ${c.ok ? '✓' : '✗'}</th>${c.v.map((x, j) => `<td class="${c.bad.includes(j) ? 'bad' : ''}">${x}</td>`).join('')}</tr>`).join('')}</table>
+  ${dash(cands.map((c, i) => `P<sub>${i + 1}</sub> : ${c.ok ? 'possible (chaque arbre est une composante, racines à -1)' : 'impossible : ' + c.why}`))}
+  <p><b>3.</b> <code>trouver(${a})</code> = ${ufFind(P.slice(), a, false)} et <code>trouver(${b})</code> = ${ufFind(P.slice(), b, false)} (chemins compressés). Tailles ${sa} et ${sb} : ${sa >= sb ? `la racine de ${b} passe sous celle de ${a}` : `la racine de ${a} passe sous celle de ${b}`}.</p>
   <table class="vt">${head}<tr><th>P</th>${P2.map((v, i) => `<td class="${v !== P[i] ? 'bad' : ''}">${v}</td>`).join('')}</tr></table>
   <p>Arêtes ajoutées à $G^*$ : $${sa}\\times${sb}=${sa * sb}$.</p>`;
-  return { t: 'Connectivity', pts: 4, en, co, dots: 5 };
+  return { t: 'Connectivity', pts: 5, en, co };
 }
 
-/* ---- Ex 2 : BFS (banque) ---- */
-const BFSBANK = [
-() => { const G = randConnected(10, 4), s = range(10);
-  return { t: 'Smallest Level', en: `<p><b>Définition :</b> la <b>distance</b> entre deux sommets est le nombre d'arêtes d'une plus courte chaîne entre ces deux sommets.</p><p>On cherche dans un graphe non orienté connexe le plus petit ensemble de sommets à une même distance strictement positive d'une source donnée. S'il y a plusieurs possibilités, on prend la liste des sommets à la plus petite distance.</p><p>Écrire la fonction <code>smallest_level(G, src)</code> qui retourne cette liste.</p>${fig(G, 1, 'Graphe G')}<p>Exemples avec le graphe G :</p><pre class="py"><code>${s.map(x => `${x} => ${vec(smallestLevel(G, x))}`).join('\n')}</code></pre>`,
-  co: `<p>BFS niveau par niveau ; on garde le plus petit niveau non vide (inégalité stricte) ; un niveau de taille 1 ⇒ on renvoie tout de suite (optimisation).</p><pre class="py"><code>def smallest_level(G, src):
+/* ---------- Exercice 2 : parcours profondeur (10 points) ---------- */
+const HELP_A = (name, k) => `Construire la forêt couvrant du parcours profondeur complet du graphe ${name} (figure ${k}) en choisissant les sommets en ordre croissant. <i>Ajouter à la forêt les autres arcs rencontrés en les qualifiant d'une légende explicite.</i>`;
+function forestCo(G, name) {
+  const r = dfsFull(G, 0), o = r.arcs.filter(a => a.t !== 'T'), by = t => o.filter(a => a.t === t).map(a => `${a.x} → ${a.y}`).join(', ') || 'aucun';
+  return { r, html: `<div class="sfig sm">${svgForest(r.kids, r.roots)}<div class="figcap">Forêt couvrante du parcours profondeur de ${name}</div></div>${dash([`<b>arcs retour</b> : ${by('R')}`, `<b>arcs avant</b> : ${by('A')}`, `<b>arcs croisés</b> : ${by('C')}`])}` };
+}
+const DFSX = [
+function longestPath(ctx) {
+  let G1, t = 0; do { G1 = randDAG(5, 6); } while (longest(G1).path.length > 4 && t++ < 60); const G2 = randDAG(9, 13), L1 = longest(G1), L2 = longest(G2);
+  const f1 = sfig(ctx, G1, 'G<sub>1</sub>', { sm: 1 }), f2 = sfig(ctx, G2, 'G<sub>2</sub>');
+  const { r, html } = forestCo(G2, 'G<sub>2</sub>');
+  const en = `<p>On cherche dans un graphe orienté acyclique le plus long chemin.</p><div class="figs">${f1}${f2}</div>
+  <p><i>Exemples :</i></p>${dash([`dans le graphe G<sub>1</sub> un plus long chemin est ${arrow(L1.path)} de longueur ${L1.path.length - 1} ;`, `dans le graphe G<sub>2</sub> un plus long chemin est ${arrow(L2.path)} de longueur ${L2.path.length - 1}.`])}
+  <ol class="qs"><li><i>Un peu d'aide</i><ol class="sq" type="a"><li>${HELP_A('G<sub>2</sub>', ctx.f)}</li><li>Remplir le vecteur <i>long</i>, avec $\\forall s\\in S_2$, $long[s]$ est la longueur du plus long chemin depuis $s$ dans $G_2=\\langle S_2,A_2\\rangle$.</li></ol></li>
+  <li>Écrire la fonction <code>longest_path(G)</code>, utilisant <b>obligatoirement un parcours profondeur</b>${dash(['qui retourne <code>None</code> si le graphe $G$ n\'est pas acyclique ;', 'sinon, si $G$ est acyclique (sans circuit), la fonction retourne' + dash(['soit la liste des sommets du plus long chemin dans le graphe orienté $G$ (tous les points),', 'soit uniquement la longueur de ce plus long chemin (moins de points<sup>2</sup>).'])])}Indiquer la version choisie sur les feuilles de réponses.</li></ol>
+  <div class="fn">2. Des fois, il vaut mieux moins de points que pas de points.</div>`;
+  const co = `<p><b>1. (a)</b></p>${html}<p><b>(b)</b> À la sortie de $x$, tous ses successeurs sont finis : $long(x)=\\max_{x\\to y}(long(y)+1)$.</p>${vtable([['long', L2.long]])}
+  <p><b>2.</b> Un seul parcours profondeur, $\\mathcal{O}(n+m)$ : un sommet fini a déjà son <i>long</i>, on ne le reparcourt pas.</p>
+<pre class="py"><code>def __longest(G, x, state, long, succ):
+    """DFS depuis x : remplit long et succ
+    state : 0 non vu, 1 en cours, 2 fini ; False si circuit"""
+    state[x] = 1
+    for y in G.adjlists[x]:
+        if state[y] == 0:
+            if not __longest(G, y, state, long, succ):
+                return False
+        elif state[y] == 1:            # arc retour : circuit
+            return False
+        if long[y] + 1 &gt; long[x]:
+            long[x] = long[y] + 1
+            succ[x] = y
+    state[x] = 2
+    return True
+
+def longest_path(G):
+    n = G.order
+    state, long, succ = [0] * n, [0] * n, [-1] * n
+    for s in range(n):
+        if state[s] == 0:
+            if not __longest(G, s, state, long, succ):
+                return None
+    x = 0
+    for s in range(1, n):
+        if long[s] &gt; long[x]:
+            x = s
+    path = [x]
+    while succ[x] != -1:
+        x = succ[x]
+        path.append(x)
+    return path</code></pre>`;
+  return { t: 'Longest Path', pts: 10, en, co };
+},
+function compilation(ctx) {
+  const G1 = randDAG(6, 7), G2 = randDAG(9, 13), T1 = topo(G1), T2 = topo(G2);
+  const f1 = sfig(ctx, G1, 'G<sub>1</sub>', { sm: 1 }), f2 = sfig(ctx, G2, 'G<sub>2</sub>');
+  const { r, html } = forestCo(G2, 'G<sub>2</sub>');
+  const en = `<p><b>Définition :</b></p>${dash(['Un <b>tri topologique</b> d\'un graphe orienté $G=\\langle S,A\\rangle$ est une liste de tous ses sommets telle que pour tout arc $x\\to y$, $x$ apparaît avant $y$.'])}
+  <p>Un tri topologique n'existe que si le graphe est sans circuit. Par exemple, la liste ${vec(T1)} est un tri topologique du graphe G<sub>1</sub> : c'est celui obtenu à partir des ordres suffixes d'un parcours profondeur en ordre croissant.</p><div class="figs">${f1}${f2}</div>
+  <ol class="qs"><li><i>Un peu d'aide</i><ol class="sq" type="a"><li>${HELP_A('G<sub>2</sub>', ctx.f)}</li><li>Donner les ordres préfixe et suffixe de visite des sommets de G<sub>2</sub> (un unique compteur), puis en déduire un tri topologique de G<sub>2</sub>.</li></ol></li>
+  <li>Écrire la fonction <code>topological_sort(G)</code>, utilisant <b>obligatoirement un parcours profondeur</b>${dash(['qui retourne <code>None</code> si le graphe orienté $G$ n\'est pas acyclique ;', 'sinon la liste des sommets de $G$ dans un ordre topologique.'])}</li></ol>
+  <p><i>Exemples d'applications avec les graphes des figures ${ctx.f - 1} et ${ctx.f} :</i></p>${cbox(['>>> topological_sort(G1)', vec(T1), '>>> topological_sort(G2)', vec(T2)])}`;
+  const co = `<p><b>1. (a)</b></p>${html}<p><b>(b)</b></p>${vtable([['pref', r.pref], ['suff', r.suff]])}<p>Suffixe décroissant : ${vec(T2)}.</p>
+  <p><b>2.</b> Tout arc $x\\to y$ d'un graphe sans circuit vérifie $suff(y)&lt;suff(x)$ : on ajoute chaque sommet à sa sortie, puis on inverse. Un voisin « en cours » ⇒ arc retour ⇒ circuit.</p>
+<pre class="py"><code>def __topo(G, x, state, L):
+    """DFS depuis x : ajoute chaque sommet à L à sa sortie
+    False si un circuit est trouvé"""
+    state[x] = 1
+    for y in G.adjlists[x]:
+        if state[y] == 0:
+            if not __topo(G, y, state, L):
+                return False
+        elif state[y] == 1:
+            return False
+    state[x] = 2
+    L.append(x)
+    return True
+
+def topological_sort(G):
+    state = [0] * G.order
+    L = []
+    for s in range(G.order):
+        if state[s] == 0:
+            if not __topo(G, s, state, L):
+                return None
+    L.reverse()
+    return L</code></pre>`;
+  return { t: 'Compilation', pts: 10, en, co };
+},
+function roundTrip(ctx) {
+  let G1, G2, t = 0; do { G1 = randDigraph(5, 7); } while (!findCircuit(G1).length && t++ < 100);
+  t = 0; do { G2 = randDigraph(9, 12); } while (!findCircuit(G2).length && t++ < 100);
+  const C1 = findCircuit(G1), C2 = findCircuit(G2), D = randDAG(5, 6);
+  const f1 = sfig(ctx, G1, 'G<sub>1</sub>', { sm: 1 }), f2 = sfig(ctx, G2, 'G<sub>2</sub>');
+  const { r, html } = forestCo(G2, 'G<sub>2</sub>');
+  const en = `<p>On cherche un circuit dans un graphe orienté.</p><div class="figs">${f1}${f2}</div>
+  <p>Par exemple, dans le graphe G<sub>1</sub>, ${arrow([...C1, C1[0]])} est un circuit.</p>
+  <ol class="qs"><li><i>Un peu d'aide</i><ol class="sq" type="a"><li>${HELP_A('G<sub>2</sub>', ctx.f)}</li><li>Donner les ordres préfixe et suffixe de visite (un unique compteur). Quel type d'arc signale un circuit ? Comment retrouver les sommets de ce circuit ?</li></ol></li>
+  <li>Écrire la fonction <code>find_circuit(G)</code>, utilisant <b>obligatoirement un parcours profondeur</b> (sommets en ordre croissant)${dash(['qui retourne la liste vide si le graphe orienté $G$ est sans circuit ;', 'sinon la liste des sommets du premier circuit trouvé, en commençant par le sommet atteint par l\'arc retour.'])}</li></ol>
+  <p><i>Exemples d'applications avec les graphes des figures ${ctx.f - 1} et ${ctx.f} :</i></p>${cbox(['>>> find_circuit(G1)', vec(C1), '>>> find_circuit(G2)', vec(C2)])}`;
+  const co = `<p><b>1. (a)</b></p>${html}<p><b>(b)</b></p>${vtable([['P', r.P], ['pref', r.pref], ['suff', r.suff]])}
+  <p>Un <b>arc retour</b> $x\\to y$ ($y$ en cours) ferme un circuit : $y\\to\\dots\\to x$ dans la forêt, puis $x\\to y$. On le retrouve en remontant les pères de $x$ jusqu'à $y$.</p>
+<pre class="py"><code>def __circuit(G, x, state, P):
+    """DFS depuis x ; retourne (x, y) pour le premier arc retour x -> y,
+    None s'il n'y en a pas"""
+    state[x] = 1
+    for y in G.adjlists[x]:
+        if state[y] == 0:
+            P[y] = x
+            r = __circuit(G, y, state, P)
+            if r != None:
+                return r
+        elif state[y] == 1:            # arc retour
+            return (x, y)
+    state[x] = 2
+    return None
+
+def find_circuit(G):
+    state = [0] * G.order
+    P = [-1] * G.order
+    for s in range(G.order):
+        if state[s] == 0:
+            r = __circuit(G, s, state, P)
+            if r != None:
+                (x, y) = r
+                L = []
+                while x != y:          # remontée des pères jusqu'à y
+                    L.append(x)
+                    x = P[x]
+                L.append(y)
+                L.reverse()
+                return L
+    return []</code></pre>`;
+  return { t: 'Round Trip', pts: 10, en, co };
+},
+];
+
+/* ---------- Exercice 3 : parcours largeur (5 points) ---------- */
+const DIST_DEF = `<p><b>Définition :</b></p>${dash('La <b>distance</b> entre deux sommets d\'un graphe est le nombre d\'arêtes (d\'arcs) d\'une <b>plus courte chaîne (chemin)</b> entre ces deux sommets.'.split('|'))}`;
+const loopBox = (n, call, f) => cbox(['>>> for s in range(' + n + '):', '        print(s, "=>", ' + call + ')', '', ...range(n).map(s => `${s} => ${f(s)}`)]);
+const BFSX = [
+function smallest(ctx) {
+  let G, s0, s1, t = 0;
+  for (; t < 80; t++) { G = randConnected(10, ri(4, 6));
+    const prof = range(10).map(s => levelSizes(G, s)); const uniq = s => { const L = prof[s].slice(1), m = Math.min(...L); return L.filter(x => x === m).length === 1; }; const cand = range(10).filter(s => prof[s].length >= 5 && prof[s][1] >= 3 && uniq(s)); s0 = cand.length ? cand[0] : -1;
+    s1 = range(10).find(s => { if (s === s0) return false; const L = prof[s].slice(1), m = Math.min(...L); return L.filter(x => x === m).length > 1; });
+    if (s0 >= 0 && s1 !== undefined) break; }
+  if (s0 < 0) s0 = 0;
+  const name = 'G3', L1 = levelSizes(G, s1).slice(1), m1 = Math.min(...L1), k1 = L1.indexOf(m1) + 1;
+  const en = `${DIST_DEF}<p>On cherche dans un graphe non orienté connexe le plus petit ensemble de sommets à une même distance strictement positive d'une source donnée.</p>
+  <p>Par exemple dans le graphe ${name}, à partir du sommet ${s0}, il y a</p>${dash(levelsProse(G, s0))}${sfig(ctx, G, name)}
+  <p>Si plusieurs possibilités, on prendra la liste des sommets à la plus petite distance. Par exemple, à partir du sommet ${s1} :</p>${dash(levelsProse(G, s1).map(l => l.replace(/ \(le sommet \d+\)/, '')))}
+  <p>Ce sont les sommets à la distance ${k1} qui seront retenus (${smallestLevel(G, s1).join(', ').replace(/, (\d+)$/, ' et $1')}).</p>
+  <p>Écrire la fonction <code>smallest_level(G, src)</code> qui retourne la plus petite liste des sommets à une même distance ($&gt;0$) du sommet <i>src</i> dans le graphe non orienté connexe $G$.</p>
+  <p><i>Exemples d'applications avec ${name} le graphe de la figure ${ctx.f} :</i></p>${loopBox(10, 'smallest_level(G3, s)', s => vec(smallestLevel(G, s)))}`;
+  const co = `${dash(['Parcours largeur <b>niveau par niveau</b> : on construit la liste du niveau suivant à partir du niveau courant.', 'On garde le plus petit niveau non vide (inégalité stricte : en cas d\'égalité, le plus proche reste).', 'Optimisation : un niveau de taille 1 ne peut pas être battu, on le retourne tout de suite.'])}
+<pre class="py"><code>def smallest_level(G, src):
     M = [False] * G.order
     M[src] = True
     level = [src]
@@ -593,11 +751,70 @@ const BFSBANK = [
             if len(best) == 1:
                 return best
         level = nxt
-    return best</code></pre>` }; },
-() => { const G = randConnected(9, 3), c = center(G);
-  return { t: 'Influencers', en: `<p>Dans un graphe non orienté connexe, l'<b>excentricité</b> d'un sommet est sa plus grande distance aux autres sommets. Les <b>influenceurs</b> sont les sommets d'excentricité minimale.</p><ol class="qs"><li>Donner l'excentricité de chaque sommet du graphe G, puis ses influenceurs.</li><li>Écrire <code>influencers(G)</code>. Pour l'optimisation, la fonction auxiliaire doit arrêter son parcours dès que l'excentricité dépasse le meilleur résultat déjà connu.</li></ol>${fig(G, 1, 'Graphe G')}`,
-  co: `<p><b>1.</b> ecc = <code>${vec(c.ecc)}</code> ; rayon ${c.r}, influenceurs <code>${vec(c.c)}</code>.</p><pre class="py"><code>def __eccentricity(G, s, excMin):
-    """min(ecc(s), excMin + 1)"""
+    return best</code></pre>`;
+  return { t: 'Smallest Level', pts: 5, en, co };
+},
+function levelsEx(ctx) {
+  const G = randConnected(10, ri(3, 5)), name = 'G3', s0 = range(10).sort((a, b) => levelSizes(G, b).length - levelSizes(G, a).length)[0];
+  const en = `${DIST_DEF}<p>On veut connaître, depuis une source donnée, le nombre de sommets à chaque distance dans un graphe non orienté connexe.</p>
+  <p>Par exemple dans le graphe ${name}, à partir du sommet ${s0}, il y a</p>${dash(levelsProse(G, s0))}${sfig(ctx, G, name)}
+  <p>Écrire la fonction <code>levels(G, src)</code> qui retourne la liste $L$ telle que $L[d]$ est le nombre de sommets à la distance $d$ du sommet <i>src</i> ($L[0]=1$).</p>
+  <p><i>Exemples d'applications avec ${name} le graphe de la figure ${ctx.f} :</i></p>${loopBox(10, 'levels(G3, s)', s => vec(levelSizes(G, s)))}`;
+  const co = `${dash(['Parcours largeur avec le vecteur des distances.', 'La liste grandit d\'une case quand on découvre le premier sommet d\'une nouvelle distance : les distances arrivent dans l\'ordre.', 'Un seul parcours, $\\mathcal{O}(n+m)$.'])}
+<pre class="py"><code>def levels(G, src):
+    dist = [-1] * G.order
+    dist[src] = 0
+    L = [1]
+    q = Queue()
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if dist[y] == -1:
+                dist[y] = dist[x] + 1
+                if dist[y] == len(L):      # nouvelle distance
+                    L.append(0)
+                L[dist[y]] += 1
+                q.enqueue(y)
+    return L</code></pre>`;
+  return { t: 'Levels', pts: 5, en, co };
+},
+function farthestEx(ctx) {
+  const G = randConnected(10, ri(3, 5)), name = 'G3', s0 = ri(0, 9), d = distFrom(G, s0), F = range(10).filter(x => d[x] === Math.max(...d));
+  const en = `${DIST_DEF}<p>On cherche dans un graphe non orienté connexe les sommets les plus éloignés d'une source donnée.</p>
+  <p>Par exemple dans le graphe ${name}, à partir du sommet ${s0}, la plus grande distance est ${Math.max(...d)} : ${F.length > 1 ? `les sommets ${F.join(', ').replace(/, (\d+)$/, ' et $1')} sont à cette distance` : `seul le sommet ${F[0]} est à cette distance`}.</p>${sfig(ctx, G, name)}
+  <p>Écrire la fonction <code>farthest(G, src)</code> qui retourne la liste, en ordre croissant, des sommets les plus éloignés du sommet <i>src</i> dans le graphe non orienté connexe $G$.</p>
+  <p><i>Exemples d'applications avec ${name} le graphe de la figure ${ctx.f} :</i></p>${loopBox(10, 'farthest(G3, s)', s => { const e = distFrom(G, s), m = Math.max(...e); return vec(range(10).filter(x => e[x] === m)); })}`;
+  const co = `${dash(['Parcours largeur avec les distances.', 'Le dernier sommet défilé est le plus loin : sa distance est le maximum, pas besoin de le chercher.', 'Un passage final sur les sommets donne la liste en ordre croissant.'])}
+<pre class="py"><code>def farthest(G, src):
+    dist = [-1] * G.order
+    dist[src] = 0
+    q = Queue()
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if dist[y] == -1:
+                dist[y] = dist[x] + 1
+                q.enqueue(y)
+    L = []
+    for s in range(G.order):           # x : dernier défilé, le plus loin
+        if dist[s] == dist[x]:
+            L.append(s)
+    return L</code></pre>`;
+  return { t: 'Far Away', pts: 5, en, co };
+},
+function influencersEx(ctx) {
+  const G = randConnected(10, ri(3, 5)), name = 'G3', c = center(G), s0 = c.ecc.indexOf(c.D), d = distFrom(G, s0), far = d.indexOf(c.D);
+  const en = `<p><b>Définitions :</b> dans un graphe non orienté connexe $G=\\langle S,A\\rangle$</p>${dash(['<b>Distance</b> : $\\forall x,y\\in S$, $distance(x,y)$ = nombre d\'arêtes d\'une plus courte chaîne entre $x$ et $y$.', '<b>Excentricité</b> : $\\forall x\\in S$, $ecc(x)=\\max_{y\\in S}\\{distance(x,y)\\}$.', '<b>Rayon</b> : $radius(G)=\\min_{s\\in S}\\{ecc(s)\\}$.'])}
+  <p>Lorsqu'une personne du réseau social $G$ envoie un message à tous ses amis, ceux-ci le transmettent à leur tour à tous leurs amis. Les <b>influenceurs</b> sont les personnes qui diffusent une information à tout le réseau le plus rapidement possible : les sommets d'excentricité égale au rayon.</p>
+  <p>Par exemple dans le graphe ${name}, l'excentricité du sommet ${s0} est ${c.D} : le sommet ${far} est à la distance ${c.D}, et aucun sommet n'est plus loin.</p>${sfig(ctx, G, name)}
+  <p>Écrire la fonction <code>influencers(G)</code> qui retourne la liste des influenceurs du graphe non orienté connexe $G$. Pour l'optimisation, le calcul d'une excentricité doit s'arrêter dès qu'elle dépasse la plus petite excentricité déjà trouvée.</p>
+  <p><i>Exemple d'application avec ${name} le graphe de la figure ${ctx.f} :</i></p>${cbox(['>>> influencers(G3)', vec(c.c)])}`;
+  const co = `<p>Excentricités : ${vec(c.ecc)}, rayon ${c.r}.</p>
+<pre class="py"><code>def __eccentricity(G, s, excMin):
+    """retourne min(ecc(s), excMin + 1) : le parcours largeur
+    s'arrête dès qu'un sommet est à une distance &gt; excMin"""
     dist = [-1] * G.order
     dist[s] = 0
     q = Queue()
@@ -622,14 +839,19 @@ def influencers(G):
             excMin = exc
         elif exc == excMin:
             L.append(s)
-    return L</code></pre>` }; },
-() => { const G = randConnected(10, 3), src = ri(0, 9), t1 = ri(3, 5), t2 = t1 + ri(1, 2);
-  return { t: 'Fake news', en: `<p>Une information d'indice de fiabilité <code>truth</code> $&gt; 2$ est publiée par <code>src</code>. À chaque transmission elle perd 1 point ; une personne qui la reçoit plusieurs fois ne tient compte que de la première. C'est une « fake news » si elle a perdu 50 % ou plus de son indice.</p><p>Écrire <code>fakenews(G, src, truth)</code> qui retourne la liste (croissante) des sommets du graphe non orienté connexe G qui ont reçu une fake news.</p>${fig(G, 1, 'Graphe G')}<pre class="py"><code>&gt;&gt;&gt; fakenews(G, ${src}, ${t1})
-${vec(fakenews(G, src, t1))}
-&gt;&gt;&gt; fakenews(G, ${src}, ${t2})
-${vec(fakenews(G, src, t2))}</code></pre>`,
-  co: `<p>Perte = distance (première réception = plus court chemin). Fake ⇔ $2d\\ge truth$. On ne développe pas au-delà de <code>(truth + 1) // 2</code> : les non-atteints sont la réponse.</p><pre class="py"><code>def fakenews(G, src, truth):
-    limit = (truth + 1) // 2
+    return L</code></pre>`;
+  return { t: 'Influencers', pts: 5, en, co };
+},
+function fakeEx(ctx) {
+  const G = randConnected(10, ri(3, 4)), name = 'G3', s0 = center(G).ecc.indexOf(center(G).D), t0 = 5, d = distFrom(G, s0);
+  const en = `<p>Les graphes représentent des réseaux sociaux. Lorsqu'une personne lit un message pour la première fois, elle l'envoie à son tour à tous ses amis.</p>
+  <p>Une nouvelle information publiée se voit attribuer un « indice de fiabilité » <i>truth</i> $&gt;2$. À chaque fois que l'information est transmise, elle est modifiée et perd 1 point de fiabilité. Si une personne reçoit l'information de plusieurs personnes, elle ne tient compte que de la première. Une information est une <b>fake news</b> si elle a perdu 50 % ou plus de son indice de fiabilité.</p>
+  <p>Par exemple dans le graphe ${name}, si le sommet ${s0} publie une information d'indice ${t0}, les sommets à la distance 3 ou plus la reçoivent avec un indice d'au plus 2 : ${vec(fakenews(G, s0, t0))} reçoivent une fake news.</p>${sfig(ctx, G, name)}
+  <p>Écrire la fonction <code>fakenews(G, src, truth)</code> qui retourne la liste, en ordre croissant, des sommets du graphe non orienté connexe $G$ qui ont reçu une « fake news » à partir d'une information d'indice de fiabilité <i>truth</i> publiée par <i>src</i>.</p>
+  <p><i>Exemples d'applications avec ${name} le graphe de la figure ${ctx.f} :</i></p>${cbox(['>>> for truth in range(3, 9):', `        print(truth, "=>", fakenews(G3, ${s0}, truth))`, '', ...range(3, 9).map(t => `${t} => ${vec(fakenews(G, s0, t))}`)])}`;
+  const co = `${dash(['Première réception = plus courte chaîne : l\'indice perdu est la distance $d$. Fake news ⇔ $2d\\ge truth$.', 'Optimisation : on ne développe pas les sommets au-delà de <code>(truth + 1) // 2 - 1</code> ; le graphe étant connexe, les sommets non atteints sont exactement la réponse.'])}
+<pre class="py"><code>def fakenews(G, src, truth):
+    limit = (truth + 1) // 2           # 1re distance « fake »
     dist = [-1] * G.order
     dist[src] = 0
     q = Queue()
@@ -645,213 +867,30 @@ ${vec(fakenews(G, src, t2))}</code></pre>`,
     for s in range(G.order):
         if dist[s] == -1:
             L.append(s)
-    return L</code></pre>` }; },
-() => { const Gs = [randConnected(8, 2), randConnected(8, 3)]; const res = Gs.map(g => !!bipartite(g));
-  return { t: 'Two colors', en: `<p>Colorer un graphe, c'est donner une couleur à chaque sommet de sorte que deux sommets adjacents soient de couleurs différentes. $\\chi(G)$ est le nombre minimal de couleurs nécessaires.</p><ol class="qs"><li>Donner une définition formelle de $\\chi(G)$.</li><li>Pour chacun des graphes $G_1$ et $G_2$, a-t-on $\\chi\\le 2$ ?</li><li>Écrire <code>two_coloring(G)</code> qui vérifie si $\\chi(G)\\le 2$ ($G$ non orienté, pas forcément connexe).</li></ol><div class="twocol"><div>${fig(Gs[0], 0, '$G_1$')}</div><div>${fig(Gs[1], 0, '$G_2$')}</div></div>`,
-  co: `<p><b>1.</b> $\\chi(G)=\\min\\{k \\mid \\exists c:S\\to\\{1..k\\},\\ \\forall\\{x,y\\}\\in A,\\ c(x)\\ne c(y)\\}$.</p><p><b>2.</b> $G_1$ : ${res[0] ? 'oui' : 'non (cycle impair)'} ; $G_2$ : ${res[1] ? 'oui' : 'non (cycle impair)'}.</p><pre class="py"><code>def _two_coloringBFS(G, src, vect):
-    """colorie la composante de src ; False si conflit"""
-    q = Queue()
-    vect[src] = -1
-    q.enqueue(src)
-    while not q.isempty():
-        x = q.dequeue()
-        for y in G.adjlists[x]:
-            if vect[y] == 0:
-                vect[y] = -1 * vect[x]
-                q.enqueue(y)
-            elif vect[y] == vect[x]:
-                return False
-    return True
-
-def two_coloring(G):
-    vect = [0] * G.order
-    for s in range(G.order):
-        if vect[s] == 0:
-            if _two_coloringBFS(G, s, vect) == False:
-                return False
-    return True</code></pre>` }; },
-() => { const G = randConnected(10, 4); const [a, b] = shuffle(range(10)).slice(0, 2);
-  return { t: 'That\'s the way', en: `<p>Écrire <code>shortest_path(G, src, dst)</code> qui retourne la liste des sommets d'une plus courte chaîne de <code>src</code> à <code>dst</code> dans le graphe non orienté G (liste vide s'il n'y en a pas). L'ordre de visite des voisins est croissant.</p>${fig(G, 1, 'Graphe G')}<pre class="py"><code>&gt;&gt;&gt; shortest_path(G, ${a}, ${b})
-${vec(shortestPath(G, a, b))}</code></pre>`,
-  co: `<p>BFS avec vecteur des pères, arrêt dès que <code>dst</code> est découvert, puis remontée.</p><pre class="py"><code>def shortest_path(G, src, dst):
-    P = [None] * G.order
-    P[src] = -1
-    q = Queue()
-    q.enqueue(src)
-    while not q.isempty():
-        x = q.dequeue()
-        for y in G.adjlists[x]:
-            if P[y] is None:
-                P[y] = x
-                if y == dst:
-                    path = []
-                    while y != -1:
-                        path.append(y)
-                        y = P[y]
-                    path.reverse()
-                    return path
-                q.enqueue(y)
-    return []</code></pre>` }; },
+    return L</code></pre>`;
+  return { t: 'Fake News', pts: 5, en, co };
+},
 ];
 
-/* ---- Ex 3 : DFS à la main + code (banque) ---- */
-const DFSBANK = [
-{ dag: true, t: 'Longest Path', en: G => `<li>Écrire la fonction <code>longest_path(G)</code>, utilisant <b>obligatoirement un parcours profondeur</b>, qui retourne <code>None</code> si le graphe G n'est pas acyclique, et sinon la liste des sommets d'un plus long chemin (ou uniquement sa longueur, pour moins de points).</li>`,
-  extra: G => `<li>Remplir le vecteur <code>long</code>, où <code>long[s]</code> est la longueur du plus long chemin depuis $s$.</li>`, xco: G => vtable([['long', longest(G).long]]) + `<p>Un plus long chemin : $${longest(G).path.join('\\to')}$.</p>`,
-  co: `<pre class="py"><code>def __longest(G, x, state, long, succ):
-    """DFS depuis x ; False si circuit"""
-    state[x] = 1
-    for y in G.adjlists[x]:
-        if state[y] == 0:
-            if not __longest(G, y, state, long, succ):
-                return False
-        elif state[y] == 1:
-            return False
-        if long[y] + 1 &gt; long[x]:
-            long[x] = long[y] + 1
-            succ[x] = y
-    state[x] = 2
-    return True
-
-def longest_path(G):
-    n = G.order
-    state, long, succ = [0] * n, [0] * n, [-1] * n
-    for s in range(n):
-        if state[s] == 0:
-            if not __longest(G, s, state, long, succ):
-                return None
-    x = 0
-    for s in range(1, n):
-        if long[s] &gt; long[x]:
-            x = s
-    path = [x]
-    while succ[x] != -1:
-        x = succ[x]
-        path.append(x)
-    return path</code></pre>` },
-{ dag: true, t: 'Compilation', en: G => `<li>Écrire <code>topological_sort(G)</code> qui retourne un tri topologique du graphe orienté G sous forme de liste, et déclenche une exception s'il n'en existe pas.</li>`,
-  extra: G => `<li>Donner le tri topologique obtenu à partir des ordres suffixes de la question 1.</li>`, xco: G => `<p>Suffixe décroissant : <code>${vec(range(G.n).sort((a, b) => dfsFull(G).suff[b] - dfsFull(G).suff[a]))}</code>.</p>`,
-  co: `<pre class="py"><code>def __topo(G, x, state, L):
-    """DFS depuis x : ajoute x à L à sa sortie"""
-    state[x] = 1
-    for y in G.adjlists[x]:
-        if state[y] == 0:
-            __topo(G, y, state, L)
-        elif state[y] == 1:
-            raise Exception("not a DAG")
-    state[x] = 2
-    L.append(x)
-
-def topological_sort(G):
-    state = [0] * G.order
-    L = []
-    for s in range(G.order):
-        if state[s] == 0:
-            __topo(G, s, state, L)
-    L.reverse()
-    return L</code></pre>` },
-{ dag: false, t: 'Circuits', en: G => `<li>Écrire <code>has_circuit(G)</code> qui indique si le graphe orienté G contient un circuit, avec un parcours profondeur.</li>`,
-  extra: G => `<li>Le graphe G contient-il un circuit ? Justifier à l'aide de la question 1.</li>`, xco: G => { const R = dfsFull(G).arcs.filter(a => a.t === 'R'); return `<p>${R.length ? `Oui : l'arc retour ${R[0].x}→${R[0].y} ferme un circuit.` : 'Non : aucun arc retour.'}</p>`; },
-  co: `<pre class="py"><code>def __circuit(G, x, state):
-    """True si un circuit est atteignable depuis x"""
-    state[x] = 1
-    for y in G.adjlists[x]:
-        if state[y] == 0:
-            if __circuit(G, y, state):
-                return True
-        elif state[y] == 1:            # arc retour
-            return True
-    state[x] = 2
-    return False
-
-def has_circuit(G):
-    state = [0] * G.order
-    for s in range(G.order):
-        if state[s] == 0:
-            if __circuit(G, s, state):
-                return True
-    return False</code></pre>` },
-];
-function exDFS() {
-  const B = pick(DFSBANK); const G = B.dag ? randDAG(ri(8, 9), ri(11, 13)) : randDigraph(ri(8, 9), ri(11, 13));
-  const r = dfsFull(G, 0), o = r.arcs.filter(a => a.t !== 'T'), by = t => o.filter(a => a.t === t).map(a => `${a.x}→${a.y}`).join(', ') || 'aucun';
-  const en = `<p>Soit le graphe orienté G suivant.</p>${fig(G, 0, 'Graphe G')}<ol class="qs"><li>Un peu d'aide
-    <ol class="sq" type="a"><li>Construire la forêt couvrante du parcours profondeur complet de G en choisissant les sommets en ordre croissant. Ajouter à la forêt les autres arcs rencontrés en les qualifiant d'une légende explicite.</li><li>Donner les vecteurs <code>pref</code> et <code>suff</code> (un seul compteur).</li>${B.extra(G).replace('<li>', '<li>')}</ol></li>${B.en(G)}</ol>`;
-  const co = `<h4>1(a) Forêt couvrante</h4><div class="gfig sm">${svgForest(r.kids, r.roots)}</div>
-    <ul class="lines"><li><b>Retour :</b> ${by('R')}</li><li><b>Avant :</b> ${by('A')}</li><li><b>Croisés :</b> ${by('C')}</li></ul>
-    <h4>1(b) Ordres</h4>${vtable([['P', r.P], ['pref', r.pref], ['suff', r.suff]])}<h4>1(c)</h4>${B.xco(G)}<h4>2. ${B.t}</h4>${B.co}`;
-  return { t: B.t, pts: 8, en, co, dots: 14 };
+function genAnnale() {
+  const ctx = { f: 0 };
+  ANNALE = { day: ri(14, 19), ex: [exUF(), pick(DFSX)(ctx), pick(BFSX)(ctx)] };
 }
-function exBFS() { const b = pick(BFSBANK)(); return { t: b.t, pts: 5, en: b.en, co: b.co, dots: 12 }; }
+function annHead(Y, cor) { return `<div class="shd"><div><b>Algorithmique</b><br><span class="sc">${cor ? 'Correction ' : ''}Partiel n<sup>o</sup> 3 (P3)</span> – <i>${ANNALE.day} décembre ${Y} - 9 : 30</i></div><div style="text-align:right"><span class="sc">Info-spé - S3</span><br><span class="sc">Epita</span></div></div>`; }
+const COVER = (Y) => `<div class="sheet cover"><div class="ct">Algorithmique</div><div class="ct2">Partiel n<sup>o</sup> 3 (P3)</div><div class="ct4 sc">Info-spé - S3</div><div class="ct4 sc" style="margin-top:1mm">Epita</div><div class="ct4" style="font-weight:normal"><i>${ANNALE.day} décembre ${Y} - 9 : 30</i></div>
+<div class="consignes"><div class="cst"><b>Consignes (à lire) :</b></div>
+<ul class="box2"><li>Vous devez répondre sur <b>les feuilles de réponses prévues à cet effet</b>.${dash(['Aucune autre feuille ne sera ramassée (gardez vos brouillons pour vous).', 'Répondez dans les espaces prévus, <b>les réponses en dehors ne seront pas corrigées</b> : utilisez des brouillons !', 'Ne séparez pas les feuilles à moins de pouvoir les ré-agrafer pour les rendre.', 'Aucune réponse au crayon de papier ne sera corrigée.'])}</li>
+<li>La présentation est notée en moins, c'est-à-dire que vous êtes noté sur 20 et que les points de présentation (2 au maximum) sont retirés de cette note.</li>
+<li><b>Le code :</b>${dash(['Tout code doit être écrit dans le langage <code>Python</code> (pas de C, <span class="sc">Caml</span>, <span class="sc">Algo</span> ou autre).', '<b>Tout code <code>Python</code> non indenté ne sera pas corrigé.</b>', 'Tout ce dont vous avez besoin (classes, fonctions, méthodes) est indiqué dans l\'énoncé !', 'Vous pouvez également écrire vos propres fonctions auxiliaires, dans ce cas <b>elles doivent être documentées</b> (on doit savoir ce qu\'elles font).', 'Comme d\'habitude l\'optimisation est notée. Si vous écrivez des fonctions non optimisées, vous serez noté sur moins de points.<sup>1</sup>'])}</li>
+<li>Durée : 2h00</li></ul></div><div class="fn">1. Des fois, il vaut mieux moins de points que pas de points.</div></div>`;
+function renderAnnale(mode) {
+  if (!ANNALE) genAnnale(); const Y = $('#annY').value || '2026', cor = mode === 'cor';
+  let h = cor ? '' : COVER(Y);
+  ANNALE.ex.forEach((e, i) => { h += `<div class="sheet">${annHead(Y, cor)}${cor && i === 0 ? '<div class="cortitle">Correction du partiel P3</div>' : ''}<h3 class="exh">Exercice ${i + 1} (${e.t} – <i>${ptsTxt(e.pts)} points</i>)</h3><div class="exen">${e.en}</div>${cor ? '<div class="exco"><div class="cot">Solution</div>' + e.co + '</div>' : ''}</div>`; });
+  if (!cor) h += ANNEXE;
+  const doc = $('#annaleDoc'); doc.innerHTML = h; hlCode(doc); renderMath(doc); fitSheets();
+}
 
-/* ---- Ex 4 : What does it do ? ---- */
-const MYST = [
-() => { const G = randComponents(ri(9, 10), 3), c = components(G);
-  return { en: `<pre class="py"><code>def mystery(G, x, M, k):
-    M[x] = k
-    for y in G.adjlists[x]:
-        if M[y] == 0:
-            mystery(G, y, M, k)
-
-def what(G):
-    M = [0] * G.order
-    k = 0
-    for s in range(G.order):
-        if M[s] == 0:
-            k += 1
-            mystery(G, s, M, k)
-    return (k, M)</code></pre>${fig(G, 1, 'Graphe $G_{myst}$')}<ol class="qs"><li>Que retourne <code>what(</code>$G_{myst}$<code>)</code> ?</li><li>Que calcule <code>what(G)</code> pour un graphe non orienté G quelconque ?</li></ol>`,
-  co: `<p><b>1.</b> <code>(${c.k}, ${vec(c.cc)})</code></p><p><b>2.</b> Le nombre de composantes connexes, et pour chaque sommet le numéro de sa composante.</p>` }; },
-() => { const G = randDAG(ri(8, 9), ri(10, 12)), L = longest(G);
-  return { en: `<pre class="py"><code>def mystery(G, x, M):
-    if M[x] == -2:
-        return -1
-    if M[x] &gt;= 0:
-        return M[x]
-    M[x] = -2
-    r = 0
-    for y in G.adjlists[x]:
-        v = mystery(G, y, M)
-        if v == -1:
-            return -1
-        r = max(r, v + 1)
-    M[x] = r
-    return r
-
-def what(G):
-    M = [-1] * G.order
-    best = 0
-    for s in range(G.order):
-        v = mystery(G, s, M)
-        if v == -1:
-            return -1
-        best = max(best, v)
-    return best</code></pre>${fig(G, 0, 'Graphe $G_{myst}$')}<ol class="qs"><li>Donner le contenu de <code>M</code> à la fin de <code>what(</code>$G_{myst}$<code>)</code>, et la valeur retournée.</li><li>Dans quel cas <code>what(G)</code> retourne-t-elle -1 ? Que calcule-t-elle sinon ?</li></ol>`,
-  co: `<p><b>1.</b></p>${vtable([['M', L.long]])}<p>Valeur retournée : ${Math.max(...L.long)}.</p><p><b>2.</b> -1 quand G a un circuit (on retombe sur un sommet « en cours », marqué -2). Sinon : la longueur d'un plus long chemin, et <code>M[x]</code> = longueur du plus long chemin depuis x.</p>` }; },
-() => { const G = randConnected(9, 3), s = ri(0, 8), d = distFrom(G, s), mx = Math.max(...d);
-  return { en: `<pre class="py"><code>def mystery(G, src):
-    M = [-1] * G.order
-    M[src] = 0
-    q = Queue()
-    q.enqueue(src)
-    L = []
-    while not q.isempty():
-        x = q.dequeue()
-        if L == [] or M[x] &gt; M[L[0]]:
-            L = [x]
-        else:
-            L.append(x)
-        for y in G.adjlists[x]:
-            if M[y] == -1:
-                M[y] = M[x] + 1
-                q.enqueue(y)
-    return L</code></pre>${fig(G, 1, 'Graphe $G_{myst}$')}<ol class="qs"><li>Donner le vecteur <code>M</code> et le résultat de <code>mystery(</code>$G_{myst}$<code>, ${s})</code>.</li><li>Que calcule <code>mystery(G, src)</code> ? Comment en déduire l'excentricité de <code>src</code> ?</li></ol>`,
-  co: `<p><b>1.</b></p>${vtable([['M', d]])}<p>Résultat : <code>${vec(bfsFull(G, s).lines[0].filter(x => d[x] === mx))}</code>.</p><p><b>2.</b> <code>M</code> = distances depuis <code>src</code> ; le résultat est la liste des sommets les plus éloignés (dans l'ordre du BFS). L'excentricité est <code>M[L[0]]</code>.</p>` }; },
-];
-function exMyst() { const m = pick(MYST)(); return { t: 'What does it do?', pts: 3, en: m.en, co: m.co, dots: 4 }; }
-
-function genAnnale() { ANNALE = [exUF(), exBFS(), exDFS(), exMyst()]; }
-function annHead(Y, cor) { return `<div class="shd"><div><b>Algorithmique</b><br><span class="sc">${cor ? 'Corrigé ' : ''}Partiel n° 3 (P3) – décembre ${Y}</span></div><div style="text-align:right"><b>Info-Spé - S3</b><br><span class="sc">Epita</span></div></div>`; }
 const ANNEXE = `<div class="sheet annexe"><h3 class="exh">Annexes</h3><p>Les classes <code>Graph</code> et <code>Queue</code> sont supposées importées.</p><h4>Les graphes</h4><p>Tous les exercices utilisent l'implémentation par listes d'adjacence des graphes. Les listes d'adjacence sont triées en ordre croissant. Les graphes manipulés ne peuvent pas être vides. Il n'y a pas de liaisons multiples ni de boucles.</p>
 <pre class="py"><code>class Graph:
     def __init__(self, order, directed, labels=None):
@@ -864,19 +903,7 @@ const ANNEXE = `<div class="sheet annexe"><h3 class="exh">Annexes</h3><p>Les cla
 <div class="twocol"><div><h4>Les files</h4><ul><li><code>Queue()</code> returns a new queue</li><li><code>q.enqueue(e)</code> enqueues e in q</li><li><code>q.dequeue()</code> returns the first element of q, dequeued</li><li><code>q.isempty()</code> tests whether q is empty</li></ul></div>
 <div><h4>Autres</h4><ul><li><code>range</code>, <code>min</code>, <code>max</code></li><li>sur les listes : <code>len(L)</code>, <code>L.append(elt)</code>, <code>L.pop()</code>, <code>L.pop(index)</code>, <code>L.insert(index, elt)</code>, <code>L.reverse()</code></li><li>et n'importe quel opérateur…</li></ul></div></div>
 <h4>Vos fonctions</h4><p>Vous pouvez également écrire vos propres fonctions, dans ce cas elles doivent être <b>documentées</b> (on doit savoir ce qu'elles font).</p></div>`;
-function renderAnnale(mode) {
-  if (!ANNALE) genAnnale(); const Y = $('#annY').value || '2026', cor = mode === 'cor';
-  let h = '';
-  if (!cor) h += `<div class="sheet cover"><div class="ct">Algorithmique</div><div class="ct2">Partiel n° 3 (P3)</div><div class="ct4">Info-Spé - S3 · Epita</div><div class="ct4"><i>${ri(14, 19)} décembre ${Y} - 9 : 30</i></div>
-    <div class="consignes"><div class="cst">Consignes (à lire) :</div><ul><li>Vous devez répondre sur les feuilles de réponses prévues à cet effet. Les réponses en dehors des espaces prévus ne seront pas corrigées. Aucune réponse au crayon de papier ne sera corrigée.</li><li>La présentation est notée en moins : jusqu'à 2 points retirés de la note sur 20.</li><li>Tout code doit être écrit en Python. Tout code Python non indenté ne sera pas corrigé.</li><li>Tout ce dont vous avez besoin (classes, fonctions, méthodes) est indiqué dans l'énoncé.</li><li>Vos fonctions auxiliaires doivent être documentées.</li><li>Comme d'habitude, l'optimisation est notée : des fonctions non optimisées rapportent moins de points.</li><li>Durée : 2h00.</li></ul></div></div>`;
-  ANNALE.forEach((e, i) => { h += `<div class="sheet">${annHead(Y, cor)}${cor && i === 0 ? '<div class="cortitle">Partiel P3 : corrigé</div>' : ''}<h3 class="exh">Exercice ${i + 1} (${e.t} – ${ptsTxt(e.pts)} points)</h3><div class="exen">${e.en}</div>${cor ? '<div class="exco"><div class="cot">Corrigé</div>' + e.co + '</div>' : ''}</div>`; });
-  if (!cor) h += ANNEXE;
-  const doc = $('#annaleDoc'); doc.innerHTML = h;
-  if (!cor) ANNALE.forEach((e, i) => { const sh = doc.querySelectorAll('.sheet:not(.cover):not(.annexe)')[i], en = sh.querySelector('.exen');
-    const leaves = [...en.querySelectorAll('li')].filter(li => !li.querySelector('ol')); const dots = k => '<div class="dots">' + '<i></i>'.repeat(k) + '</div>';
-    if (leaves.length) leaves.forEach(li => li.insertAdjacentHTML('beforeend', dots(Math.max(3, Math.round(e.dots / leaves.length) + 2)))); else en.insertAdjacentHTML('beforeend', dots(e.dots)); });
-  hlCode(doc); renderMath(doc); fitSheets();
-}
+
 function fitSheets() { const doc = $('#annaleDoc'); if (!doc.offsetParent) return; const W = doc.clientWidth; const mm = document.createElement('div'); mm.style.width = '210mm'; doc.appendChild(mm); const sw = mm.getBoundingClientRect().width; mm.remove();
   const z = Math.min(1, (W - 4) / sw); doc.querySelectorAll('.sheet').forEach(s => s.style.zoom = z < 1 ? z : ''); }
 window.addEventListener('resize', () => { if ($('#annales').classList.contains('on')) fitSheets(); });

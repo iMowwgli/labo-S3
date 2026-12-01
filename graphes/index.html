@@ -276,6 +276,23 @@ table.t th{color:var(--mauve);font-family:'Fraunces',serif;font-weight:500}
 .sheet .twocol{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
 .sheet code{background:none!important;border:none;padding:0;font-size:.92em}
 .sheet table.t th,.sheet table.t td{border-bottom:.5pt solid #111!important;padding:1px 4px;font-size:9.5pt}
+/* ---- feuilles d'annales : style partiel P3 ---- */
+.sheet .sfig{margin:3mm auto 2mm;text-align:center}.sheet .sfig .gsvg{width:auto;max-width:100%;height:auto;display:inline-block}
+.sheet .figs{display:flex;gap:6mm;align-items:flex-end;justify-content:center}.sheet .figs .sfig{margin:2mm 0}
+.sheet .figs .sfig{flex:0 1 auto}
+.sheet .figcap{text-align:center;font-size:10pt;margin-top:1.5mm}.sheet .sc{font-variant:small-caps}
+.sheet ul.dash{list-style:none;padding-left:6mm;margin:1mm 0}.sheet ul.dash>li{position:relative;margin:.6mm 0}
+.sheet ul.dash>li::before{content:'—';position:absolute;left:-6mm}
+.sheet .cbox{border-top:.8pt solid #111!important;border-bottom:.8pt solid #111!important;margin:2mm 0 3mm;padding:1.5mm 0;font:9.3pt/1.42 'Latin Modern Mono','Courier New',monospace}
+.sheet .cbox div{white-space:pre}.sheet .cbox .ln{display:inline-block;width:9mm;color:#999!important;font-size:6.5pt;padding-left:2mm}
+.sheet .fn{font-size:8.5pt;margin-top:8mm;padding-top:1.5mm;border-top:.5pt solid #111;width:45%}
+.sheet.cover .fn{position:relative;margin-top:30mm}
+.sheet ul.box2{list-style:none;padding-left:6mm;margin:2mm 0}.sheet ul.box2>li{position:relative;margin:2.5mm 0}
+.sheet ul.box2>li::before{content:'';position:absolute;left:-6mm;top:1.2mm;width:2.6mm;height:2.6mm;border:.7pt solid #111}
+.sheet .exh i{font-weight:bold}
+.sheet .gsvg .gn{stroke-width:1.1}.sheet .gt{font:400 13px KaTeX_Main,'Latin Modern Roman',Georgia,serif}
+.sheet .gsvg path{stroke-width:1.1!important;opacity:1!important}
+.sheet .sq{list-style-type:lower-alpha}
 </style>
 </head>
 <body>
@@ -953,7 +970,7 @@ def parcours(G):
   <div class="actl">
   <h2>Générateur d'annales</h2>
   <div class="card">
-    <p class="intro" style="margin-top:0">Un partiel P3 complet : 4 exercices, 20 points, avec des graphes tirés au hasard. Le corrigé est calculé par le site. PDF : choisis « Enregistrer au format PDF ». <span class="help" title="iPhone / iPad : Partager → Imprimer → écarte deux doigts sur l'aperçu pour l'ouvrir en PDF.">?</span></p>
+    <p class="intro" style="margin-top:0">Un partiel P3 complet dans le style des vrais sujets : 3 exercices (Union-Find, un parcours profondeur avec « Un peu d'aide », un parcours largeur), 20 points, graphes tirés au hasard. Le corrigé est calculé par le site. PDF : choisis « Enregistrer au format PDF ». <span class="help" title="iPhone / iPad : Partager → Imprimer → écarte deux doigts sur l'aperçu pour l'ouvrir en PDF.">?</span></p>
     <div class="row"><button class="btn p" id="annNew">🎲 Nouvelle annale</button><label class="muted">Année : <input class="inp" id="annY" value="2026" inputmode="numeric"></label></div>
     <div class="row"><span class="sub" style="margin:0" id="annMode"><button data-m="suj" class="on">Sujet</button><button data-m="cor">Corrigé</button></span></div>
     <div class="row"><button class="btn v" id="annPdfS">📄 PDF du sujet</button><button class="btn v" id="annPdfC">📄 PDF du corrigé</button></div>
