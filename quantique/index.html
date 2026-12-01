@@ -63,6 +63,15 @@ mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
 #bohr{width:100%;height:300px;display:block}
 .out{font-size:15px;min-height:72px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.flow .st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+.flow .st b{display:block;color:var(--rose);font-family:Outfit,sans-serif;margin-bottom:4px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.d{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.d h4{margin:0 0 6px;font:600 16px Outfit,sans-serif;color:var(--cyan)}
+.life{background:var(--soft);border-radius:10px;padding:8px 12px;margin:8px 0 2px;font-size:14.5px}
+.life::before{content:"Dans la vraie vie · ";font-weight:600;color:var(--rose)}
+details>.in>.life{margin:10px 0}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{height:240px}summary{flex-wrap:wrap}summary .src{margin-left:0;width:100%;text-align:left}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -78,7 +87,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{font
     <p style="margin:0 0 14px"><a href="../" style="color:var(--mute)">← Mes cours</a></p>
     <h1>Labo de Schrödinger</h1>
     <p>Mécanique quantique · EPITA S3</p>
-    <p>Chaque exercice d'exam = <b>une recette</b>.<br>Apprends les 10 recettes, tu sais faire tout le partiel.</p>
+    <p>Commence par <b>Comprendre</b> : le sens, les définitions, les analogies.<br>Puis les <b>10 recettes</b> : avec elles, tu sais faire tout le partiel.</p>
   </div>
   <div class="lab">
     <div class="row" id="nbtn"></div>
@@ -91,6 +100,7 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{font
 </div></header>
 
 <nav><div class="row" id="tabs">
+  <button data-t="comprendre">Comprendre</button>
   <button data-t="methodes">Méthodes</button>
   <button data-t="annales">Annales pas à pas</button>
   <button data-t="qcm">QCM</button>
@@ -98,6 +108,232 @@ window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{font
 </div></nav>
 
 <main class="band"><div class="wrap">
+
+<!-- ===================== COMPRENDRE ===================== -->
+<section data-tab="comprendre">
+<h2>Le chapitre en 2 minutes</h2>
+<p class="intro">Lis ça avant tout le reste.<br>Ça donne le sens de ce que tu calcules.</p>
+
+<div class="grid2">
+<div class="f"><h3>Ça sert à quoi ?</h3>
+À décrire le tout petit : électrons, atomes, lumière.<br>
+À cette échelle, la physique de Newton donne des résultats faux.<br>
+Sans la quantique : pas de transistor, pas de LED, pas de laser, pas de puce de ton PC.</div>
+<div class="f"><h3>Ça consiste en quoi ?</h3>
+Deux idées seulement :<br>
+<b>1.</b> L'énergie ne prend que <b>certaines valeurs</b> (des « paliers »).<br>
+<b>2.</b> Une particule n'a pas de position exacte : on connaît seulement des <b>probabilités</b>, données par la fonction d'onde $\psi$.</div>
+</div>
+
+<h3 style="margin:22px 0 8px">Ce qu'on fait à chaque fois</h3>
+<p class="intro" style="margin-bottom:10px">Tous les exos du chapitre suivent ce chemin :</p>
+<div class="flow">
+  <div class="st"><b>1 · Le décor</b>Un atome, une boîte, une particule.<br>Le décor s'appelle le potentiel $V(x)$.</div>
+  <div class="st"><b>2 · Les énergies permises</b>Bohr ou Schrödinger donnent les paliers $E_n$ et les $\psi_n$.<br><span class="cap">→ M2, M8</span></div>
+  <div class="st"><b>3a · Exploiter ψ</b>Normaliser, probabilité, moyenne, incertitude.<br><span class="cap">→ M4 à M7, M9</span></div>
+  <div class="st"><b>3b · Parler à la lumière</b>Sauter d'un palier à l'autre = un photon de $\lambda = \dfrac{hc}{\Delta E}$.<br><span class="cap">→ M1</span></div>
+</div>
+<div class="res" style="margin-top:14px">À l'exam, ça donne toujours 3 exos :<br>
+<b>Bohr</b> (niveaux, photons) · <b>Puits infini</b> (trouver ψ et E) · <b>Fonction d'onde</b> (normaliser, ⟨x⟩, Δx, Δp).<br>
+Parfois un QCM de cours (histoire, qubits).</div>
+
+<h3 style="margin:22px 0 8px">L'histoire en une ligne par étape</h3>
+<ol class="steps">
+<li><b>Corps noir</b> (1900) : la théorie classique prédit une énergie infinie dans l'UV (« catastrophe ultraviolette »). Planck : l'énergie s'échange par paquets $E = h\nu$.</li>
+<li><b>Effet photoélectrique</b> (1905) : Einstein, la lumière est faite de grains, les photons.</li>
+<li><b>Raies de l'hydrogène</b> (1913) : Bohr, l'électron est sur des orbites permises.</li>
+<li><b>De Broglie</b> (1924) : la matière aussi est une onde, $\lambda = h/p$.</li>
+<li><b>Schrödinger</b> (1925) : l'équation qui donne ψ et E.</li>
+<li><b>Born</b> (1926) : $|\psi|^2$ est une probabilité.</li>
+<li><b>Heisenberg</b> (1927) : position et vitesse ne sont jamais nettes en même temps.</li>
+</ol>
+<div class="trap">L'éther a mené à la relativité, pas à la quantique (question de QCM 2024).</div>
+
+<h2 style="margin-top:34px">Définitions</h2>
+<p class="intro">La définition, ce qu'il faut savoir, et une image de la vie courante pour les notions difficiles.</p>
+
+<details open><summary><span class="tag">A</span>Lumière et énergie</summary><div class="in"><div class="defs">
+<div class="d"><h4>Quantum, quantification</h4>
+Une grandeur est quantifiée si elle ne prend que des valeurs précises, séparées.<br>
+<div class="life">Un escalier et pas une rampe : tu peux être sur la marche 1 ou 2, jamais entre les deux.</div></div>
+<div class="d"><h4>Photon</h4>
+Grain de lumière, d'énergie $E = h\nu = \dfrac{hc}{\lambda}$.<br>
+Petite λ (UV, bleu) = gros photon. Grande λ (rouge, IR) = petit photon.</div>
+<div class="d"><h4>Électronvolt (eV)</h4>
+Unité d'énergie adaptée aux atomes : $1\text{ eV} = 1{,}6\cdot10^{-19}$ J.<br>
+Pour passer en joules, on multiplie par $1{,}6\cdot10^{-19}$.</div>
+<div class="d"><h4>Effet photoélectrique</h4>
+Un photon arrache un électron d'un métal s'il a assez d'énergie : $E_c = h\nu - W$.<br>
+$W$ = travail d'extraction (propre au métal).
+<div class="life">Un stand de fête foraine : il faut faire tomber une boîte en lançant des balles.<br>Si chaque balle est trop molle, en lancer 1000 ne change rien.<br>Nombre de balles = intensité. Force de chaque balle = fréquence.</div></div>
+<div class="d"><h4>Constante de Planck</h4>
+$h \approx 6{,}6\cdot10^{-34}$ J·s et $\hbar = \dfrac{h}{2\pi} \approx 10^{-34}$ J·s.<br>
+Elle est minuscule : c'est pour ça qu'on ne voit pas d'effets quantiques à notre échelle.</div>
+</div></div></details>
+
+<details><summary><span class="tag">B</span>L'atome de Bohr</summary><div class="in"><div class="defs">
+<div class="d"><h4>Niveau d'énergie, nombre quantique n</h4>
+L'électron ne peut avoir que les énergies $E_n = \dfrac{-13{,}6}{n^2}$ eV, avec $n = 1, 2, 3\dots$<br>
+$n$ = numéro de la couche.
+<div class="life">Les étages d'un immeuble. n = numéro de l'étage. Pas d'étage 2,5.</div></div>
+<div class="d"><h4>État fondamental, état excité</h4>
+Fondamental : $n = 1$, l'énergie la plus basse, l'état « normal ».<br>
+Excité : $n \geq 2$. L'atome finit par redescendre.</div>
+<div class="d"><h4>Énergie négative, ionisation</h4>
+$E = 0$ : électron libre, hors de l'atome. L'atome est ionisé.<br>
+Énergie d'ionisation de H : $13{,}6$ eV depuis $n = 1$.
+<div class="life">L'énergie négative est une dette : en $n=1$, l'électron « doit » 13,6 eV pour être libre.<br>Plus il monte, plus sa dette est petite. À $E=0$, il a tout remboursé.</div></div>
+<div class="d"><h4>Émission, absorption</h4>
+Émission : l'électron descend, il libère un photon de $\Delta E$.<br>
+Absorption : il monte en avalant un photon de $\Delta E$ exactement.
+<div class="life">Un distributeur qui n'accepte que l'appoint exact et ne rend pas la monnaie.<br>Photon de 10,2 eV en n=1 : accepté (n=2). Photon de 12 eV : refusé, il traverse.</div></div>
+<div class="d"><h4>Spectre de raies</h4>
+Les seules λ émises par un atome, une raie par transition.<br>
+Série de Balmer : transitions vers $n = 2$, dans le visible.
+<div class="life">Le code-barres de l'atome : chaque élément a le sien, c'est comme ça qu'on sait de quoi sont faites les étoiles.</div></div>
+<div class="d"><h4>Rayon de Bohr, hydrogénoïde</h4>
+$r_n = a_0 n^2$, $a_0 \approx 0{,}53$ Å : rayon de l'orbite $n=1$.<br>
+Hydrogénoïde = ion avec un seul électron (He⁺, Li²⁺). Noyau $Z$ fois plus chargé : $r_n \div Z$, $E_n \times Z^2$.</div>
+</div></div></details>
+
+<details><summary><span class="tag">C</span>Onde et probabilités</summary><div class="in"><div class="defs">
+<div class="d"><h4>Dualité onde-corpuscule</h4>
+Lumière et matière se comportent parfois comme une onde (interférences), parfois comme une particule (impact ponctuel).
+<div class="life">Un cylindre : vu de dessus, c'est un cercle ; vu de côté, un rectangle.<br>Ce n'est ni l'un ni l'autre, ça dépend de comment tu regardes (quelle expérience tu fais).</div></div>
+<div class="d"><h4>Longueur d'onde de De Broglie</h4>
+$\lambda = \dfrac{h}{p} = \dfrac{h}{mv}$.<br>
+Objet lourd ou rapide → λ ridicule → aucun effet d'onde visible.</div>
+<div class="d"><h4>Fonction d'onde ψ(x)</h4>
+Elle contient tout ce qu'on peut savoir de la particule.<br>
+ψ elle-même ne se mesure pas (elle peut être négative, ou complexe).
+<div class="life">Une carte météo : elle ne dit pas « il pleut ici », elle dit « 80 % de chances de pluie ici ».</div></div>
+<div class="d"><h4>Densité de probabilité |ψ|²</h4>
+$|\psi(x)|^2$ = chances de trouver la particule autour de $x$.<br>
+Probabilité sur une zone : $P(a;b) = \displaystyle\int_a^b |\psi|^2dx$.
+<div class="life">La densité de population (habitants par km²) : pour avoir le nombre d'habitants d'une région, tu additionnes (intègres) sur toute la région.</div></div>
+<div class="d"><h4>Normalisation</h4>
+$\displaystyle\int |\psi|^2 dx = 1$ : la particule est forcément quelque part (100 %).<br>
+On choisit la constante $N$ pour que ce soit vrai.
+<div class="life">Toutes les parts d'une pizza font une pizza entière. N, c'est le réglage de la taille des parts pour que le total fasse 1.</div></div>
+<div class="d"><h4>Valeur moyenne ⟨A⟩</h4>
+Moyenne de toutes les mesures de A sur un très grand nombre de particules identiques.<br>
+$\langle x\rangle = \int x|\psi|^2dx$.
+<div class="life">Ta moyenne pondérée : chaque note compte avec son coefficient. Ici le coefficient de chaque position est $|\psi|^2$.</div></div>
+<div class="d"><h4>Incertitude ΔA</h4>
+L'étalement des résultats autour de la moyenne : $(\Delta A)^2 = \langle A^2\rangle - \langle A\rangle^2$.
+<div class="life">L'écart-type des notes de la classe : petit si tout le monde a 12, grand si c'est 0 ou 20.</div></div>
+<div class="d"><h4>Principe d'indétermination</h4>
+$\Delta x\,\Delta p \geq \dfrac{\hbar}{2}$ : position et quantité de mouvement ne peuvent pas être toutes les deux précises.<br>
+Ce n'est pas un défaut des appareils, c'est la nature.
+<div class="life">Un son : un clap très bref n'a pas de note précise ; une note tenue a une hauteur précise mais dure longtemps.<br>Bref dans le temps ↔ flou en fréquence. Pareil pour position ↔ vitesse.</div></div>
+</div></div></details>
+
+<details><summary><span class="tag">D</span>Schrödinger et le puits</summary><div class="in"><div class="defs">
+<div class="d"><h4>Potentiel V(x)</h4>
+L'énergie potentielle selon la position : c'est le décor.<br>
+$V = +\infty$ : mur infranchissable. $V = 0$ : zone libre.</div>
+<div class="d"><h4>Équation de Schrödinger, hamiltonien</h4>
+$\hat H\psi = E\psi$ avec $\hat H = -\dfrac{\hbar^2}{2m}\dfrac{d^2}{dx^2} + V(x)$.<br>
+On donne le décor V, elle renvoie les ψ et les E permises.
+<div class="life">C'est l'équivalent quantique de $F = ma$.<br>Et c'est de la diagonalisation, comme en AL : $\hat H$ = la matrice, $\psi_n$ = vecteurs propres, $E_n$ = valeurs propres.</div></div>
+<div class="d"><h4>Opérateur</h4>
+Une « machine » qui agit sur ψ pour sortir une grandeur.<br>
+$\hat x$ : multiplie par $x$. $\hat p = -i\hbar\dfrac{d}{dx}$ : dérive.</div>
+<div class="d"><h4>Puits infini</h4>
+Particule enfermée entre deux murs infinis ($V = 0$ dans $[0;a]$).<br>
+Résultat : $\psi_n = \sqrt{\tfrac2a}\sin\tfrac{n\pi x}{a}$, $E_n = n^2E_1$.
+<div class="life">Une corde de guitare fixée aux deux bouts : elle ne peut vibrer que sur certaines notes (fondamentale, harmoniques).<br>Bouts fixés = ψ nulle aux murs = énergies quantifiées.</div></div>
+<div class="d"><h4>Conditions aux limites</h4>
+ψ est continue (pas de saut). Hors du puits ψ = 0, donc $\psi(0) = \psi(a) = 0$.<br>
+C'est elles qui créent la quantification.</div>
+<div class="d"><h4>Nœud, ventre</h4>
+Nœud : point où ψ = 0 (jamais la particule là). Ventre : maximum de $|\psi|^2$.<br>
+$\psi_n$ a $n$ ventres et $n-1$ nœuds à l'intérieur.</div>
+<div class="d"><h4>État propre, superposition</h4>
+État propre $\psi_n$ : énergie bien définie $E_n$.<br>
+Superposition $\psi = \sum c_n\psi_n$ : mélange. Mesure → on trouve $E_n$ avec la probabilité $|c_n|^2$.
+<div class="life">Un dé truqué : chaque lancer donne une seule face (un seul $E_n$), jamais « 3,5 ».<br>Les $|c_n|^2$ sont les probabilités de chaque face ; ⟨E⟩ est la moyenne sur beaucoup de lancers.</div></div>
+<div class="d"><h4>Orthogonalité</h4>
+$\displaystyle\int\psi_n^*\psi_m\,dx = \delta_{nm}$ (1 si $n=m$, 0 sinon).
+<div class="life">Comme les axes x et y : perpendiculaires, aucune « part » de l'un dans l'autre. Les $\psi_n$ forment une base orthonormée.</div></div>
+</div></div></details>
+
+<details><summary><span class="tag">E</span>Superposition et qubits</summary><div class="in"><div class="defs">
+<div class="d"><h4>Superposition, mesure</h4>
+Un système quantique peut être dans plusieurs états à la fois. La mesure le force dans un seul.
+<div class="life">Une pièce qui tourne sur la table : ni pile ni face. Quand tu la plaques avec la main (mesure), elle devient pile ou face.<br>Le chat de Schrödinger, c'est cette idée poussée à l'absurde.</div></div>
+<div class="d"><h4>Qubit</h4>
+$|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$, avec $|\alpha|^2 + |\beta|^2 = 1$.<br>
+Mesure : 0 avec proba $|\alpha|^2$, 1 avec proba $|\beta|^2$.
+<div class="life">Bit classique = interrupteur (allumé ou éteint). Qubit = la pièce qui tourne.</div></div>
+<div class="d"><h4>Portes X, H, CNOT</h4>
+X : échange 0 et 1 (retourner la pièce).<br>
+H : crée une superposition 50/50 (lancer la pièce).<br>
+CNOT : si le 1ᵉʳ qubit vaut 1, retourne le 2ᵉ (un « if »).</div>
+<div class="d"><h4>Pourquoi c'est puissant</h4>
+n qubits = $2^n$ coefficients traités en même temps.<br>
+300 qubits = plus de coefficients que d'atomes dans l'Univers.</div>
+</div></div></details>
+
+<h2 style="margin-top:34px">Les points délicats</h2>
+<p class="intro">Les « pourquoi » qui bloquent souvent.</p>
+
+<details><summary>Pourquoi les énergies de l'atome sont négatives ?</summary><div class="in">
+On a choisi $E = 0$ pour l'électron libre, loin du noyau.<br>
+Un électron lié est « piégé » : il lui manque de l'énergie pour partir, donc $E &lt; 0$.<br>
+<div class="life">La dette : être à −13,6 eV, c'est devoir 13,6 eV pour sortir. Une dette plus petite (−1,5 eV) = électron moins lié.</div>
+Conséquence : monter = $E$ augmente (moins négatif) = il faut <b>donner</b> de l'énergie.</div></details>
+
+<details><summary>Pourquoi un photon de « mauvaise » énergie n'est pas absorbé ?</summary><div class="in">
+L'électron ne peut atterrir que sur un niveau permis.<br>
+S'il absorbait 12 eV depuis $n=1$, il arriverait à $-1{,}6$ eV : il n'y a pas d'étage là.<br>
+Donc le photon n'est pas absorbé du tout. Il ne peut pas en prendre « juste un bout ».<br>
+<div class="life">Le distributeur sans monnaie : appoint exact ou rien.</div>
+Exception : au-dessus de 13,6 eV, l'électron sort. Dehors il n'y a plus d'étages (n'importe quelle énergie est permise), et le surplus devient sa vitesse.</div></details>
+
+<details><summary>Pourquoi l'énergie est quantifiée dans le puits ?</summary><div class="in">
+Dans le puits, ψ est une sinusoïde.<br>
+Elle doit valoir 0 sur les deux murs.<br>
+Seules les sinusoïdes qui « tombent juste » font un nombre entier de demi-ondes : $a = n\dfrac{\lambda}{2}$.<br>
+Chaque λ permise donne une énergie : d'où les $E_n$.
+<div class="life">La corde de guitare : avec les deux bouts fixés, seules certaines notes sortent.</div></div></details>
+
+<details><summary>Pourquoi n = 0 est interdit ?</summary><div class="in">
+$n = 0$ donne $\psi = B\sin(0) = 0$ partout.<br>
+Alors $\int|\psi|^2 = 0 \neq 1$ : pas de particule du tout.<br>
+Conséquence étonnante : la particule ne peut jamais être au repos, $E_1 &gt; 0$ (énergie de « point zéro »).</div></details>
+
+<details><summary>⟨x⟩ = 0 : la particule est en 0 ?</summary><div class="in">
+Non ! ⟨x⟩ est une <b>moyenne</b>, pas une position probable.<br>
+Exemple de l'exam 2025 : $\psi = Nx\,e^{-\lambda x^2/2}$ a $|\psi(0)|^2 = 0$.<br>
+On ne la trouve <b>jamais</b> en 0, et pourtant ⟨x⟩ = 0 (autant à gauche qu'à droite).
+<div class="life">Une classe où la moitié a 0 et l'autre moitié 20 : moyenne 10, mais personne n'a 10.</div></div></details>
+
+<details><summary>⟨p⟩ = 0 : la particule est immobile ?</summary><div class="in">
+Non. Elle va autant vers la gauche que vers la droite, donc la moyenne s'annule.<br>
+Mais $\Delta p \neq 0$ : elle bouge bel et bien.
+<div class="life">Une balle de ping-pong entre deux raquettes : vitesse moyenne nulle, mais elle ne s'arrête jamais.</div></div></details>
+
+<details><summary>Heisenberg, c'est un problème d'appareil de mesure ?</summary><div class="in">
+Non. Même avec un appareil parfait, une particule n'a pas à la fois une position nette et une vitesse nette.<br>
+C'est pour ça qu'on dit « indétermination » plutôt qu'« incertitude ».<br>
+La gaussienne est le meilleur compromis possible : $\Delta x\Delta p = \hbar/2$ pile.</div></details>
+
+<details><summary>Pourquoi on ne voit pas d'effets quantiques sur une balle de tennis ?</summary><div class="in">
+Parce que $h$ est minuscule et la masse énorme.<br>
+Balle : $\lambda \approx 10^{-34}$ m et $\Delta x \approx 10^{-32}$ m. C'est des milliards de fois plus petit qu'un noyau d'atome.<br>
+Électron : λ ≈ µm, Δx ≈ mm : là, ça compte.</div></details>
+
+<details><summary>Pourquoi ψ et pas directement |ψ|² ?</summary><div class="in">
+Parce que ψ peut être positive ou négative : deux ondes peuvent s'annuler (interférences).<br>
+C'est ce qui crée les franges sombres des fentes de Young, même avec des électrons envoyés un par un.<br>
+Des probabilités seules (toujours positives) ne peuvent pas s'annuler.</div></details>
+
+<details><summary>Une superposition, c'est quoi quand on mesure l'énergie ?</summary><div class="in">
+$\psi = c_1\psi_1 + c_3\psi_3$ (TD3) : on trouve $E_1$ (90 %) ou $9E_1$ (10 %).<br>
+Jamais $\tfrac95E_1$ : ça, c'est la moyenne ⟨E⟩ sur beaucoup de mesures.<br>
+Après la mesure, la particule est dans l'état trouvé.</div></details>
+</section>
 
 <!-- ===================== MÉTHODES ===================== -->
 <section data-tab="methodes">
@@ -349,8 +585,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise(el?[el]:undefined).catch(()=>{})};
 
 /* ---- onglets ---- */
-const tabs=['methodes','annales','qcm','formulaire'];
-function show(t){if(!tabs.includes(t))t='methodes';
+const tabs=['comprendre','methodes','annales','qcm','formulaire'];
+function show(t){if(!tabs.includes(t))t='comprendre';
   $$('section[data-tab]').forEach(s=>s.classList.toggle('show',s.dataset.tab===t));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
 $$('#tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t;show(b.dataset.t)}));
