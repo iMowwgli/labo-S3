@@ -370,6 +370,7 @@ $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{v
     <div class="row">
       <span class="sub" style="margin:0"><button data-n="2">2×2</button><button data-n="3" class="on">3×3</button></span>
       <button class="btn sm" id="calcRand">Matrice au hasard</button>
+      <a class="btn sm v" href="https://claude.ai/artifact/Gjv3iV63eKUnYG6QZLxWDP" target="_blank" rel="noopener" style="text-decoration:none">📷 Scanner une photo</a>
     </div>
     <div class="row"><span>$A =$</span><div class="mgrid" id="calcM"></div></div>
     <p class="muted">Fractions acceptées : <code>-1/2</code>, <code>3/4</code>…</p>
@@ -1065,7 +1066,11 @@ $('#qcmReset').onclick=buildQCM;
 
 /* ---------- init ---------- */
 function init(){renderMath(document.body);initDefsDemos();annInit();buildCalc(ANN['2025B'].flat());trainNew();buildQCM();upd();drawViz();
-  const h=location.hash.slice(1);if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('calc=')){const v=h.slice(5).split(';');const k=Math.round(Math.sqrt(v.length));
+    if((k===2||k===3)&&k*k===v.length){calcN=k;$$('#calc .sub button').forEach(x=>x.classList.toggle('on',+x.dataset.n===k));buildCalc(v);showTab('calc');
+      if(readCalc())$('[data-act="diag"]').click();}else showTab('calc');}
+  else if(h&&$('#'+h)&&$('#'+h).classList.contains('tab'))showTab(h);}
 
 
 /* ================= DEFINITIONS (flashcards) ================= */
