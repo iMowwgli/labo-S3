@@ -214,6 +214,13 @@ details.stp>div{padding-bottom:.5rem}
 .sheet details.stp{border:none;padding:0;margin:1mm 0}.sheet details.stp>summary::before{content:none}.sheet .unfold{display:none}
 .sheet details.stp>summary .lbl{font-weight:bold}
 @media (max-width:640px){header>.muted{display:none}.kicker{font-size:.68rem;margin-top:.7rem!important}h1{font-size:2.1rem}}
+.scancard{max-width:620px}
+.viewfinder{position:relative;display:grid;place-items:center;min-height:190px;border-radius:14px;margin-bottom:1rem;background:var(--paper2);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px}
+.vf{position:absolute;width:30px;height:30px;border:4px solid var(--rose)}
+.vf.c1{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.vf.c2{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.vf.c3{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 10px}.vf.c4{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.btn.big{display:block;text-align:center;text-decoration:none;font-size:1.1rem;padding:.8rem 1rem;margin-bottom:1rem}
 @media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:var(--paper2)}.card{box-shadow:none}}
 </style>
 </head>
@@ -235,6 +242,7 @@ details.stp>div{padding-bottom:.5rem}
   <button data-t="defs">⑥ Définitions</button>
   <button data-t="demos">⑦ Corner démos</button>
   <button data-t="annales">⑧ Annales</button>
+  <button data-t="scan">📷 Scanner</button>
 </div></nav>
 <main>
 
@@ -432,6 +440,21 @@ $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{v
   </div>
   </div>
   <div id="annaleDoc"></div>
+</section>
+
+<!-- ============ SCANNER ============ -->
+<section class="tab" id="scan">
+  <h2>Scanner de matrice</h2>
+  <p class="intro">Photo de ta matrice → Claude la lit → résultat rédigé ici.</p>
+  <div class="card scancard">
+    <div class="viewfinder"><span class="vf c1"></span><span class="vf c2"></span><span class="vf c3"></span><span class="vf c4"></span>
+      <div class="vfm">$$\begin{pmatrix}5&1&-2\\-2&1&1\\4&1&-1\end{pmatrix}$$</div></div>
+    <a class="btn p big" href="https://claude.ai/artifact/Gjv3iV63eKUnYG6QZLxWDP" target="_blank" rel="noopener">📷 Ouvrir le scanner</a>
+    <div class="step"><div class="n">1</div><div>Prends la photo (ou une capture Goodnotes), cadrée sur <b>une</b> matrice.</div></div>
+    <div class="step"><div class="n">2</div><div>« Lire la matrice », puis vérifie les cases.</div></div>
+    <div class="step"><div class="n">3</div><div>« Ouvrir dans le Labo » : elle arrive ici, dans la Calculatrice, déjà diagonalisée.</div></div>
+    <p class="muted">Le scanner s'ouvre dans Claude (connecté à ton compte) : c'est Claude qui lit l'écriture manuscrite, ce qu'un site seul ne sait pas faire de façon fiable.</p>
+  </div>
 </section>
 
 <!-- ============ QCM ============ -->
