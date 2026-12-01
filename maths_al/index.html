@@ -31,8 +31,12 @@ h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2.2rem,6vw,3.6re
   background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
 .kicker{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
 nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav.tabs .in{max-width:1100px;margin:0 auto;padding:.6rem 1.25rem;display:flex;gap:.4rem;overflow-x:auto}
-nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.88rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.4rem .7rem;border-radius:99px;cursor:pointer}
+nav.tabs .in{max-width:1100px;margin:0 auto;padding:.55rem 1.25rem;display:flex;gap:.3rem;overflow-x:auto;justify-content:center}
+nav.tabs .prac{display:none;padding-top:0;gap:.2rem}nav.tabs .prac.on{display:flex}
+nav.tabs .prac button{font-size:.82rem;padding:.25rem .75rem;border-radius:8px}nav.tabs .prac button.on{background:transparent;color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose);border-radius:0}
+.smv{display:none}
+@media(max-width:640px){nav.tabs .in{padding:.45rem .25rem;gap:0;justify-content:space-between}nav.tabs .in button{font-size:.78rem;padding:.35rem .4rem}nav.tabs .prac{justify-content:center}.lg{display:none}.smv{display:inline}}
+nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.92rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.4rem .95rem;border-radius:99px;cursor:pointer}
 nav.tabs button:hover{color:var(--ink);background:var(--mauve-l)}
 nav.tabs button.on{background:var(--rose);color:#fff}
 main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
@@ -214,13 +218,6 @@ details.stp>div{padding-bottom:.5rem}
 .sheet details.stp{border:none;padding:0;margin:1mm 0}.sheet details.stp>summary::before{content:none}.sheet .unfold{display:none}
 .sheet details.stp>summary .lbl{font-weight:bold}
 @media (max-width:640px){header>.muted{display:none}.kicker{font-size:.68rem;margin-top:.7rem!important}h1{font-size:2.1rem}}
-.scancard{max-width:620px}
-.viewfinder{position:relative;display:grid;place-items:center;min-height:190px;border-radius:14px;margin-bottom:1rem;background:var(--paper2);
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px}
-.vf{position:absolute;width:30px;height:30px;border:4px solid var(--rose)}
-.vf.c1{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.vf.c2{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
-.vf.c3{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 10px}.vf.c4{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 10px 0}
-.btn.big{display:block;text-align:center;text-decoration:none;font-size:1.1rem;padding:.8rem 1rem;margin-bottom:1rem}
 @media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:var(--paper2)}.card{box-shadow:none}}
 </style>
 </head>
@@ -234,15 +231,17 @@ details.stp>div{padding-bottom:.5rem}
   <div class="muted" style="max-width:340px">Déterminants, inverse par système, diagonalisation. Tout est calculé en <b>fractions exactes</b>, avec la rédaction des corrigés EPITA.</div>
 </header>
 <nav class="tabs"><div class="in" id="tabs">
-  <button data-t="comprendre" class="on">① Comprendre</button>
-  <button data-t="cours">② Cours</button>
-  <button data-t="calc">③ Calculatrice</button>
-  <button data-t="train">④ Entraînement</button>
-  <button data-t="qcm">⑤ QCM</button>
-  <button data-t="defs">⑥ Définitions</button>
-  <button data-t="demos">⑦ Corner démos</button>
-  <button data-t="annales">⑧ Annales</button>
-  <button data-t="scan">📷 Scanner</button>
+  <button data-t="comprendre" class="on">Comprendre</button>
+  <button data-t="cours">Cours</button>
+  <button data-t="calc"><span class="lg">Calculatrice</span><span class="smv">Calcul</span></button>
+  <button data-t="train">S'entraîner</button>
+  <button data-t="annales">Annales</button>
+</div>
+<div class="in prac" id="pracNav">
+  <button data-t="train">Exercices</button>
+  <button data-t="qcm">QCM</button>
+  <button data-t="defs">Définitions</button>
+  <button data-t="demos">Démos</button>
 </div></nav>
 <main>
 
@@ -378,7 +377,6 @@ $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{v
     <div class="row">
       <span class="sub" style="margin:0"><button data-n="2">2×2</button><button data-n="3" class="on">3×3</button></span>
       <button class="btn sm" id="calcRand">Matrice au hasard</button>
-      <a class="btn sm v" href="https://claude.ai/artifact/Gjv3iV63eKUnYG6QZLxWDP" target="_blank" rel="noopener" style="text-decoration:none">📷 Scanner une photo</a>
     </div>
     <div class="row"><span>$A =$</span><div class="mgrid" id="calcM"></div></div>
     <p class="muted">Fractions acceptées : <code>-1/2</code>, <code>3/4</code>…</p>
@@ -440,21 +438,6 @@ $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{v
   </div>
   </div>
   <div id="annaleDoc"></div>
-</section>
-
-<!-- ============ SCANNER ============ -->
-<section class="tab" id="scan">
-  <h2>Scanner de matrice</h2>
-  <p class="intro">Photo de ta matrice → Claude la lit → résultat rédigé ici.</p>
-  <div class="card scancard">
-    <div class="viewfinder"><span class="vf c1"></span><span class="vf c2"></span><span class="vf c3"></span><span class="vf c4"></span>
-      <div class="vfm">$$\begin{pmatrix}5&1&-2\\-2&1&1\\4&1&-1\end{pmatrix}$$</div></div>
-    <a class="btn p big" href="https://claude.ai/artifact/Gjv3iV63eKUnYG6QZLxWDP" target="_blank" rel="noopener">📷 Ouvrir le scanner</a>
-    <div class="step"><div class="n">1</div><div>Prends la photo (ou une capture Goodnotes), cadrée sur <b>une</b> matrice.</div></div>
-    <div class="step"><div class="n">2</div><div>« Lire la matrice », puis vérifie les cases.</div></div>
-    <div class="step"><div class="n">3</div><div>« Ouvrir dans le Labo » : elle arrive ici, dans la Calculatrice, déjà diagonalisée.</div></div>
-    <p class="muted">Le scanner s'ouvre dans Claude (connecté à ton compte) : c'est Claude qui lit l'écriture manuscrite, ce qu'un site seul ne sait pas faire de façon fiable.</p>
-  </div>
 </section>
 
 <!-- ============ QCM ============ -->
@@ -858,9 +841,13 @@ const renderMath=el=>{if(typeof renderMathInElement!=='undefined')renderMathInEl
 const ANN={'2023A':[[2,-4,1],[0,-2,1],[4,-5,0]],'2023B':[[2,5,5],[-5,-8,-5],[5,5,2]],'2024A':[[1,3,3],[-2,-1,-2],[2,-1,0]],'2024B':[[2,3,1],[-1,-2,-1],[3,9,4]],'2025A':[[3,-4,-3],[1,-2,-2],[1,-1,0]],'2025B':[[2,2,-1],[-1,-1,1],[-2,-4,3]]};
 
 /* ---------- onglets ---------- */
-function showTab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));
+const PRAC=['train','qcm','defs','demos'];let lastPrac='train';
+function showTab(t){if(t==='train'&&!PRAC.includes(curTab))t=lastPrac;const pr=PRAC.includes(t);if(pr)lastPrac=t;curTab=t;
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===(pr?'train':t)));
+  $('#pracNav').classList.toggle('on',pr);$$('#pracNav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id===t));
   try{history.replaceState(null,'','#'+t)}catch(e){} if(t==='comprendre')drawViz();if(t==='annales')fitSheets();}
-$$('#tabs button').forEach(b=>b.onclick=()=>{showTab(b.dataset.t);window.scrollTo({top:0})});
+let curTab='comprendre';
+$$('#tabs button,#pracNav button').forEach(b=>b.onclick=()=>{if(b.closest('#pracNav'))curTab='train';showTab(b.dataset.t);window.scrollTo({top:0})});
 
 /* ---------- visualisation 2x2 ---------- */
 const cv=$('#viz'),cx=cv.getContext('2d');let vv=[1,1];const U=52,O=260;
