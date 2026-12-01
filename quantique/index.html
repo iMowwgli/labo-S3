@@ -61,7 +61,7 @@ mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
 .opts button.bad{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 16%,var(--card))}
 .bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
-#bohr{width:100%;height:280px;display:block}
+#bohr{width:100%;height:300px;display:block}
 .out{font-size:15px;min-height:72px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{height:240px}summary{flex-wrap:wrap}summary .src{margin-left:0;width:100%;text-align:left}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -399,13 +399,13 @@ requestAnimationFrame(draw);
 
 /* ---- diagramme de Bohr ---- */
 const sv=$('#bohr'),E=n=>-13.6/(n*n);let sel=null;
-function bohr(){const W=sv.clientWidth||600,H=280;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const y=e=>20+(-e/13.6)*(H-40),L=W<480?52:70;
-  let h='';[1,2,3,4,5,6,'∞'].forEach(n=>{const e=n==='∞'?0:E(n),yy=y(e),on=sel===n;
-    h+=`<g data-n="${n}" style="cursor:pointer"><rect x="0" y="${yy-9}" width="${W}" height="18" fill="transparent"/>
+function bohr(){const W=sv.clientWidth||600,H=300;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const L=W<480?52:70,lv=[1,2,3,4,5,6,'∞'],sp=(H-30)/lv.length;
+  let h=`<text x="${W-4}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="end">schéma, pas à l'échelle</text>`;lv.forEach((n,i)=>{const e=n==='∞'?0:E(n),yy=H-30-sp*(i+.5),on=sel===n;
+    h+=`<g data-n="${n}" style="cursor:pointer"><rect x="0" y="${yy-sp/2}" width="${W}" height="${sp}" fill="${on?'var(--soft)':'transparent'}" rx="8"/>
     <line x1="${L}" x2="${W-90}" y1="${yy}" y2="${yy}" stroke="${on?'var(--rose)':'var(--mute)'}" stroke-width="${on?3:1.5}"/>
-    <text x="4" y="${yy+4}" font-size="13" fill="var(--ink)">n=${n}</text>
-    <text x="${W-84}" y="${yy+4}" font-size="13" fill="var(--mute)">${e.toFixed(2).replace('.',',')} eV</text></g>`});
+    <text x="8" y="${yy+5}" font-size="15" font-weight="600" fill="${on?'var(--rose)':'var(--ink)'}">n = ${n}</text>
+    <text x="${W-84}" y="${yy+5}" font-size="14" fill="var(--mute)">${e.toFixed(2).replace('.',',')} eV</text></g>`});
   sv.innerHTML=h;
   sv.querySelectorAll('g').forEach(g=>g.addEventListener('click',()=>pick(g.dataset.n==='∞'?'∞':+g.dataset.n)))}
 function pick(n){const out=$('#bout');
@@ -414,7 +414,8 @@ function pick(n){const out=$('#bout');
   const ea=a==='∞'?0:E(a),eb=b==='∞'?0:E(b),dE=Math.abs(eb-ea),lam=1240/dE;
   const dom=lam<400?'UV':lam<=750?'visible':'IR';const col=lam<450?'violet':lam<495?'bleu':lam<570?'vert':lam<590?'jaune':lam<620?'orange':'rouge';
   const kind=eb>ea?(b==='∞'?'Ionisation (absorption)':'Absorption'):'Émission';
-  out.innerHTML=`<b>${kind}</b> ${a} → ${b}<br>ΔE = |${eb.toFixed(2)} − (${ea.toFixed(2)})| = <b>${dE.toFixed(2)} eV</b><br>λ = 1240 / ${dE.toFixed(2)} ≈ <b>${Math.round(lam)} nm</b> · ${dom}${dom==='visible'?' ('+col+')':''}`}
+  const f=v=>v.toFixed(2).replace('.',',');
+  out.innerHTML=`<b>${kind}</b> ${a} → ${b}<br>ΔE = |${f(eb)} − (${f(ea)})| = <b>${f(dE)} eV</b><br>λ = 1240 / ${f(dE)} ≈ <b>${Math.round(lam)} nm</b> · ${dom}${dom==='visible'?' ('+col+')':''}`}
 new ResizeObserver(bohr).observe(sv);
 
 /* ---- QCM ---- */
