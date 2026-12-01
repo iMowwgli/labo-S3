@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labo de Schrödinger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, une idée par ligne — fiche de révision qu'on parcourt vite
+   IDEA: un banc de labo : on règle n, on voit la fonction d'onde dans le puits
+   PICTURE: le puits infini animé (ψ ou |ψ|²) en tête, + diagramme de Bohr cliquable
+   COLOUR and TYPE: nuit encre bleu-noir, rose (accent), cyan (onde) ; Outfit + Inter
+   LAYOUT: héros puits, onglets (Méthodes / Annales / QCM / Formulaire), cartes repliables */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4fa,#0c0f1c);--card:light-dark(#ffffff,#151a2e);--ink:light-dark(#1a1730,#ece9f7);
+--mute:light-dark(#5d5873,#a6a2bd);--line:light-dark(#e2ddef,#262c47);--rose:light-dark(#c92e68,#ff6fa3);
+--cyan:light-dark(#0b8ea3,#4fd8ea);--soft:light-dark(#fbe7ef,#2a1a2c);--ok:light-dark(#18804f,#5fdc9c);--ko:light-dark(#c0392b,#ff7f73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,50px)}h2{font-size:26px;margin-bottom:6px}h3{font-size:19px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1100px;margin:auto}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px;align-items:center}
+.hero p{color:var(--mute);margin:12px 0 0}.hero b{color:var(--rose)}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.fig{position:relative;height:300px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.cap{font-size:14px;color:var(--mute);margin-top:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .row{max-width:1100px;margin:auto;padding:8px max(5vw,16px);flex-wrap:nowrap;overflow-x:auto}
+nav button{flex:none;border:0;background:none}nav button.on{background:var(--soft);color:var(--rose)}
+section[data-tab]{display:none}section.show{display:block}
+.intro{color:var(--mute);margin:0 0 18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary .tag{font:600 13px Outfit,sans-serif;color:#fff;background:var(--rose);border-radius:8px;padding:2px 8px;flex:none}
+summary .src{margin-left:auto;font-weight:400;font-size:13px;color:var(--mute);text-align:right}
+details>.in{padding:0 18px 16px}
+.when{background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:6px 0}
+.trap{border-left:3px solid var(--rose);padding:4px 12px;margin:10px 0;color:var(--ink)}
+.trap::before{content:"Piège · ";font-weight:600;color:var(--rose)}
+.res{border:1px dashed var(--cyan);border-radius:10px;padding:6px 12px;margin:8px 0;overflow-x:auto}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border:0}
+.q .m{font-size:13px;color:var(--cyan);font-weight:600}
+.reveal{margin-top:6px}.reveal>.ans{display:none;margin-top:8px;padding-left:12px;border-left:3px solid var(--cyan)}
+.reveal.open>.ans{display:block}
+.reveal>button{min-height:38px;font-size:14px}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.f h3{font-size:16px;color:var(--rose);margin-bottom:4px}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:760px}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;padding:10px 14px;height:auto}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opts button.bad{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 16%,var(--card))}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
+#bohr{width:100%;height:280px;display:block}
+.out{font-size:15px;min-height:72px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{height:240px}summary{flex-wrap:wrap}summary .src{margin-left:0;width:100%;text-align:left}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{fontCache:'global'},startup:{typeset:true}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <p style="margin:0 0 14px"><a href="../" style="color:var(--mute)">← Mes cours</a></p>
+    <h1>Labo de Schrödinger</h1>
+    <p>Mécanique quantique · EPITA S3</p>
+    <p>Chaque exercice d'exam = <b>une recette</b>.<br>Apprends les 10 recettes, tu sais faire tout le partiel.</p>
+  </div>
+  <div class="lab">
+    <div class="row" id="nbtn"></div>
+    <div class="fig"><canvas id="well"></canvas></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><button id="tPsi" class="on">ψₙ(x)</button><button id="tP">|ψₙ(x)|²</button></div>
+      <span class="cap" id="wcap"></span>
+    </div>
+  </div>
+</div></header>
+
+<nav><div class="row" id="tabs">
+  <button data-t="methodes">Méthodes</button>
+  <button data-t="annales">Annales pas à pas</button>
+  <button data-t="qcm">QCM</button>
+  <button data-t="formulaire">Formulaire</button>
+</div></nav>
+
+<main class="band"><div class="wrap">
+
+<!-- ===================== MÉTHODES ===================== -->
+<section data-tab="methodes">
+<h2>Les 10 recettes</h2>
+<p class="intro">Ouvre une carte → « Quand ? », les étapes, le piège.<br>À droite : où ça tombe.</p>
+
+<details><summary><span class="tag">M1</span>Bohr : transitions et longueurs d'onde<span class="src">Exam 2025 Ex1 · TD1 Ex2 · QCM 2024</span></summary><div class="in">
+<p class="when">Quand ? On te donne le diagramme d'énergie de H et on parle de photon émis / absorbé.</p>
+<ol class="steps">
+<li>Niveaux : $E_n = \dfrac{E_1}{n^2}$ avec $E_1 = -13{,}6$ eV.</li>
+<li>Calcule l'écart : $\Delta E = |E_f - E_i|$ (toujours positif).</li>
+<li>Photon : $\dfrac{hc}{\lambda} = \Delta E$ donc $\lambda = \dfrac{hc}{\Delta E}$.</li>
+<li>Sans calculatrice : $hc \approx 1240$ eV·nm $\approx 12\,000$ eV·Å.</li>
+<li>Range λ : &lt; 400 nm UV · 400–750 nm visible · &gt; 750 nm IR.</li>
+<li>Émission = on descend ($n_i&gt;n_f$). Absorption = on monte.</li>
+</ol>
+<div class="res">Absorption d'un photon donné : l'atome l'absorbe <b>seulement si</b> $E_{ph}$ = un écart exact.<br>Sinon → rien ne se passe (sauf si $E_{ph} \geq 13{,}6$ eV → ionisation).</div>
+<div class="trap">Le niveau $E=0$ = électron libre = atome ionisé. Le fondamental = $n=1$, en bas.</div>
+<p class="cap">Clique deux niveaux pour tester :</p>
+<svg id="bohr" role="img" aria-label="Diagramme de Bohr cliquable"></svg>
+<div class="out" id="bout">Choisis un niveau de départ.</div>
+</div></details>
+
+<details><summary><span class="tag">M2</span>Bohr : démontrer $r_n$ et $E_n$<span class="src">TD1 Ex1 · Exam 2024 Ex2 (He⁺)</span></summary><div class="in">
+<p class="when">Quand ? « Utiliser les hypothèses de Bohr pour retrouver $r_n$ puis $E_n$ ».</p>
+<ol class="steps">
+<li>Quantification : $mrv = n\hbar$ donc $v = \dfrac{n\hbar}{mr}$.</li>
+<li>Coulomb (avec $e^2 = kq^2$) : $F = \dfrac{e^2}{r^2}$.</li>
+<li>PFD, mouvement circulaire : $m\dfrac{v^2}{r} = \dfrac{e^2}{r^2}$ donc $mv^2 = \dfrac{e^2}{r}$.</li>
+<li>Remplace $v$ de l'étape 1 dans l'étape 3 → $r_n = \dfrac{n^2\hbar^2}{me^2} = a_0 n^2$.</li>
+<li>Énergie : $E = \tfrac12 mv^2 - \dfrac{e^2}{r} = \dfrac{e^2}{2r} - \dfrac{e^2}{r} = -\dfrac{e^2}{2r}$.</li>
+<li>Avec $r_n$ : $E_n = -\dfrac{e^2}{2a_0}\cdot\dfrac{1}{n^2} = \dfrac{E_1}{n^2}$, $E_1 = -\dfrac{me^4}{2\hbar^2}=-13{,}6$ eV.</li>
+</ol>
+<div class="res">Hydrogénoïde (noyau $+Zq$, ex. He⁺ : $Z=2$) : remplace $e^2$ par $Ze^2$ partout.<br>$r_n = \dfrac{r_n(H)}{Z}$ et $E_n = Z^2 E_n(H)$ → He⁺ : $E_1 = -54{,}4$ eV.</div>
+<div class="trap">$E_1$ est négatif (énergie de l'état fondamental). L'<i>énergie d'ionisation</i> est $-E_1 &gt; 0$.</div>
+</div></details>
+
+<details><summary><span class="tag">M3</span>De Broglie et Heisenberg (applications numériques)<span class="src">TD2 Ex1 · cours Ex1</span></summary><div class="in">
+<p class="when">Quand ? On donne une masse, une vitesse, une incertitude en %.</p>
+<ol class="steps">
+<li>De Broglie : $\lambda = \dfrac{h}{p} = \dfrac{h}{mv}$.</li>
+<li>Incertitude sur la vitesse : $\Delta v = (\text{pourcentage}) \times v$.</li>
+<li>$\Delta p = m\,\Delta v$.</li>
+<li>Heisenberg : $\Delta x\,\Delta p \geq \dfrac{\hbar}{2}$ donc $\Delta x \geq \dfrac{\hbar}{2m\Delta v}$.</li>
+<li>Commente : λ et Δx ridicules pour un objet macro → effets quantiques invisibles.</li>
+</ol>
+<div class="trap">$\hbar = \dfrac{h}{2\pi}$, pas $h$ ! Et la masse en kg (50 g = 0,050 kg).</div>
+<div class="res">Effet photoélectrique : $E_c = h\nu - W$. Énergie de masse : $m_ec^2 \approx 0{,}5$ MeV, pratique pour $E_c = \tfrac12 m_ec^2 (v/c)^2$.</div>
+</div></details>
+
+<details><summary><span class="tag">M4</span>Normaliser une fonction d'onde<span class="src">Exam 2025 Ex3 Q1 · TD2 Ex2–3 · TD3</span></summary><div class="in">
+<p class="when">Quand ? « Calculer la constante de normalisation N ».</p>
+<ol class="steps">
+<li>Écris la densité : $|\psi(x)|^2$ (le carré, donc l'exponentielle est au carré aussi).</li>
+<li>Écris la condition : $\displaystyle\int_{\text{domaine}} |\psi(x)|^2\,dx = 1$.</li>
+<li>Sors $N^2$ de l'intégrale.</li>
+<li>Reconnais l'intégrale donnée dans l'énoncé (gaussienne) ou calcule-la (exponentielle, sin²).</li>
+<li>Isole $N^2$ puis $N$ (on le prend réel positif).</li>
+</ol>
+<div class="res">$\displaystyle\int_{-\infty}^{+\infty} e^{-\lambda x^2}dx = \sqrt{\tfrac{\pi}{\lambda}}$ · $\displaystyle\int x^2 e^{-\lambda x^2}dx = \tfrac{1}{2\lambda}\sqrt{\tfrac{\pi}{\lambda}}$ · $\displaystyle\int x^4 e^{-\lambda x^2}dx = \tfrac{3}{4\lambda^2}\sqrt{\tfrac{\pi}{\lambda}}$<br>$\displaystyle\int_0^{+\infty} e^{-\alpha x}dx = \tfrac1\alpha$ · $\sin^2 u = \tfrac{1-\cos 2u}{2}$</div>
+<div class="trap">$\psi = Ne^{-\lambda x^2/2}$ donne $|\psi|^2 = N^2 e^{-\lambda x^2}$ : le ½ disparaît. Respecte le domaine ($[0;+\infty[$ ou $\mathbb R$).</div>
+</div></details>
+
+<details><summary><span class="tag">M5</span>Probabilité de présence sur $[a;b]$<span class="src">TD2 Ex2 · QCM 2024</span></summary><div class="in">
+<p class="when">Quand ? « Probabilité de trouver la particule entre… ».</p>
+<ol class="steps">
+<li>$P(a;b) = \displaystyle\int_a^b |\psi(x)|^2\,dx$ avec ψ <b>déjà normalisée</b>.</li>
+<li>Calcule la primitive, évalue aux bornes.</li>
+<li>« Au moins 95 % » → inéquation, passe au $\ln$ (attention : $\ln$ d'un nombre &lt; 1 est négatif, le sens change si tu divises par un négatif).</li>
+</ol>
+<div class="res">Astuce symétrie : si $|\psi|^2$ est paire sur $\mathbb R$, alors $P(x&gt;0) = 0{,}5$, sans calcul.</div>
+</div></details>
+
+<details><summary><span class="tag">M6</span>$\langle x\rangle$, $\langle x^2\rangle$ et $\Delta x$<span class="src">Exam 2025 Ex3 Q2–4 · TD2 Ex3</span></summary><div class="in">
+<p class="when">Quand ? « Position moyenne », « incertitude sur la position ».</p>
+<ol class="steps">
+<li>$\langle x\rangle = \displaystyle\int x\,|\psi|^2dx$.</li>
+<li>Argument géométrique : $|\psi|^2$ paire ⇒ $x|\psi|^2$ impaire ⇒ intégrale sur $\mathbb R$ nulle ⇒ $\langle x\rangle = 0$.</li>
+<li>$\langle x^2\rangle = \displaystyle\int x^2|\psi|^2dx$ → utilise une intégrale de l'énoncé, remplace $N^2$.</li>
+<li>$(\Delta x)^2 = \langle x^2\rangle - \langle x\rangle^2$ puis racine.</li>
+</ol>
+<div class="trap">Écris toujours la formule générale d'abord : elle rapporte des points (barème : 0,5 pt la formule).</div>
+</div></details>
+
+<details><summary><span class="tag">M7</span>$\langle p\rangle$, $\langle p^2\rangle$, $\Delta p$ et Heisenberg<span class="src">Exam 2025 Ex3 Q5–7 · TD2 Ex3</span></summary><div class="in">
+<p class="when">Quand ? « Quantité de mouvement moyenne », « le principe est-il respecté ? ».</p>
+<ol class="steps">
+<li>Opérateur : $\hat p = -i\hbar\dfrac{d}{dx}$.</li>
+<li>$\langle p\rangle = -i\hbar\displaystyle\int \psi^*\psi'\,dx$ : dérive ψ, multiplie.</li>
+<li>ψ réelle paire (ou impaire) ⇒ $\psi\psi'$ impaire ⇒ $\langle p\rangle = 0$.</li>
+<li>$\langle p^2\rangle = \hbar^2\displaystyle\int |\psi'|^2dx$ (vient d'une IPP, le crochet est nul à l'infini).</li>
+<li>$(\Delta p)^2 = \langle p^2\rangle - \langle p\rangle^2$.</li>
+<li>Calcule $\Delta x\,\Delta p$ et compare à $\dfrac\hbar2$.</li>
+</ol>
+<div class="res">Raccourci : si ψ est réelle et nulle à l'infini, $\psi\psi' = \tfrac12(\psi^2)'$ donc $\langle p\rangle = 0$ toujours.</div>
+<div class="trap">La gaussienne donne exactement $\Delta x\Delta p = \hbar/2$ (le minimum). Égalité = principe respecté.</div>
+</div></details>
+
+<details><summary><span class="tag">M8</span>Le puits infini, la recette complète<span class="src">Exam 2025 Ex2 · Exam 2024 Ex3 · TD3 Ex1 → 8 à 9 pts chaque année</span></summary><div class="in">
+<p class="when">Quand ? $V = 0$ sur $[0;a]$, $V = +\infty$ ailleurs. Toujours la même suite de questions.</p>
+<ol class="steps">
+<li>Schrödinger : $-\dfrac{\hbar^2}{2m}\psi''(x) + V(x)\psi(x) = E\psi(x)$.</li>
+<li>Dans $[0;a]$, $V=0$ : $\psi'' + k^2\psi = 0$ avec $k^2 = \dfrac{2mE}{\hbar^2}$.</li>
+<li>Hors du puits ($V=\infty$) : $\psi(x) = 0$.</li>
+<li>Continuité de ψ : $\psi(0) = 0$ et $\psi(a) = 0$.</li>
+<li>Solution : $\psi = A\cos(kx) + B\sin(kx)$. $\psi(0)=A=0$.</li>
+<li>$\psi(a) = B\sin(ka) = 0$, $B\neq 0$ ⇒ $ka = n\pi$ ⇒ $k = \dfrac{n\pi}{a}$, $n\in\mathbb N^*$.</li>
+<li>Donc $\psi_n(x) = B\sin\!\left(\dfrac{n\pi x}{a}\right)$.</li>
+<li>Normalisation : $B^2\displaystyle\int_0^a \sin^2\!\tfrac{n\pi x}{a}dx = B^2\tfrac a2 = 1$ ⇒ $B = \sqrt{\tfrac2a}$.</li>
+<li>Densité : $|\psi_n(x)|^2 = \dfrac2a\sin^2\!\left(\dfrac{n\pi x}{a}\right)$.</li>
+<li>Énergies : $E_n = \dfrac{\hbar^2k^2}{2m} = \dfrac{n^2\pi^2\hbar^2}{2ma^2} = n^2E_1$.</li>
+<li>Dessin : niveaux espacés en $n^2$ ; ψₙ a $n$ ventres, nulle aux bords (anime le puits en haut).</li>
+</ol>
+<div class="res">Détail de l'intégrale : $\displaystyle\int_0^a \tfrac{1-\cos(2n\pi x/a)}{2}dx = \tfrac a2 - \Big[\tfrac{a}{4n\pi}\sin\tfrac{2n\pi x}{a}\Big]_0^a = \tfrac a2$.</div>
+<div class="trap">$n = 0$ est exclu (ψ = 0 partout, pas normalisable). Les énergies sont quantifiées <i>parce que</i> ψ s'annule aux deux bords : c'est l'interprétation demandée.</div>
+<div class="res">Transition dans un puits (carotène 2024) : $\Delta E = E_3 - E_2 = 5E_1$ puis $\lambda = \dfrac{hc}{\Delta E}$ avec $h = 2\pi\hbar$.</div>
+</div></details>
+
+<details><summary><span class="tag">M9</span>Superposition : $c_n$, probabilités, $\langle E\rangle$<span class="src">TD3 Ex2</span></summary><div class="in">
+<p class="when">Quand ? ψ n'est pas un $\psi_n$ mais un mélange (ex. $N\sin^3$).</p>
+<ol class="steps">
+<li>Linéarise avec la formule donnée (ex. $\sin^3u = \tfrac34\sin u - \tfrac14\sin 3u$).</li>
+<li>Fais apparaître $\psi_n = \sqrt{\tfrac2L}\sin\tfrac{n\pi x}{L}$ : multiplie et divise par $\sqrt{2/L}$.</li>
+<li>Lis les $c_n$ devant chaque $\psi_n$.</li>
+<li>Normalisation : $\sum|c_n|^2 = 1$ → donne N (grâce à l'orthogonalité $\int\psi_n^*\psi_m = \delta_{nm}$).</li>
+<li>Probabilité d'être au niveau n : $|c_n|^2$. Niveaux possibles = ceux avec $c_n\neq0$.</li>
+<li>$\langle E\rangle = \sum |c_n|^2E_n$, avec $E_n = n^2E_1$.</li>
+</ol>
+<div class="trap">Orthogonalité : $\sin a\sin b = \tfrac12[\cos(a-b) - \cos(a+b)]$, et $\int_0^L\cos\tfrac{k\pi x}{L}dx = 0$ si $k\neq0$.</div>
+</div></details>
+
+<details><summary><span class="tag">M10</span>Qubits et portes<span class="src">Cours IV · QCM 2024</span></summary><div class="in">
+<p class="when">Quand ? Questions de cours / QCM sur l'informatique quantique.</p>
+<ol class="steps">
+<li>$|0\rangle = \begin{pmatrix}1\\0\end{pmatrix}$, $|1\rangle = \begin{pmatrix}0\\1\end{pmatrix}$.</li>
+<li>Qubit : $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$ avec $|\alpha|^2 + |\beta|^2 = 1$.</li>
+<li>Mesure : $|0\rangle$ avec proba $|\alpha|^2$, $|1\rangle$ avec proba $|\beta|^2$.</li>
+<li>Porte X (NOT) : échange $|0\rangle$ et $|1\rangle$ → $\alpha|1\rangle + \beta|0\rangle$.</li>
+<li>Hadamard : $|0\rangle \to \tfrac{1}{\sqrt2}(|0\rangle + |1\rangle)$, $|1\rangle \to \tfrac{1}{\sqrt2}(|0\rangle - |1\rangle)$.</li>
+<li>CNOT : si le 1ᵉʳ qubit vaut 1, on applique X au 2ᵉ.</li>
+<li>n qubits → $2^n$ coefficients.</li>
+</ol>
+</div></details>
+</section>
+
+<!-- ===================== ANNALES ===================== -->
+<section data-tab="annales">
+<h2>Annales pas à pas</h2>
+<p class="intro">Essaie seul, puis « Voir ». La méthode à utiliser est indiquée sur chaque question.</p>
+<div class="row" id="exsel" style="margin-bottom:12px">
+  <button data-e="e25">Exam 2025</button><button data-e="e24">Exam 2024</button><button data-e="td">TD (bonus)</button>
+</div>
+
+<div data-ex="e25">
+<details open><summary>Ex1 · Modèle de Bohr (4 pts)<span class="src">→ M1</span></summary><div class="in">
+<div class="q">1. Où est le niveau fondamental ?<div class="reveal"><button>Voir</button><div class="ans">Le niveau le plus bas, $n=1$ ($E_1=-13{,}6$ eV).</div></div></div>
+<div class="q">2. À quoi correspond l'état d'énergie nulle ?<div class="reveal"><button>Voir</button><div class="ans">Électron libre ($n\to\infty$) : l'atome est ionisé.</div></div></div>
+<div class="q">3. λ du photon émis pour 3 → 2 ? ($hc\approx12000$ eV·Å)<div class="reveal"><button>Voir</button><div class="ans">$\Delta E = E_3 - E_2$<br>$= -1{,}51-(-3{,}40) = 1{,}89$ eV<br>$\lambda = \dfrac{12000}{1{,}89} \approx 6300$ Å $\approx 630$ nm → rouge (vraie valeur 656 nm ; la correction accepte ≈ 600 nm).</div></div></div>
+<div class="q">4. Photon de 100 nm absorbé depuis $n=1$ : état final ?<div class="reveal"><button>Voir</button><div class="ans">100 nm = 1000 Å → $E \approx 12$ eV (12,4 eV précisément).<br>Écarts possibles : 10,2 eV (n=2), 12,1 eV (n=3), 12,75 eV (n=4).<br>Aucun ne correspond et $12 &lt; 13{,}6$ eV : <b>pas d'absorption</b>, l'atome reste en $n=1$.</div></div></div>
+</div></details>
+
+<details><summary>Ex2 · Boîte quantique 1D (8 pts)<span class="src">→ M8</span></summary><div class="in">
+<div class="q">1. Équation de Schrödinger ?<div class="reveal"><button>Voir</button><div class="ans">$-\dfrac{\hbar^2}{2m}\dfrac{d^2\psi}{dx^2} + V(x)\psi(x) = E\psi(x)$</div></div></div>
+<div class="q">2. Montrer $\psi'' + k^2\psi = 0$, $k^2 = 2mE/\hbar^2$.<div class="reveal"><button>Voir</button><div class="ans">Sur $[0;a]$, $V=0$ : $-\dfrac{\hbar^2}{2m}\psi'' = E\psi$.<br>On multiplie par $-\dfrac{2m}{\hbar^2}$ : $\psi'' + \dfrac{2mE}{\hbar^2}\psi = 0$.</div></div></div>
+<div class="q">3. ψ hors de $[0;a]$ ?<div class="reveal"><button>Voir</button><div class="ans">$\psi(x) = 0$ (potentiel infini : la particule ne peut pas y être).</div></div></div>
+<div class="q">4. Conditions aux limites ?<div class="reveal"><button>Voir</button><div class="ans">Continuité de ψ : $\psi(0)=0$ et $\psi(a)=0$.</div></div></div>
+<div class="q">5. Calculer une constante.<div class="reveal"><button>Voir</button><div class="ans">$\psi(0) = A\cos0 + B\sin0 = A = 0$.</div></div></div>
+<div class="q">6. Quantification de k et forme de ψₙ.<div class="reveal"><button>Voir</button><div class="ans">$\psi(a) = B\sin(ka) = 0$, $B\neq0$ ⇒ $ka = n\pi$ ⇒ $k=\dfrac{n\pi}{a}$, $n\in\mathbb N^*$.<br>Donc $\psi_n(x) = B\sin\dfrac{n\pi x}{a}$.</div></div></div>
+<div class="q">7. B en fonction de a.<div class="reveal"><button>Voir</button><div class="ans">$\displaystyle\int_0^a B^2\sin^2\tfrac{n\pi x}{a}dx = B^2\tfrac a2 = 1$ ⇒ $B=\sqrt{\tfrac2a}$.</div></div></div>
+<div class="q">8. $|\psi_n(x)|^2$ ?<div class="reveal"><button>Voir</button><div class="ans">$|\psi_n(x)|^2 = \dfrac2a\sin^2\!\left(\dfrac{n\pi x}{a}\right)$.</div></div></div>
+<div class="q">9. Niveaux d'énergie.<div class="reveal"><button>Voir</button><div class="ans">$k^2 = \dfrac{2mE}{\hbar^2}$ (Q2) et $k=\dfrac{n\pi}a$ (Q6) ⇒ $E_n = \dfrac{n^2\pi^2\hbar^2}{2ma^2}$.</div></div></div>
+<div class="q">10. Dessiner les 3 premiers états.<div class="reveal"><button>Voir</button><div class="ans">Niveaux à $E_1$, $4E_1$, $9E_1$.<br>Sur chaque niveau : 1, 2, 3 arches pour ψ (nulles aux bords) ; $|\psi|^2$ toujours ≥ 0. Regarde le puits en haut de la page.</div></div></div>
+</div></details>
+
+<details><summary>Ex3 · Fonction d'onde $\psi = Nx\,e^{-\lambda x^2/2}$ (8 pts)<span class="src">→ M4, M6, M7</span></summary><div class="in">
+<div class="q">1. Constante N.<span class="m"> M4</span><div class="reveal"><button>Voir</button><div class="ans">$\displaystyle\int N^2x^2e^{-\lambda x^2}dx = N^2\tfrac1{2\lambda}\sqrt{\tfrac\pi\lambda} = 1$<br>⇒ $N^2 = 2\lambda\sqrt{\tfrac\lambda\pi}$ ⇒ $N = \sqrt{2\lambda}\left(\tfrac\lambda\pi\right)^{1/4}$.</div></div></div>
+<div class="q">2. ⟨x⟩ et pourquoi nul.<span class="m"> M6</span><div class="reveal"><button>Voir</button><div class="ans">$\langle x\rangle = \int x|\psi|^2dx$.<br>$|\psi|^2 = N^2x^2e^{-\lambda x^2}$ est paire, donc $x|\psi|^2$ impaire : intégrale nulle sur $\mathbb R$.</div></div></div>
+<div class="q">3. ⟨x²⟩.<span class="m"> M6</span><div class="reveal"><button>Voir</button><div class="ans">$\langle x^2\rangle = N^2\int x^4e^{-\lambda x^2}dx = 2\lambda\sqrt{\tfrac\lambda\pi}\cdot\tfrac3{4\lambda^2}\sqrt{\tfrac\pi\lambda} = \dfrac3{2\lambda}$.</div></div></div>
+<div class="q">4. Δx.<span class="m"> M6</span><div class="reveal"><button>Voir</button><div class="ans">$(\Delta x)^2 = \langle x^2\rangle - \langle x\rangle^2 = \tfrac3{2\lambda}$ ⇒ $\Delta x = \sqrt{\tfrac3{2\lambda}}$.</div></div></div>
+<div class="q">5. ⟨p⟩.<span class="m"> M7</span><div class="reveal"><button>Voir</button><div class="ans">$\psi' = Ne^{-\lambda x^2/2}(1-\lambda x^2)$.<br>$\langle p\rangle = -i\hbar N^2\int x(1-\lambda x^2)e^{-\lambda x^2}dx$ : intégrande impaire ⇒ $\langle p\rangle = 0$.</div></div></div>
+<div class="q">6. Δp avec $\langle p^2\rangle = \tfrac{3\hbar^2\lambda}2$.<span class="m"> M7</span><div class="reveal"><button>Voir</button><div class="ans">$\Delta p = \sqrt{\langle p^2\rangle - 0} = \hbar\sqrt{\tfrac{3\lambda}2}$.</div></div></div>
+<div class="q">7. Heisenberg respecté ?<span class="m"> M7</span><div class="reveal"><button>Voir</button><div class="ans">$\Delta x\,\Delta p = \sqrt{\tfrac3{2\lambda}}\cdot\hbar\sqrt{\tfrac{3\lambda}2} = \tfrac32\hbar \geq \tfrac\hbar2$ : oui.</div></div></div>
+</div></details>
+</div>
+
+<div data-ex="e24" hidden>
+<details open><summary>Ex1 · QCM (5 pts)<span class="src">→ onglet QCM</span></summary><div class="in"><p>Les 5 questions de 2024 sont dans l'onglet QCM, avec explications.</p></div></details>
+<details><summary>Ex2 · Bohr pour He⁺ (6 pts)<span class="src">→ M2</span></summary><div class="in">
+<div class="q">1. Force de Coulomb (on pose $e^2=kq^2$).<div class="reveal"><button>Voir</button><div class="ans">Noyau $+2q$ : $F = \dfrac{2e^2}{r^2}$.</div></div></div>
+<div class="q">2. PFD → $v^2$.<div class="reveal"><button>Voir</button><div class="ans">$m\dfrac{v^2}r = \dfrac{2e^2}{r^2}$ ⇒ $v^2 = \dfrac{2e^2}{mr}$.</div></div></div>
+<div class="q">3. v avec $mrv = n\hbar$.<div class="reveal"><button>Voir</button><div class="ans">$v = \dfrac{n\hbar}{mr}$.</div></div></div>
+<div class="q">4. Rayons $r_n$, comparer à H.<div class="reveal"><button>Voir</button><div class="ans">$\dfrac{n^2\hbar^2}{m^2r^2} = \dfrac{2e^2}{mr}$ ⇒ $r_n = \dfrac{n^2\hbar^2}{2me^2} = \dfrac{r_n(H)}2$.<br>Logique : l'attraction est plus forte, l'électron est plus proche.</div></div></div>
+<div class="q">5. v en fonction de e, n, ħ.<div class="reveal"><button>Voir</button><div class="ans">$v = \dfrac{n\hbar}{m r_n} = \dfrac{2e^2}{n\hbar}$.</div></div></div>
+<div class="q">6. $E_c$ et $E_p$.<div class="reveal"><button>Voir</button><div class="ans">$E_c = \tfrac12mv^2 = \dfrac{2me^4}{n^2\hbar^2}$<br>$E_p = -\dfrac{2e^2}{r_n} = -\dfrac{4me^4}{n^2\hbar^2}$</div></div></div>
+<div class="q">7. $E_n$, comparer à H.<div class="reveal"><button>Voir</button><div class="ans">$E_n = E_c+E_p = -\dfrac{2me^4}{n^2\hbar^2} = 4\left(-\dfrac{me^4}{2\hbar^2n^2}\right) = 4E_n(H)$.</div></div></div>
+<div class="q">8. Énergie d'ionisation de He⁺.<div class="reveal"><button>Voir</button><div class="ans">$E_1(\text{He}^+) = 4\times(-13{,}6) = -54{,}4$ eV ⇒ il faut fournir <b>54,4 eV</b>.</div></div></div>
+</div></details>
+<details><summary>Ex3 · Boîte quantique (9 pts)<span class="src">→ M8</span></summary><div class="in">
+<p>Q1 à Q8 : identiques à l'exam 2025 Ex2 (largeur a). Refais-les avec la recette M8.</p>
+<div class="q">9. Carotène : λ absorbée pour 2 → 3 ($\hbar=10^{-34}$, $m=10^{-30}$ kg, $a = 3\cdot10^{-10}$ m).<div class="reveal"><button>Voir</button><div class="ans">$\Delta E = E_3 - E_2 = \dfrac{\pi^2\hbar^2}{2ma^2}(9-4) = \dfrac{5\pi^2\hbar^2}{2ma^2}$<br>$\lambda = \dfrac{hc}{\Delta E} = \dfrac{2\pi\hbar c\cdot2ma^2}{5\pi^2\hbar^2} = \dfrac{4mca^2}{5\pi\hbar}$<br>AN : $\dfrac{4\cdot10^{-30}\cdot3\cdot10^8\cdot9\cdot10^{-20}}{5\cdot3\cdot10^{-34}} \approx 7\cdot10^{-8}$ m = <b>70 nm</b>.</div></div></div>
+</div></details>
+</div>
+
+<div data-ex="td" hidden>
+<details open><summary>TD1 Ex2 · Raies de Balmer<span class="src">→ M1</span></summary><div class="in">
+<div class="q">λ des transitions vers n = 2 ?<div class="reveal"><button>Voir</button><div class="ans">3→2 : 655 nm rouge · 4→2 : 486 nm bleu-vert · 5→2 : 433 nm bleu-violet · 6→2 : 409 nm violet.<br>1→3 : 12,1 eV = 1,93·10⁻¹⁸ J, λ = 103 nm (UV). Ionisation depuis n=1 : 13,6 eV, λ = 91 nm.</div></div></div>
+</div></details>
+<details><summary>TD2 Ex1 · Électron vs balle de tennis<span class="src">→ M3</span></summary><div class="in">
+<div class="q">v = 95 m/s, Δv/v = 0,085 %. λ et Δx ?<div class="reveal"><button>Voir</button><div class="ans">$\Delta v = 0{,}081$ m/s.<br>Électron : $\lambda = \dfrac{h}{mv} \approx 7{,}7\ \mu$m ; $\Delta x \geq \dfrac{\hbar}{2m\Delta v} \approx 0{,}7$ mm.<br>Balle (0,050 kg) : $\lambda \approx 1{,}4\cdot10^{-34}$ m ; $\Delta x \approx 10^{-32}$ m.<br>Conclusion : effets quantiques négligeables à l'échelle macro.<br><span class="cap">La correction du TD trouve 4,5 mm car elle met h au lieu de ħ : même ordre de grandeur, mais utilise ħ.</span></div></div></div>
+</div></details>
+<details><summary>TD2 Ex2 · $\psi = \psi_0e^{-x/x_0}$ sur $[0;+\infty[$<span class="src">→ M4, M5</span></summary><div class="in">
+<div class="q">Normalisation, P sur [0;A], A pour 95 % ?<div class="reveal"><button>Voir</button><div class="ans">$|\psi|^2 = \psi_0^2e^{-2x/x_0}$ ; $\int_0^\infty = \psi_0^2\tfrac{x_0}2 = 1$ ⇒ $\psi_0 = \sqrt{\tfrac2{x_0}}$.<br>$P(0;A) = 1 - e^{-2A/x_0}$.<br>$1 - e^{-2A/x_0} \geq 0{,}95$ ⇔ $A \geq -\tfrac{x_0}2\ln0{,}05 \approx \tfrac{3x_0}2$.</div></div></div>
+</div></details>
+<details><summary>TD2 Ex3 · Gaussienne $Ne^{-\lambda x^2/2}$<span class="src">→ M4, M6, M7</span></summary><div class="in">
+<div class="q">N, Δx, Δp, Heisenberg ?<div class="reveal"><button>Voir</button><div class="ans">$N = \left(\tfrac\lambda\pi\right)^{1/4}$ · $\langle x\rangle = 0$ · $\Delta x = \tfrac1{\sqrt{2\lambda}}$<br>$\langle p\rangle = 0$ · $\langle p^2\rangle = \tfrac{\hbar^2\lambda}2$ · $\Delta p = \hbar\sqrt{\tfrac\lambda2}$<br>$\Delta x\Delta p = \tfrac\hbar2$ : le minimum exact.</div></div></div>
+</div></details>
+<details><summary>TD3 Ex2 · $\psi = N\sin^3(\pi x/L)$<span class="src">→ M9</span></summary><div class="in">
+<div class="q">$c_n$, N, probabilités, ⟨E⟩ ?<div class="reveal"><button>Voir</button><div class="ans">$\psi = \tfrac34\sqrt{\tfrac L2}N\,\psi_1 - \tfrac14\sqrt{\tfrac L2}N\,\psi_3$<br>$\tfrac{9}{16}\tfrac L2N^2 + \tfrac1{16}\tfrac L2N^2 = 1$ ⇒ $N = \tfrac4{\sqrt{5L}}$<br>$P(E_1) = \tfrac9{10}$, $P(E_3) = \tfrac1{10}$<br>$\langle E\rangle = \tfrac9{10}E_1 + \tfrac1{10}\cdot9E_1 = \tfrac95E_1$</div></div></div>
+</div></details>
+</div>
+</section>
+
+<!-- ===================== QCM ===================== -->
+<section data-tab="qcm">
+<h2>QCM d'entraînement</h2>
+<p class="intro">15 questions : le QCM 2024 + les pièges classiques.</p>
+<div class="quiz" id="quiz"></div>
+</section>
+
+<!-- ===================== FORMULAIRE ===================== -->
+<section data-tab="formulaire">
+<h2>Formulaire minimal</h2>
+<p class="intro">Ce qu'il faut savoir par cœur. Pas de calculatrice à l'exam.</p>
+<div class="grid2">
+<div class="f"><h3>Constantes</h3>$h \approx 6{,}6\cdot10^{-34}$ J·s<br>$\hbar = h/2\pi \approx 10^{-34}$ J·s<br>1 eV = $1{,}6\cdot10^{-19}$ J<br>$hc \approx 1240$ eV·nm ≈ 12000 eV·Å<br>$m_ec^2 \approx 0{,}5$ MeV</div>
+<div class="f"><h3>Photon et Bohr</h3>$E = h\nu = \dfrac{hc}\lambda = |E_f - E_i|$<br>$E_n = \dfrac{-13{,}6}{n^2}$ eV<br>$mrv = n\hbar$, $r_n = a_0n^2$<br>$E_c = h\nu - W$</div>
+<div class="f"><h3>Onde / incertitude</h3>$\lambda = \dfrac hp = \dfrac{h}{mv}$<br>$\Delta x\,\Delta p \geq \dfrac\hbar2$<br>$(\Delta A)^2 = \langle A^2\rangle - \langle A\rangle^2$</div>
+<div class="f"><h3>Fonction d'onde</h3>$\int|\psi|^2dx = 1$<br>$P(a;b) = \int_a^b|\psi|^2dx$<br>$\langle x\rangle = \int x|\psi|^2dx$<br>$\langle p\rangle = -i\hbar\int\psi^*\psi'dx$<br>$\langle p^2\rangle = \hbar^2\int|\psi'|^2dx$</div>
+<div class="f"><h3>Schrödinger</h3>$\hat H\psi = E\psi$<br>$\hat H = -\dfrac{\hbar^2}{2m}\dfrac{d^2}{dx^2} + V(x)$</div>
+<div class="f"><h3>Puits infini $[0;a]$</h3>$\psi_n = \sqrt{\tfrac2a}\sin\tfrac{n\pi x}a$<br>$E_n = \dfrac{n^2\pi^2\hbar^2}{2ma^2} = n^2E_1$<br>$\psi = \sum c_n\psi_n$, $\sum|c_n|^2 = 1$<br>$\langle E\rangle = \sum|c_n|^2E_n$</div>
+</div>
+</section>
+
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise(el?[el]:undefined).catch(()=>{})};
+
+/* ---- onglets ---- */
+const tabs=['methodes','annales','qcm','formulaire'];
+function show(t){if(!tabs.includes(t))t='methodes';
+  $$('section[data-tab]').forEach(s=>s.classList.toggle('show',s.dataset.tab===t));
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t;show(b.dataset.t)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* ---- sélecteur d'annales ---- */
+function ex(e){$$('[data-ex]').forEach(d=>d.hidden=d.dataset.ex!==e);$$('#exsel button').forEach(b=>b.classList.toggle('on',b.dataset.e===e))}
+$$('#exsel button').forEach(b=>b.addEventListener('click',()=>ex(b.dataset.e)));ex('e25');
+document.addEventListener('click',e=>{const b=e.target.closest('.reveal>button');if(!b)return;
+  const r=b.parentElement;r.classList.toggle('open');b.textContent=r.classList.contains('open')?'Cacher':'Voir'});
+
+/* ---- puits infini ---- */
+const cv=$('#well');let N=1,mode='psi',t0=performance.now();
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+$('#nbtn').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" class="${n===1?'on':''}">n = ${n}</button>`).join('');
+$$('#nbtn button').forEach(b=>b.addEventListener('click',()=>{N=+b.dataset.n;$$('#nbtn button').forEach(x=>x.classList.toggle('on',x===b))}));
+$('#tPsi').onclick=()=>{mode='psi';$('#tPsi').classList.add('on');$('#tP').classList.remove('on')};
+$('#tP').onclick=()=>{mode='p';$('#tP').classList.add('on');$('#tPsi').classList.remove('on')};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(now){
+  const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;
+  if(cv.width!==W*d||cv.height!==H*d){cv.width=W*d;cv.height=H*d}
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+  const x0=W*.1,x1=W*.9,top=18,bot=H-26,rose=css('--rose'),cy=css('--cyan'),mute=css('--mute'),line=css('--line');
+  // murs
+  c.fillStyle=line;c.fillRect(x0-14,top,14,bot-top);c.fillRect(x1,top,14,bot-top);
+  c.fillStyle=mute;c.font='13px Inter';c.textAlign='center';
+  c.fillText('0',x0,H-8);c.fillText('a',x1,H-8);c.fillText('V = ∞',x0-30>20?x0-30:x0-7,top+12);
+  // niveaux
+  const lv=n=>bot-(n*n)/16*(bot-top-30);
+  for(let n=1;n<=4;n++){c.strokeStyle=n===N?rose:line;c.lineWidth=n===N?2:1;c.setLineDash(n===N?[]:[4,4]);
+    c.beginPath();c.moveTo(x0,lv(n));c.lineTo(x1,lv(n));c.stroke();c.setLineDash([]);
+    c.fillStyle=n===N?rose:mute;c.textAlign='left';c.fillText(n*n+'E₁',x1+18,lv(n)+4)}
+  // onde
+  const ph=still?0:(now-t0)/700,amp=Math.min(64,(bot-top)/4.2),base=lv(N);
+  c.strokeStyle=cy;c.lineWidth=2.5;c.beginPath();
+  for(let i=0;i<=200;i++){const u=i/200,s=Math.sin(N*Math.PI*u);
+    const y=mode==='psi'?s*Math.cos(ph):s*s;c[i?'lineTo':'moveTo'](x0+u*(x1-x0),base-y*amp)}
+  c.stroke();
+  if(mode==='p'){c.lineTo(x1,base);c.lineTo(x0,base);c.globalAlpha=.2;c.fillStyle=cy;c.fill();c.globalAlpha=1}
+  $('#wcap').textContent=`n = ${N} → E = ${N*N} E₁ · ${N} ventre${N>1?'s':''} · ${N-1} nœud${N>2?'s':''} interne${N>2?'s':''}`;
+  requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+/* ---- diagramme de Bohr ---- */
+const sv=$('#bohr'),E=n=>-13.6/(n*n);let sel=null;
+function bohr(){const W=sv.clientWidth||600,H=280;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const y=e=>20+(-e/13.6)*(H-40),L=W<480?52:70;
+  let h='';[1,2,3,4,5,6,'∞'].forEach(n=>{const e=n==='∞'?0:E(n),yy=y(e),on=sel===n;
+    h+=`<g data-n="${n}" style="cursor:pointer"><rect x="0" y="${yy-9}" width="${W}" height="18" fill="transparent"/>
+    <line x1="${L}" x2="${W-90}" y1="${yy}" y2="${yy}" stroke="${on?'var(--rose)':'var(--mute)'}" stroke-width="${on?3:1.5}"/>
+    <text x="4" y="${yy+4}" font-size="13" fill="var(--ink)">n=${n}</text>
+    <text x="${W-84}" y="${yy+4}" font-size="13" fill="var(--mute)">${e.toFixed(2).replace('.',',')} eV</text></g>`});
+  sv.innerHTML=h;
+  sv.querySelectorAll('g').forEach(g=>g.addEventListener('click',()=>pick(g.dataset.n==='∞'?'∞':+g.dataset.n)))}
+function pick(n){const out=$('#bout');
+  if(sel===null){sel=n;out.textContent=`Départ : n = ${n}. Choisis l'arrivée.`;bohr();return}
+  const a=sel,b=n;sel=null;bohr();if(a===b){out.textContent='Même niveau : choisis-en deux différents.';return}
+  const ea=a==='∞'?0:E(a),eb=b==='∞'?0:E(b),dE=Math.abs(eb-ea),lam=1240/dE;
+  const dom=lam<400?'UV':lam<=750?'visible':'IR';const col=lam<450?'violet':lam<495?'bleu':lam<570?'vert':lam<590?'jaune':lam<620?'orange':'rouge';
+  const kind=eb>ea?(b==='∞'?'Ionisation (absorption)':'Absorption'):'Émission';
+  out.innerHTML=`<b>${kind}</b> ${a} → ${b}<br>ΔE = |${eb.toFixed(2)} − (${ea.toFixed(2)})| = <b>${dE.toFixed(2)} eV</b><br>λ = 1240 / ${dE.toFixed(2)} ≈ <b>${Math.round(lam)} nm</b> · ${dom}${dom==='visible'?' ('+col+')':''}`}
+new ResizeObserver(bohr).observe(sv);
+
+/* ---- QCM ---- */
+const Q=[
+[String.raw`En informatique quantique, l'état $|0\rangle$ est :`,[String.raw`$\begin{pmatrix}0\\0\end{pmatrix}$`,String.raw`$\begin{pmatrix}1\\0\end{pmatrix}$`,String.raw`$\begin{pmatrix}0\\1\end{pmatrix}$`,String.raw`$\begin{pmatrix}1\\1\end{pmatrix}$`],1,String.raw`Cours : $|0\rangle=(1,0)$, $|1\rangle=(0,1)$. (QCM 2024)`],
+[`Le spectre d'émission de l'hydrogène est :`,[`Continu, intensité constante`,`Continu avec des pics`,`Discret, plusieurs raies`,`Discret, une seule raie`],2,`Niveaux quantifiés ⇒ raies discrètes, une par transition. (QCM 2024)`],
+[String.raw`H dans son fondamental reçoit un photon de $10{,}2$ eV ($E_1=-13{,}6$, $E_2=-3{,}4$, $E_3=-1{,}5$ eV) :`,[`Il monte en n = 2`,`Il monte en n = 3`,`Il est ionisé`,`Il reste en n = 1`],0,String.raw`$E_2-E_1=-3{,}4+13{,}6=10{,}2$ eV : écart exact. (QCM 2024)`],
+[String.raw`$\psi(x)=Ne^{-x^2}$ sur $\mathbb R$. Probabilité d'avoir $x&gt;0$ ?`,[`0`,`1`,`0,5`,`Dépend de N`],2,String.raw`$|\psi|^2$ paire : moitié de la probabilité de chaque côté. (QCM 2024)`],
+[`Quel problème n'a PAS mené à la physique quantique ?`,[`Catastrophe ultraviolette`,`Effet photoélectrique`,`Spectres atomiques`,`L'éther`],3,`L'éther a mené à la relativité. (QCM 2024)`],
+[`Photon de 100 nm sur H dans son fondamental :`,[`Monte en n = 2`,`Monte en n = 3`,`Ionisé`,`Rien ne se passe`],3,String.raw`$E\approx12{,}4$ eV : ni 10,2 ni 12,1 ni 12,75 eV, et &lt; 13,6 eV. (Exam 2025)`],
+[String.raw`Pour l'ion He⁺ ($Z=2$), $E_n$ vaut :`,[String.raw`$2E_n(H)$`,String.raw`$4E_n(H)$`,String.raw`$E_n(H)/2$`,String.raw`$E_n(H)/4$`],1,String.raw`$e^2\to Ze^2$ donne $E_n = Z^2E_n(H)$ : $E_1=-54{,}4$ eV.`],
+[String.raw`Puits infini : $E_2/E_1 = $`,[`2`,`4`,`1/2`,`√2`],1,String.raw`$E_n=n^2E_1$.`],
+[String.raw`On double la largeur $a$ du puits. $E_1$ est :`,[`Doublée`,`Divisée par 2`,`Divisée par 4`,`Inchangée`],2,String.raw`$E_1\propto 1/a^2$.`],
+[`Dans le puits, pourquoi n = 0 est exclu ?`,[`E serait négative`,`ψ serait nulle partout`,`k serait infini`,`Par convention`],1,String.raw`$\sin(0)=0$ : ψ ≡ 0, pas normalisable.`],
+[String.raw`Le principe d'Heisenberg s'écrit :`,[String.raw`$\Delta x\Delta p\geq\hbar$`,String.raw`$\Delta x\Delta p\leq\hbar/2$`,String.raw`$\Delta x\Delta p\geq\hbar/2$`,String.raw`$\Delta x\Delta p = h$`],2,`Égalité atteinte par la gaussienne.`],
+[String.raw`$\psi$ réelle, nulle à l'infini. Alors $\langle p\rangle$ :`,[`= 0`,String.raw`$= \hbar$`,`Imaginaire non nul`,`Dépend de N`],0,String.raw`$\psi\psi'=\tfrac12(\psi^2)'$ donc l'intégrale vaut 0.`],
+[String.raw`$\psi=\tfrac{\sqrt3}{2}\psi_1+\tfrac12\psi_2$ (puits). $\langle E\rangle=$`,[String.raw`$\tfrac74E_1$`,String.raw`$\tfrac52E_1$`,String.raw`$\tfrac{3}{2}E_1$`,String.raw`$4E_1$`],0,String.raw`$\tfrac34E_1+\tfrac14\cdot4E_1=\tfrac74E_1$.`],
+[String.raw`On applique Hadamard à $|0\rangle$ puis on mesure. P(obtenir 0) ?`,[`0`,`1/2`,String.raw`$1/\sqrt2$`,`1`],1,String.raw`$H|0\rangle=\tfrac1{\sqrt2}(|0\rangle+|1\rangle)$ : proba $|1/\sqrt2|^2=\tfrac12$.`],
+[`Effet photoélectrique : l'énergie cinétique de l'électron est`,[String.raw`$h\nu+W$`,String.raw`$h\nu-W$`,String.raw`$W-h\nu$`,String.raw`$h/\lambda$`],1,`Einstein 1905. Rien en dessous du seuil, quelle que soit l'intensité.`]];
+let qi=0,score=0,done=false;const qz=$('#quiz');
+function rq(){if(qi>=Q.length){qz.innerHTML=`<h3>Score : ${score} / ${Q.length}</h3><p class="cap">${score>=12?'Prêt pour le partiel.':'Relis les recettes des questions ratées, puis recommence.'}</p><button id="again" class="on">Recommencer</button>`;$('#again').onclick=()=>{qi=0;score=0;rq()};return}
+  const [q,o,a,ex]=Q[qi];done=false;
+  qz.innerHTML=`<div class="bar"><i style="width:${qi/Q.length*100}%"></i></div><p class="cap">Question ${qi+1} / ${Q.length} · score ${score}</p><h3 style="font-family:Inter;font-weight:600">${q}</h3><div class="opts">${o.map((t,i)=>`<button data-i="${i}">${'ABCD'[i]}. ${t}</button>`).join('')}</div><div id="exp"></div>`;
+  qz.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const i=+b.dataset.i;
+    if(i===a)score++;qz.querySelectorAll('.opts button').forEach((x,j)=>{if(j===a)x.classList.add('good');else if(j===i)x.classList.add('bad')});
+    const e=$('#exp');e.innerHTML=`<p><b style="color:${i===a?'var(--ok)':'var(--ko)'}">${i===a?'Exact.':'Raté.'}</b> ${ex}</p><button class="on" id="nx">Suivante</button>`;
+    $('#nx').onclick=()=>{qi++;rq()};typeset(e)});
+  typeset(qz)}
+rq();
+}
+</script>
+</body>
+</html>
