@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b1a">
+<title>Labo des Graphes · Algo (S3)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#120b1a; --paper:#1c1328; --paper2:#251a35; --ink:#f2e8fb; --muted:#a998bd;
+  --rose:#ff5c93; --rose-l:#3b1529; --mauve:#b98aff; --mauve-l:#2a1d40;
+  --line:#3a2a50; --ok:#45d49b; --ok-l:#10301f; --no:#ff6b81; --no-l:#3a1420; --sh:#7b3fa8;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:17px;line-height:1.65;
+  background-image:radial-gradient(circle at 0% 0%,#3d1238 0,transparent 40%),radial-gradient(circle at 100% 10%,#271650 0,transparent 40%);background-attachment:fixed}
+a{color:var(--mauve)}
+header{max-width:1100px;margin:0 auto;padding:2rem 1.25rem .5rem;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem}
+.back{font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.35rem .9rem;border-radius:99px;font-size:.9rem}
+.back:hover{background:var(--mauve);color:#fff}
+h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1;margin:.4rem 0 0;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1100px;margin:0 auto;padding:.55rem 1.25rem;display:flex;gap:.3rem;overflow-x:auto;justify-content:center}
+nav.tabs .prac{display:none;padding-top:0;gap:.2rem}nav.tabs .prac.on{display:flex}
+nav.tabs .prac button{font-size:.82rem;padding:.25rem .75rem;border-radius:8px}nav.tabs .prac button.on{background:transparent;color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose);border-radius:0}
+.smv{display:none}
+@media(max-width:640px){nav.tabs .in{padding:.45rem .25rem;gap:0;justify-content:space-between}nav.tabs .in button{font-size:.78rem;padding:.35rem .4rem}nav.tabs .prac{justify-content:center}.lg{display:none}.smv{display:inline}}
+nav.tabs button{flex:none;font:inherit;font-weight:700;font-size:.92rem;border:2px solid transparent;background:transparent;color:var(--muted);padding:.4rem .95rem;border-radius:99px;cursor:pointer}
+nav.tabs button:hover{color:var(--ink);background:var(--mauve-l)}
+nav.tabs button.on{background:var(--rose);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 5rem}
+section.tab{display:none}section.tab.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{font-family:'Fraunces',serif;font-size:2rem;margin:.2rem 0 1rem;color:var(--mauve)}
+h3{font-family:'Fraunces',serif;font-size:1.35rem;margin:0 0 .6rem;color:var(--rose)}
+h4{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--mauve);margin:1.4rem 0 .4rem;padding-bottom:.2rem;border-bottom:2px dashed var(--line)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1.3rem 1.5rem;margin:0 0 1.2rem;box-shadow:0 6px 24px -14px #7b3fa855}
+.grid2{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.lines p,.lines li{margin:.35rem 0}
+ul.lines{padding-left:1.1rem}
+.box{border-left:4px solid var(--rose);background:var(--rose-l);padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:.8rem 0}
+.box.m{border-color:var(--mauve);background:var(--mauve-l)}
+.trap{border-left:4px solid var(--no);background:var(--no-l);padding:.7rem 1rem;border-radius:0 12px 12px 0;margin:.8rem 0}
+.muted{color:var(--muted);font-size:.93rem}
+.dm{overflow-x:auto;overflow-y:hidden;padding:.25rem 0}
+.katex-display{margin:.5rem 0}
+.btn{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:.5rem 1.1rem;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.btn.p{background:var(--rose);color:#fff}.btn.v{background:var(--mauve);color:#120b1a}
+.btn.sm{padding:.3rem .7rem;font-size:.85rem;box-shadow:2px 2px 0 var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0}
+.mgrid{display:inline-grid;gap:.4rem;padding:.6rem 1rem;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:14px}
+.mgrid input,.inp{font:inherit;width:4.2rem;text-align:center;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:var(--paper2);color:var(--ink)}
+.mgrid input:focus,.inp:focus{outline:none;border-color:var(--rose)}
+.inp.wide{width:12rem}
+.out{margin-top:1rem}
+.verdict{font-weight:700;padding:.6rem 1rem;border-radius:12px;display:inline-block}
+.verdict.ok{background:var(--ok-l);color:var(--ok)}.verdict.no{background:var(--no-l);color:var(--no)}
+.fb{font-weight:700;margin:.4rem 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.esp{border:1px dashed var(--line);border-radius:14px;padding:.4rem 1rem;margin:.7rem 0}
+details.corr{margin-top:1rem;border:2px solid var(--mauve-l);border-radius:14px;padding:.3rem 1rem}
+details.corr>summary{cursor:pointer;font-weight:700;color:var(--mauve);padding:.4rem 0}
+details.corr[open]{background:var(--paper2)}
+.sub{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.sub button{font:inherit;font-weight:700;border:2px solid var(--mauve);color:var(--mauve);background:var(--paper2);padding:.35rem .9rem;border-radius:99px;cursor:pointer}
+.sub button.on{background:var(--mauve);color:#120b1a}
+.step{display:flex;gap:1rem;align-items:flex-start;margin:.7rem 0}
+.step .n{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:700}
+canvas#viz{width:100%;max-width:520px;aspect-ratio:1;border-radius:var(--r);background:var(--paper2);border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.vizwrap{display:grid;gap:1.2rem;grid-template-columns:minmax(0,520px) 1fr;align-items:start}
+@media(max-width:820px){.vizwrap{grid-template-columns:1fr}}
+.status{font-weight:700;padding:.6rem 1rem;border-radius:12px;background:var(--mauve-l);min-height:3rem}
+.status.hit{background:var(--ok-l);color:var(--ok)}
+.legend span{display:inline-flex;align-items:center;gap:.35rem;margin-right:1rem;font-size:.9rem}
+.legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+.score{font-weight:700;color:var(--mauve)}
+.qcm .q{margin-bottom:1.4rem}
+.qcm .opts{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:.5rem 0}
+.qcm .opt{font:inherit;text-align:left;padding:.6rem .9rem;border:2px solid var(--line);border-radius:12px;background:var(--paper2);cursor:pointer;color:var(--ink)}
+.qcm .opt:hover{border-color:var(--mauve)}
+.qcm .opt.good{border-color:var(--ok);background:var(--ok-l)}.qcm .opt.bad{border-color:var(--no);background:var(--no-l)}
+.qcm .expl{display:none;font-size:.95rem}.qcm .answered .expl{display:block}
+.ex-title{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.pts{font-size:.85rem;color:var(--muted);font-weight:700}
+ol.qs>li{margin:.45rem 0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:99px;background:var(--rose-l);color:var(--rose);margin-left:.4rem;vertical-align:middle}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:.6rem 0}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--mauve));transition:width .3s}
+.flip{perspective:1400px;max-width:720px;margin:1rem auto;cursor:pointer}
+.flip .in{position:relative;min-height:280px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--sh);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.5rem 2rem;background:var(--paper2);overflow:auto}
+.flip .front{background:linear-gradient(135deg,var(--paper),var(--rose-l))}
+.flip .front b{font-family:'Fraunces',serif;font-size:clamp(1.4rem,4vw,2.1rem);color:var(--mauve)}
+.flip .back{transform:rotateY(180deg);background:linear-gradient(135deg,var(--paper),var(--mauve-l));font-size:1.05rem}
+.flip .hint{position:absolute;bottom:.7rem;font-size:.8rem;color:var(--muted)}
+.fcbtns{display:flex;gap:1rem;justify-content:center;margin:1.2rem 0}
+.btn.ko{background:var(--no-l);color:var(--no);border-color:var(--no);box-shadow:3px 3px 0 var(--no)}
+.btn.okb{background:var(--ok-l);color:var(--ok);border-color:var(--ok);box-shadow:3px 3px 0 var(--ok)}
+.demolist{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:1.4rem}
+.dcard{font:inherit;text-align:left;background:var(--paper2);border:2px solid var(--line);border-radius:16px;padding:.8rem 1rem;cursor:pointer;color:var(--ink)}
+.dcard:hover{border-color:var(--mauve)}.dcard.on{border-color:var(--rose);box-shadow:4px 4px 0 var(--rose)}
+.dcard b{display:block;font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.3}
+.dcard .st{font-size:.8rem;color:var(--muted)}
+.enonce{background:var(--mauve-l);border-radius:14px;padding:.8rem 1.1rem;margin:.6rem 0 1rem}
+.proof{counter-reset:st;margin:.8rem 0}
+.proof .ln{position:relative;padding:.45rem .8rem .45rem 2.6rem;margin:.35rem 0;border-radius:12px;background:var(--paper2);border:1px solid var(--line);animation:fade .25s}
+.proof .ln::before{counter-increment:st;content:counter(st);position:absolute;left:.7rem;top:.5rem;width:1.4rem;height:1.4rem;border-radius:50%;background:var(--rose);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
+.choices{display:grid;gap:.6rem;margin:.8rem 0}
+.choice{font:inherit;text-align:left;padding:.7rem 1rem;border:2px dashed var(--mauve);border-radius:14px;background:var(--paper2);cursor:pointer;color:var(--ink)}
+.choice:hover{background:var(--mauve-l);border-style:solid}
+.choice.bad{border-color:var(--no);background:var(--no-l);border-style:solid}.choice.good{border-color:var(--ok);background:var(--ok-l);border-style:solid}
+.blank{display:inline-block;min-width:4.5rem;border-bottom:3px solid var(--mauve);text-align:center;margin:0 .2rem;color:transparent}
+.blank.cur{border-color:var(--rose);background:var(--rose-l);border-radius:6px 6px 0 0;animation:pulse 1s infinite}
+.blank.done{color:var(--ok);border-color:var(--ok)}
+@keyframes pulse{50%{background:var(--paper2)}}
+.death{background:var(--ink);color:#fff;border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center;animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.toggle{display:inline-flex;align-items:center;gap:.5rem;font-weight:700;cursor:pointer;user-select:none}
+.toggle input{width:1.2rem;height:1.2rem;accent-color:var(--no)}
+.win{background:var(--ok-l);color:var(--ok);border-radius:16px;padding:1rem 1.2rem;font-weight:700;text-align:center}
+input[type=range]{accent-color:var(--rose)}
+/* ---- feuilles A4 style LaTeX ---- */
+#annaleDoc{overflow-x:auto;padding-bottom:1rem}
+.sheet{background:#fff;color:#111;width:210mm;min-height:297mm;margin:0 auto 1.4rem;padding:14mm 17mm;box-shadow:0 10px 40px -10px #000;
+  font-family:KaTeX_Main,'Latin Modern Roman','Computer Modern',Georgia,serif;font-size:10.5pt;line-height:1.45;border-radius:2px}
+.sheet *{color:#111!important;background:none!important;border-color:#111!important;box-shadow:none!important}
+.sheet .katex{font-size:1.08em}
+.sheet .shd{display:flex;justify-content:space-between;font-size:9.5pt;line-height:1.25;border-bottom:.6pt solid #111;padding-bottom:3px;margin-bottom:6mm}
+.sheet .sc{font-variant:small-caps}
+.sheet .exh{font-family:inherit;font-size:14pt;font-weight:bold;margin:2mm 0 3mm;color:#111}
+.sheet p{margin:1.5mm 0}
+.sheet ol.qs{padding-left:7mm;margin:2mm 0}.sheet ol.qs>li{margin:2mm 0}.sheet ol.sq{padding-left:7mm}.sheet ol.sq>li{margin:1.5mm 0}
+.sheet .dots{margin:1mm 0 3mm}.sheet .dots i{display:block;height:6.5mm;border-bottom:1.2pt dotted #555!important}
+.sheet h4{font-family:inherit;font-size:11pt;border:none;margin:3mm 0 1mm;padding:0}
+.sheet .esp{border:none;padding:0;margin:1mm 0}
+.sheet .verdict{padding:0;font-weight:bold}
+.sheet .muted{font-size:inherit}
+.sheet .exco{margin-top:4mm;padding-top:2mm;border-top:.6pt dashed #888}
+.sheet .cot{font-weight:bold;font-size:11pt;margin-bottom:1mm;text-decoration:underline}
+.sheet .cortitle{text-align:center;font-size:17pt;font-weight:bold;margin:4mm 0 8mm}
+.sheet.cover{text-align:left}
+.sheet .ct{text-align:center;font-size:24pt;margin-top:8mm}.sheet .ct2{text-align:center;font-size:24pt;margin-top:8mm}
+.sheet .ct3{text-align:center;font-size:17pt;font-weight:bold;margin-top:9mm}.sheet .ct4{text-align:center;font-size:14pt;font-weight:bold;margin-top:6mm}
+.sheet .who{margin-top:16mm;font-size:13pt;font-weight:bold}.sheet .who p{margin:0 0 11mm}
+.sheet .note{font-size:22pt;margin:12mm 0 5mm}
+.sheet .consignes{margin-top:22mm;border-top:.8pt solid #111;border-bottom:.8pt solid #111;padding:2mm 0}
+.sheet .cst{font-size:15pt;margin-bottom:1mm}.sheet .consignes ul{margin:0;padding-left:6mm;list-style:'— '}
+@page{size:A4;margin:12mm 0 14mm;@bottom-center{content:counter(page);font-family:KaTeX_Main,serif;font-size:10pt}}
+/* ---- téléphone / tablette ---- */
+nav.tabs .in{scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs button{scroll-snap-align:start}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.demolist{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+@media (max-width:900px){.sheet{transform-origin:top left}}
+@media (max-width:640px){
+  body{font-size:16px}
+  header{padding:1.2rem 1rem .3rem}
+  main{padding:1rem .75rem 4rem}
+  .card{padding:1rem .9rem;border-radius:14px}
+  h2{font-size:1.6rem}
+  .katex-display{font-size:.92em}
+  .mgrid{padding:.4rem .6rem}
+  .mgrid input{width:3.3rem;padding:.35rem .2rem;font-size:16px}
+  .inp{font-size:16px}
+  .flip .in{min-height:340px}
+  .flip .f{padding:1.2rem}
+  .fcbtns .btn{flex:1}
+  .row .btn{flex:1 1 auto}
+  .proof .ln{padding-left:2.3rem}
+  .qcm .opts{grid-template-columns:1fr}
+}
+@media (hover:none){.btn:hover,.dcard:hover{transform:none}}
+@media print{
+  :root{color-scheme:light;background:#fff!important}
+  body.pa header,body.pa nav.tabs,body.pa .actl,body.pa section.tab:not(#annales){display:none!important}
+  body.pa section#annales{display:block!important;animation:none}
+  body.pa main{padding:0;max-width:none;margin:0}
+  body.pa{background:#fff!important;background-image:none!important}
+  body.pa #annaleDoc{overflow:visible}
+  body.pa .sheet{zoom:1!important;width:auto;min-height:0;margin:0;padding:0 17mm;box-shadow:none;break-after:page;transform:none!important}
+  body.pa .sheet:last-child{break-after:auto}
+}
+.cpanel{display:none}.cpanel.on{display:grid}.cpanel[data-c=trap].on{display:block}
+.kc .key{font-size:1.08rem;margin:.2rem 0;overflow-x:auto;overflow-y:hidden}.kc.wide{grid-column:1/-1}.cpanel .card{margin:0}.cpanel{gap:1rem;grid-auto-flow:dense}
+@media (max-width:640px){.kc .key{font-size:.92rem}}.kc .one{margin:.3rem 0;color:var(--muted)}
+details.more{margin-top:.5rem}details.more>summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--mauve);list-style:none}
+details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'− '}
+.intro{color:var(--muted);margin:-.4rem 0 1.2rem}
+.help{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;border:1.5px solid var(--muted);font-size:.8rem;font-weight:700;cursor:help}
+details.stp{border-left:3px solid var(--mauve);background:var(--paper2);border-radius:0 12px 12px 0;margin:.55rem 0;padding:.15rem .9rem}
+details.stp>summary{cursor:pointer;list-style:none;padding:.45rem 0;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+details.stp>summary::-webkit-details-marker,details.more>summary::-webkit-details-marker{display:none}
+details.stp>summary::before{content:'▸';color:var(--rose);transition:transform .2s}
+details.stp[open]>summary::before{transform:rotate(90deg)}
+details.stp>summary .lbl{font-weight:700;color:var(--mauve);font-size:.9rem}
+details.stp>div{padding-bottom:.5rem}
+.why{background:var(--mauve-l);border-radius:12px;padding:.6rem .9rem;margin:.5rem 0;font-size:.95rem}.why p{margin:.35rem 0}
+.legend2{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.8rem;margin-bottom:.3rem}.legend2 span{display:inline-flex;align-items:center;gap:.35rem}
+.legend2 span::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--c)}
+.sheet .why{display:none}
+.unfold{text-align:right;margin:.2rem 0 .4rem}
+.concl{margin-top:.8rem}
+.sheet details.stp{border:none;padding:0;margin:1mm 0}.sheet details.stp>summary::before{content:none}.sheet .unfold{display:none}
+.sheet details.stp>summary .lbl{font-weight:bold}
+@media (max-width:640px){header>.muted{display:none}.kicker{font-size:.68rem;margin-top:.7rem!important}h1{font-size:2.1rem}}
+@media print{nav.tabs,.btn,.back,.sub{display:none!important}body{background:var(--paper2)}.card{box-shadow:none}}
+/* ---- Labo des Graphes : ajouts ---- */
+:root{--sky:#6cc4ff;--amber:#ffb84d;--code:#0d0814}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+p code,li code,td code,.box code,.trap code,summary code{font-size:.86em;background:var(--paper2);border:1px solid var(--line);padding:.05rem .4rem;border-radius:6px;color:#ffd1e3}
+pre.py{background:var(--code);border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:.7rem 0 1rem;color:#efe6fb}
+pre.py .k{color:#ff79b0;font-weight:700}pre.py .b{color:#c7a3ff}pre.py .s{color:#8be9b0}pre.py .n{color:#ffcf70}
+pre.py .c{color:#8f80a6;font-style:italic}pre.py .f{color:#6cc4ff;font-weight:700}pre.py .hl{background:#ff5c9333;border-radius:4px;box-shadow:0 0 0 2px #ff5c9333}
+.codehead{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin:.8rem 0 -.4rem;font-weight:700}
+.gsvg{width:100%;height:auto;color:var(--ink);display:block}
+.gn{fill:var(--paper2);stroke:currentColor;stroke-width:1.6}.gt{fill:var(--ink);font:700 14px 'Atkinson Hyperlegible',sans-serif}
+.gn.seen{fill:var(--rose);stroke:var(--rose)}.gt.seen{fill:#fff}.gn.done{fill:var(--mauve);stroke:var(--mauve)}.gt.done{fill:#120b1a}
+.gn.cur{stroke:var(--ink);stroke-width:3.4}
+.gbox{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:.6rem}
+.gbox.sm{max-width:360px}
+.simgrid{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.simgrid{grid-template-columns:1fr}}
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.3rem 0 .9rem}
+select.inp{width:auto;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;min-height:2.1rem;align-items:center}
+.chip{font:700 .95rem 'JetBrains Mono',monospace;padding:.2rem .6rem;border-radius:8px;background:var(--rose);color:#fff}
+.chip.e{background:none;color:var(--muted);font:400 .9rem 'Atkinson Hyperlegible'}
+.vt{border-collapse:collapse;font:14px 'JetBrains Mono',monospace;margin:.3rem 0}
+.vt th,.vt td{border:1px solid var(--line);padding:.25rem .5rem;text-align:center;min-width:2rem}
+.vt th{color:var(--mauve);font-family:'Atkinson Hyperlegible';background:var(--paper2)}
+.vt td.cur{background:var(--rose-l);font-weight:700}.vt td.bad{background:var(--no-l);color:var(--no);font-weight:700}.vt td.ok{color:var(--ok)}
+.vt input{width:2.6rem;font:inherit;text-align:center;padding:.2rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.vt input.bad{border-color:var(--no);background:var(--no-l)}.vt input.ok{border-color:var(--ok);background:var(--ok-l)}
+.codesim{font:12.5px/1.65 'JetBrains Mono',monospace;background:var(--code);border-radius:14px;padding:.5rem 0;overflow-x:auto;border:1px solid var(--line)}
+.codesim div{padding:0 .9rem;white-space:pre;color:#cdbfe0}.codesim div.on{background:#ff5c9330;box-shadow:inset 4px 0 0 var(--rose);color:#fff}
+.msg{font-weight:700;padding:.7rem 1rem;border-radius:12px;background:var(--mauve-l);min-height:3rem;margin:.6rem 0}
+.legend3{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.85rem;color:var(--muted);margin:.4rem .2rem}
+.legend3 span{display:inline-flex;align-items:center;gap:.4rem}.legend3 i{display:inline-block;width:20px;border-top:3px solid}
+.legend3 b{display:inline-block;width:11px;height:11px;border-radius:50%}
+.vs{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.vs h4{margin-top:0}
+.pat{border-left:4px solid var(--mauve)}
+.pat .when{font-size:.92rem;color:var(--muted);margin:-.2rem 0 .5rem}
+table.t{border-collapse:collapse;width:100%;font-size:.95rem;margin:.5rem 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+table.t th{color:var(--mauve);font-family:'Fraunces',serif;font-weight:500}
+.scroll{overflow-x:auto}
+.exlist{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));margin-bottom:1.2rem}
+.ex{display:none}.ex.on{display:block}
+.arcsel{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.4rem 0}
+.arcsel label{display:inline-flex;gap:.35rem;align-items:center;font:700 .9rem 'JetBrains Mono';background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:.2rem .5rem}
+.arcsel select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.1rem}
+.arcsel select.bad{border-color:var(--no);color:var(--no)}.arcsel select.ok{border-color:var(--ok);color:var(--ok)}
+.sheet pre.py{background:none!important;border:none;padding:0 0 0 4mm;font-size:9pt;line-height:1.45;margin:1.5mm 0}
+.sheet .gsvg{color:#111}.sheet .gn{fill:#fff!important;stroke:#111!important}.sheet .gt{fill:#111!important;font-size:13px}
+.sheet .gsvg path,.sheet .gsvg line{stroke:#111!important}
+.sheet .gfig{width:62%;margin:2mm auto}.sheet .gfig.sm{width:44%}.sheet .figcap{text-align:center;font-size:9.5pt;margin-bottom:2mm}
+.sheet .vt{font-size:9.5pt}.sheet .vt th,.sheet .vt td{border:.6pt solid #111!important;padding:1px 6px;min-width:0}
+.sheet .vt td.bad{text-decoration:underline;font-weight:bold;border:1.4pt solid #111!important}
+.sheet .annexe pre{font-size:9pt;border:.6pt solid #111;padding:2mm 4mm}
+.sheet .twocol{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.sheet code{background:none!important;border:none;padding:0;font-size:.92em}
+.sheet table.t th,.sheet table.t td{border-bottom:.5pt solid #111!important;padding:1px 4px;font-size:9.5pt}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../#b6">← Labo S3 · B6</a>
+    <div class="kicker" style="margin-top:1rem">Algo · Graphes · ECUE [Graphs] · S3</div>
+    <h1>Labo des Graphes</h1>
+  </div>
+  <div class="muted" style="max-width:340px">Parcours largeur et profondeur, forêts couvrantes, connexité, Union-Find. Tout le code est en Python <b>algo_py</b>, comme à l'exam, et chaque réponse est calculée par le site.</div>
+</header>
+<nav class="tabs"><div class="in" id="tabs">
+  <button data-t="comprendre" class="on">Comprendre</button>
+  <button data-t="cours">Cours</button>
+  <button data-t="patterns">Patterns</button>
+  <button data-t="main">S'entraîner</button>
+  <button data-t="annales">Annales</button>
+</div>
+<div class="in prac" id="pracNav">
+  <button data-t="main">À la main</button>
+  <button data-t="exos">Exercices</button>
+  <button data-t="qcm">QCM</button>
+  <button data-t="defs">Définitions</button>
+</div></nav>
+<main>
+
+<!-- ============ COMPRENDRE ============ -->
+<section class="tab on" id="comprendre">
+  <h2>Parcourir un graphe, c'est quoi ?</h2>
+  <div class="grid2">
+  <div class="card lines">
+    <p>Un graphe : des <b>sommets</b> numérotés de $0$ à $n-1$, reliés par des <b>liaisons</b>.</p>
+    <p>Parcourir : visiter <b>chaque sommet une seule fois</b>, en suivant les liaisons.</p>
+    <p>Pour ne pas tourner en rond, on <b>marque</b> les sommets déjà vus, dans un vecteur.</p>
+    <p>La seule différence entre les deux parcours : <b>l'ordre</b> dans lequel on traite les sommets découverts.</p>
+  </div>
+  <div class="card lines">
+    <p><b style="color:var(--rose)">Largeur (BFS)</b> : une <b>file</b>. On traite les sommets dans l'ordre où on les a découverts.<br>⇒ par distance croissante, « en ondes ».</p>
+    <p><b style="color:var(--mauve)">Profondeur (DFS)</b> : récursif (une <b>pile</b>). On s'enfonce dès qu'on trouve un voisin nouveau.<br>⇒ on va au bout d'un chemin, puis on revient.</p>
+    <p>Les arcs qui ont servi à découvrir un sommet forment la <b>forêt couvrante</b>.</p>
+  </div>
+  </div>
+
+  <h2 style="margin-top:1.4rem">Le simulateur</h2>
+  <p class="intro">Choisis un graphe, un parcours et un départ. Avance pas à pas : le code, la file ou la pile et le vecteur des pères suivent.</p>
+  <div class="ctl">
+    <select class="inp" id="simG" aria-label="Graphe"></select>
+    <span class="sub" style="margin:0" id="simA"><button data-a="bfs" class="on">Largeur</button><button data-a="dfs">Profondeur</button></span>
+    <label class="muted">Départ <select class="inp" id="simS" aria-label="Départ"></select></label>
+  </div>
+  <div class="simgrid">
+    <div>
+      <div class="gbox" id="simSvg"></div>
+      <div class="legend3" id="simLeg"></div>
+      <div class="msg" id="simMsg" aria-live="polite"></div>
+      <div class="row">
+        <button class="btn sm" id="simFirst" aria-label="Début">⏮</button>
+        <button class="btn sm" id="simPrev" aria-label="Pas précédent">◀</button>
+        <button class="btn p" id="simRun">▶ Lecture</button>
+        <button class="btn sm" id="simNext" aria-label="Pas suivant">▶</button>
+        <input type="range" id="simBar" min="0" value="0" style="flex:1;min-width:120px" aria-label="Avancement">
+        <span class="muted mono" id="simCnt"></span>
+      </div>
+    </div>
+    <div>
+      <h4 id="simStT" style="margin-top:0">File</h4>
+      <div class="chips" id="simSt"></div>
+      <h4>Ordre de rencontre (un arbre par ligne)</h4>
+      <div class="mono" id="simOrd" style="line-height:1.9"></div>
+      <h4>Vecteurs</h4>
+      <div class="scroll"><table class="vt" id="simVec"></table></div>
+      <h4>Code exécuté</h4>
+      <div class="codesim" id="simCode"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURS ============ -->
+<section class="tab" id="cours">
+  <h2>Le cours</h2>
+  <div class="sub" id="coursNav">
+    <button data-c="voc" class="on">Vocabulaire</button><button data-c="cls">Graph / GraphMat</button><button data-c="bfs">Largeur</button><button data-c="dfs">Profondeur</button><button data-c="foret">À la main</button><button data-c="cnx">Connexité</button><button data-c="uf">Union-Find</button><button data-c="app">Applications</button>
+  </div>
+
+  <div class="cpanel on" data-c="voc">
+  <div class="card">
+    <h3>Vocabulaire</h3>
+    <p>$G=\langle S,A\rangle$ : $n=|S|$ est l'<b>ordre</b>, $m=|A|$ le nombre de liaisons.</p>
+    <div class="scroll"><table class="t"><tr><th>Notion</th><th>Non orienté</th><th>Orienté</th></tr>
+    <tr><td>Liaison</td><td>arête $\{x,y\}$</td><td>arc $(x,y)$, $x\to y$</td></tr>
+    <tr><td>Degré</td><td>$d(x)$ ; $\sum d(x)=2m$ ; une boucle compte 2</td><td>$d^+(x)$ sortant, $d^-(x)$ entrant ; $\sum d^+=\sum d^-=m$</td></tr>
+    <tr><td>Suite de liaisons</td><td>chaîne</td><td>chemin</td></tr>
+    <tr><td>Revient au départ</td><td>cycle</td><td>circuit</td></tr>
+    <tr><td>Tout est relié</td><td>connexe</td><td>fortement connexe</td></tr></table></div>
+    <ul class="lines">
+      <li><b>Distance</b> $d(x,y)$ : nombre de liaisons d'une plus courte chaîne (ou chemin).</li>
+      <li><b>Excentricité</b> $ecc(x)=\max_y d(x,y)$. <b>Rayon</b> = min des ecc, <b>diamètre</b> = max, <b>centre</b> = sommets d'ecc minimale.</li>
+      <li><b>Arbre</b> : non orienté, connexe, sans cycle ⇔ connexe et $m=n-1$.</li>
+      <li><b>Arborescence</b> de racine $r$ : $d^-(r)=0$, tous les autres $d^-=1$, tout est atteignable depuis $r$.</li>
+      <li><b>DAG</b> : graphe orienté sans circuit.</li>
+      <li><b>1-graphe / p-graphe</b> : au plus 1 / au plus $p$ liaisons entre deux sommets (multigraphe).</li>
+    </ul>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="cls">
+  <div class="card">
+    <h3>Les deux implémentations</h3>
+    <div class="grid2">
+      <div class="lines"><p><b>Graph</b> : listes d'adjacence.</p><p><code>G.adjlists[x]</code> = successeurs (voisins) de $x$.</p><p>Non orienté : l'arête $\{x,y\}$ est dans <b>les deux</b> listes.</p><p>Liaisons multiples : $y$ apparaît plusieurs fois.</p><p>Mémoire $\mathcal{O}(n+m)$ : <b>c'est la version de l'exam</b>.</p></div>
+      <div class="lines"><p><b>GraphMat</b> : matrice d'adjacence.</p><p><code>G.adj[x][y]</code> = nombre de liaisons de $x$ vers $y$.</p><p>Non orienté ⇒ matrice symétrique.</p><p>Mémoire $\Theta(n^2)$, test d'une liaison en $\mathcal{O}(1)$.</p><p>Parcours : on teste les $n$ colonnes pour chaque sommet.</p></div>
+    </div>
+    <div class="codehead">algo_py/graph.py</div>
+<pre class="py"><code>class Graph:
+    def __init__(self, order, directed, labels=None):
+        self.order = order                 # nombre de sommets
+        self.directed = directed           # True si orienté
+        self.adjlists = []
+        for _ in range(order):
+            self.adjlists.append([])
+        self.labels = labels
+
+    def addedge(self, src, dst):
+        if src &gt;= self.order or src &lt; 0:
+            raise IndexError("Invalid src index")
+        if dst &gt;= self.order or dst &lt; 0:
+            raise IndexError("Invalid dst index")
+        self.adjlists[src].append(dst)
+        if not self.directed and dst != src:
+            self.adjlists[dst].append(src)
+
+    def addvertex(self, number=1, labels=None):
+        self.order += number
+        for _ in range(number):
+            self.adjlists.append([])
+        if labels:
+            self.labels += labels
+
+    def removeedge(self, src, dst):
+        if dst in self.adjlists[src]:
+            self.adjlists[src].remove(dst)
+            if not self.directed and dst != src:
+                self.adjlists[dst].remove(src)</code></pre>
+    <div class="codehead">algo_py/graphmat.py <span>(même interface, version matrice)</span></div>
+<pre class="py"><code>class GraphMat:
+    def __init__(self, order, directed, labels=None):
+        self.order = order
+        self.directed = directed
+        self.adj = []
+        for _ in range(order):
+            self.adj.append([0] * order)   # order x order zéros
+        self.labels = labels
+
+    def addedge(self, src, dst, number=1):
+        self.adj[src][dst] += number
+        if not self.directed and dst != src:
+            self.adj[dst][src] += number</code></pre>
+    <p class="muted">GraphMat est reconstruit d'après le TD : vérifie les détails dans ton <code>algo_py</code>.</p>
+    <h4>TD1 : degrés dans les deux implémentations</h4>
+<pre class="py"><code>def degrees(G):                    # GraphMat, non orienté
+    deg = [0] * G.order
+    for x in range(G.order):
+        for y in range(G.order):
+            deg[x] += G.adj[x][y]
+        deg[x] += G.adj[x][x]          # une boucle compte deux fois
+    return deg
+
+def in_out_degrees(G):             # Graph, orienté
+    din = [0] * G.order
+    dout = [0] * G.order
+    for x in range(G.order):
+        dout[x] = len(G.adjlists[x])
+        for y in G.adjlists[x]:
+            din[y] += 1
+    return (din, dout)</code></pre>
+    <div class="box m">Sur l'exemple du TD : <code>degrees(G2mat)</code> donne <code>[4, 1, 5, 1, 3, 3, 4, 4, 4, 1]</code> et <code>in_out_degrees(G1)</code> donne <code>([3, 4, 1, 2, 3, 2, 3, 0, 2], [6, 1, 1, 2, 0, 3, 2, 3, 2])</code>.</div>
+    <h4>Coûts</h4>
+    <div class="scroll"><table class="t"><tr><th>Opération</th><th>Listes (Graph)</th><th>Matrice (GraphMat)</th></tr>
+    <tr><td>Parcours complet</td><td>$\mathcal{O}(n+m)$</td><td>$\mathcal{O}(n^2)$</td></tr>
+    <tr><td>Voisins de $x$</td><td>$\mathcal{O}(d(x))$</td><td>$\mathcal{O}(n)$</td></tr>
+    <tr><td>$x\to y$ existe ?</td><td>$\mathcal{O}(d(x))$</td><td>$\mathcal{O}(1)$</td></tr>
+    <tr><td>Mémoire</td><td>$\mathcal{O}(n+m)$</td><td>$\Theta(n^2)$</td></tr></table></div>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="bfs">
+  <div class="card">
+    <h3>Parcours largeur (BFS)</h3>
+    <ul class="lines">
+      <li>On enfile la source, on la marque.</li>
+      <li>Tant que la file n'est pas vide : on défile $x$, et chaque voisin $y$ <b>non marqué</b> est marqué puis enfilé.</li>
+      <li>On marque <b>à l'enfilage</b> : un sommet n'entre qu'une fois dans la file.</li>
+      <li>Les sommets sortent par <b>distance croissante</b> : c'est l'outil du « plus court ».</li>
+      <li>Parcours complet : on relance depuis chaque sommet non vu ⇒ une <b>forêt</b>.</li>
+      <li>Coût : $\mathcal{O}(n+m)$ en listes, $\mathcal{O}(n^2)$ en matrice.</li>
+    </ul>
+    <div class="grid2">
+    <div><div class="codehead">Matrice : affichage, un arbre par ligne</div>
+<pre class="py"><code>def __bfs(G, s, M):
+    q = Queue()
+    q.enqueue(s)
+    M[s] = True
+    while not q.isempty():
+        x = q.dequeue()
+        print(x, end=' ')
+        for y in range(G.order):
+            if G.adj[x][y] and not M[y]:
+                M[y] = True
+                q.enqueue(y)
+
+def bfs(G):
+    M = [False] * G.order
+    for s in range(G.order):
+        if not M[s]:
+            __bfs(G, s, M)
+            print()</code></pre></div>
+    <div><div class="codehead">Listes : vecteur de la forêt couvrante</div>
+<pre class="py"><code>def __bfs(G, s, P):
+    q = Queue()
+    q.enqueue(s)
+    P[s] = -1                      # racine
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if P[y] is None:       # pas encore vu
+                P[y] = x
+                q.enqueue(y)
+
+def bfs(G, src=0):
+    P = [None] * G.order
+    __bfs(G, src, P)
+    for s in range(G.order):
+        if P[s] is None:
+            __bfs(G, s, P)
+    return P</code></pre></div>
+    </div>
+    <div class="trap"><b>Piège :</b> <code>list.pop(0)</code> à la place d'une <code>Queue</code> coûte $\mathcal{O}(n)$ à chaque défilage : le BFS devient quadratique.</div>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="dfs">
+  <div class="card">
+    <h3>Parcours profondeur (DFS)</h3>
+    <ul class="lines">
+      <li>Récursif : on marque $x$, puis on descend dans chaque voisin non marqué.</li>
+      <li>Première rencontre de $x$ : ordre <b>préfixe</b> <code>pref[x]</code>.</li>
+      <li>Dernière rencontre (tous ses descendants finis) : ordre <b>suffixe</b> <code>suff[x]</code>.</li>
+      <li>Un seul compteur pour les deux, donc toujours $pref(x)&lt;suff(x)$.</li>
+      <li>Pour la forêt : <code>P[y] = x</code> juste avant l'appel récursif.</li>
+    </ul>
+    <div class="grid2">
+    <div><div class="codehead">Affichage préfixe, les deux implémentations</div>
+<pre class="py"><code>def __dfs(G, x, M):              # listes
+    M[x] = True
+    print(x, end=' ')
+    for y in G.adjlists[x]:
+        if not M[y]:
+            __dfs(G, y, M)
+
+def __dfsmat(G, x, M):           # matrice
+    M[x] = True
+    print(x, end=' ')
+    for y in range(G.order):
+        if G.adj[x][y] and not M[y]:
+            __dfsmat(G, y, M)
+
+def dfs(G):
+    M = [False] * G.order
+    for s in range(G.order):
+        if not M[s]:
+            __dfs(G, s, M)
+            print()</code></pre></div>
+    <div><div class="codehead">Orienté : classer les arcs avec pref / suff</div>
+<pre class="py"><code>def __dfs(G, x, pref, suff, cpt):
+    cpt += 1
+    pref[x] = cpt
+    for y in G.adjlists[x]:
+        if pref[y] == 0:
+            print(x, "->", y, "couvrant")
+            cpt = __dfs(G, y, pref, suff, cpt)
+        elif suff[y] == 0:
+            print(x, "->", y, "retour")
+        elif pref[x] &lt; pref[y]:
+            print(x, "->", y, "avant")
+        else:
+            print(x, "->", y, "croisé")
+    cpt += 1
+    suff[x] = cpt
+    return cpt</code></pre></div>
+    </div>
+    <h4>Les types d'arcs</h4>
+    <div class="scroll"><table class="t"><tr><th>Type</th><th>Test pendant le DFS</th><th>Après le DFS</th><th>Sens</th></tr>
+    <tr><td style="color:var(--mauve)"><b>Couvrant</b></td><td><code>pref[y] == 0</code></td><td>$pref(x)&lt;pref(y)$, $suff(y)&lt;suff(x)$</td><td>dans la forêt</td></tr>
+    <tr><td style="color:var(--rose)"><b>Retour</b></td><td><code>suff[y] == 0</code></td><td>$pref(y)\le pref(x)$, $suff(x)\le suff(y)$</td><td>vers un ancêtre : <b>circuit</b></td></tr>
+    <tr><td style="color:var(--sky)"><b>Avant</b></td><td><code>pref[x] &lt; pref[y]</code></td><td>comme couvrant, hors forêt</td><td>vers un descendant</td></tr>
+    <tr><td style="color:var(--amber)"><b>Croisé</b></td><td>sinon</td><td>$suff(y)&lt;pref(x)$</td><td>vers un sommet fini, ailleurs</td></tr></table></div>
+    <div class="box"><b>Non orienté : seulement 2 types.</b> Couvrante, ou <b>retour</b> (vers un ancêtre déjà vu, autre que le père). Une arête retour ⇔ un cycle.<br>Il faut connaître le père pour ne pas reprendre l'arête $x$–$P[x]$, et <code>pref</code> pour n'afficher chaque retour qu'une fois.</div>
+<pre class="py"><code>def __dfs_undir(G, x, P, pref, cpt):
+    cpt += 1
+    pref[x] = cpt
+    for y in G.adjlists[x]:
+        if pref[y] == 0:
+            P[y] = x
+            cpt = __dfs_undir(G, y, P, pref, cpt)
+        elif y != P[x] and pref[y] &lt; pref[x]:
+            print(x, "--", y, "retour")
+    return cpt</code></pre>
+    <div class="box m"><b>À retenir :</b> sans circuit, tout arc $u\to v$ vérifie $suff(v)&lt;suff(u)$. L'ordre suffixe <b>décroissant</b> est donc un tri topologique.</div>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="foret">
+  <div class="card">
+    <h3>Faire un parcours à la main (exam)</h3>
+    <div class="step"><span class="n">1</span><div>Écris les listes d'adjacence <b>triées</b> : à l'exam, les sommets sont choisis en ordre croissant.</div></div>
+    <div class="step"><span class="n">2</span><div>BFS : tiens la <b>file</b> à jour sur ton brouillon (barre ce que tu défiles). DFS : tiens la <b>pile d'appels</b> (le chemin de la racine au sommet courant).</div></div>
+    <div class="step"><span class="n">3</span><div>À chaque nouveau sommet $y$ découvert depuis $x$ : note <code>P[y] = x</code> et dessine l'arc $x\to y$ dans la forêt.</div></div>
+    <div class="step"><span class="n">4</span><div>Quand tout est fini depuis la source, <b>relance</b> sur le plus petit sommet non vu : il devient une nouvelle racine (<code>P = -1</code>).</div></div>
+    <div class="step"><span class="n">5</span><div>DFS orienté : numérote avec <b>un seul compteur</b> l'entrée (pref) et la sortie (suff) de chaque sommet, puis classe les arcs restants avec le tableau.</div></div>
+    <h4>Représenter la forêt de manière linéaire</h4>
+    <ul class="lines"><li>Le <b>vecteur des pères</b> <code>P</code> : <code>P[x]</code> = père de $x$, <code>-1</code> pour une racine.</li><li>Il contient toute la forêt : chaque sommet n'a qu'un père.</li><li>Exemple du TD : BFS de G1 depuis 0 → <code>[-1, 0, 5, 0, 0, 0, 3, -1, 7]</code>.</li></ul>
+    <div class="box m">Entraîne-toi sur des graphes aléatoires dans <b>S'entraîner → À la main</b> : le site vérifie ton ordre, ton vecteur et tes types d'arcs.</div>
+    <h4>Graphe vs arbre (TD1 2.1)</h4>
+    <ul class="lines"><li>Comme un arbre : on visite tout, en largeur (file) ou en profondeur (récursif).</li><li>Différence 1 : un sommet peut être atteint par <b>plusieurs chemins</b> ⇒ il faut <b>marquer</b>.</li><li>Différence 2 : il n'y a pas de racine unique, et tout n'est pas forcément atteignable ⇒ il faut <b>relancer</b> depuis chaque sommet non vu.</li></ul>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="cnx">
+  <div class="card">
+    <h3>Connexité, cas statique</h3>
+    <p class="intro">Le graphe est donné en entier : un parcours suffit.</p>
+    <div class="grid2">
+    <div><h4 style="margin-top:0">Composantes connexes (TD2 « Connect me »)</h4>
+<pre class="py"><code>def __comp(G, x, cc, no):
+    cc[x] = no
+    for y in G.adjlists[x]:
+        if cc[y] == 0:
+            __comp(G, y, cc, no)
+
+def components(G):
+    cc = [0] * G.order         # 0 = pas encore vu
+    no = 0
+    for s in range(G.order):
+        if cc[s] == 0:
+            no += 1
+            __comp(G, s, cc, no)
+    return (no, cc)</code></pre>
+    <p class="muted">Sur G2 du TD : <code>(2, [1, 1, 2, 1, 1, 2, 2, 2, 2, 1])</code>.</p></div>
+    <div><h4 style="margin-top:0">Fermeture transitive $G^*$</h4>
+    <ul class="lines"><li>$x\to y$ dans $G^*$ ⇔ il existe un chemin (une chaîne) de $x$ à $y$.</li><li>Non orienté : $G^*$ relie tous les sommets d'une même composante ⇒ <b>blocs de 1</b>.</li><li>Convention des corrigés : diagonale à 1.</li><li>Relier deux composantes de tailles $a$ et $b$ ajoute $a\times b$ arêtes à $G^*$.</li></ul>
+<pre class="py"><code>def warshall(G):               # GraphMat, Θ(n³)
+    n = G.order
+    M = []
+    for i in range(n):
+        M.append([G.adj[i][j] &gt; 0 for j in range(n)])
+    for k in range(n):
+        for i in range(n):
+            if M[i][k]:            # sinon rien à gagner
+                for j in range(n):
+                    if M[k][j]:
+                        M[i][j] = True
+    return M</code></pre></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="uf">
+  <div class="card">
+    <h3>Connexité, cas évolutif : Union-Find</h3>
+    <p class="intro">Les arêtes arrivent une par une : relancer un parcours à chaque ajout coûterait trop cher.</p>
+    <div class="grid2">
+    <div><ul class="lines">
+      <li>Chaque composante est un <b>arbre</b> rangé dans un vecteur <code>P</code> : <code>P[x]</code> = père de $x$.</li>
+      <li><b>Racine</b> = représentant de la composante, avec <code>P[r] &lt; 0</code>.</li>
+      <li><code>trouver(x)</code> remonte jusqu'à la racine ; <code>réunir(x, y)</code> accroche une racine sous l'autre.</li>
+      <li>Même racine ⇔ même composante. Unir deux sommets déjà reliés ⇒ l'arête ferme un <b>cycle</b>.</li>
+      <li><b>Union pondérée</b> : la racine stocke <code>-taille</code>, on accroche le petit arbre sous le gros.</li>
+      <li><b>Compression</b> : après <code>trouver(x)</code>, tout le chemin pointe directement sur la racine.</li>
+      <li>Versions non optimisées : racines à <code>-1</code>, pas de taille, pas de compression.</li>
+    </ul>
+    <h4>Lire un vecteur P</h4>
+    <div class="step"><span class="n">1</span><div>Repère les racines (valeurs négatives).</div></div>
+    <div class="step"><span class="n">2</span><div>Pour chaque sommet, remonte les pères jusqu'à une racine.</div></div>
+    <div class="step"><span class="n">3</span><div>Une racine = une composante. En pondéré, $-P[r]$ = taille : vérifie que ça colle.</div></div></div>
+    <div>
+<pre class="py"><code>def find(x, P):                # simple
+    while P[x] &gt;= 0:
+        x = P[x]
+    return x
+
+def union(x, y, P):            # simple
+    rx = find(x, P)
+    ry = find(y, P)
+    if rx != ry:
+        P[ry] = rx
+
+def find_comp(x, P):           # avec compression
+    r = x
+    while P[r] &gt;= 0:
+        r = P[r]
+    while x != r:
+        nxt = P[x]
+        P[x] = r
+        x = nxt
+    return r
+
+def union_weighted(x, y, P):   # union pondérée
+    rx = find_comp(x, P)
+    ry = find_comp(y, P)
+    if rx != ry:
+        if P[rx] &lt;= P[ry]:     # rx est le plus gros
+            P[rx] += P[ry]
+            P[ry] = rx
+        else:
+            P[ry] += P[rx]
+            P[rx] = ry</code></pre></div>
+    </div>
+  </div>
+  </div>
+
+  <div class="cpanel" data-c="app">
+  <div class="card">
+    <h3>Applications classiques</h3>
+    <div class="scroll"><table class="t"><tr><th>Problème</th><th>Parcours</th><th>Idée</th></tr>
+    <tr><td>Distance, plus court chemin</td><td>BFS</td><td><code>dist</code> ou <code>P</code>, puis remontée des pères</td></tr>
+    <tr><td>Excentricité</td><td>BFS</td><td>distance du <b>dernier</b> sommet défilé</td></tr>
+    <tr><td>Rayon, centre, diamètre</td><td>BFS depuis chaque sommet</td><td>min / argmin / max des ecc ; couper si on dépasse le meilleur</td></tr>
+    <tr><td>Un chemin entre a et b</td><td>DFS ou BFS</td><td>arrêt dès qu'on atteint b</td></tr>
+    <tr><td>Composantes</td><td>DFS / BFS / Union-Find</td><td>vecteur <code>cc</code></td></tr>
+    <tr><td>Cycle (non orienté)</td><td>DFS</td><td>voisin déjà vu qui n'est pas le père</td></tr>
+    <tr><td>Circuit (orienté)</td><td>DFS</td><td>arc retour : voisin <b>en cours</b></td></tr>
+    <tr><td>Biparti ($\chi\le 2$)</td><td>BFS ou DFS</td><td>couleurs alternées, conflit ⇒ non</td></tr>
+    <tr><td>Tri topologique</td><td>DFS</td><td>ajout à la sortie, puis on inverse</td></tr>
+    <tr><td>Plus long chemin (DAG)</td><td>DFS</td><td><code>long[x] = max(long[y] + 1)</code></td></tr>
+    <tr><td>Arborescence</td><td>degrés + DFS</td><td>une racine, autres $d^-=1$, tout atteint</td></tr></table></div>
+    <div class="box">« plus court », « distance », « niveau » ⇒ <b>BFS</b>. « circuit », « ordre », « arbre », « plus long dans un DAG » ⇒ <b>DFS</b>. Arêtes ajoutées une par une ⇒ <b>Union-Find</b>.</div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section class="tab" id="patterns">
+  <h2>Les patterns qui reviennent</h2>
+  <p class="intro">Presque chaque exo = un squelette + 2 ou 3 lignes à adapter. Apprends les squelettes, puis repère lequel l'énoncé demande.</p>
+
+  <div class="card">
+    <h3>BFS et DFS : le même moule</h3>
+    <p>Les deux parcours ont la même enveloppe. Seules les lignes <span style="background:#ff5c9333;border-radius:4px;padding:0 .3rem">surlignées</span> changent.</p>
+    <div class="vs">
+<div><h4>Largeur</h4><pre class="py" data-hl="3,4,5,6,7,11"><code>def _bfs(G, src, vect):
+    """BFS depuis src : remplit vect"""
+    q = Queue()
+    vect[src] = -1               # marquer la source
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if vect[y] == 0:     # pas encore vu
+                vect[y] = ...
+                q.enqueue(y)
+
+def parcours(G):
+    vect = [0] * G.order
+    for s in range(G.order):
+        if vect[s] == 0:
+            _bfs(G, s, vect)
+    return vect</code></pre></div>
+<div><h4>Profondeur</h4><pre class="py" data-hl="6,13"><code>def _dfs(G, x, vect):
+    """DFS depuis x : remplit vect"""
+    for y in G.adjlists[x]:
+        if vect[y] == 0:         # pas encore vu
+            vect[y] = ...
+            _dfs(G, y, vect)     # on descend tout de suite
+
+
+def parcours(G):
+    vect = [0] * G.order
+    for s in range(G.order):
+        if vect[s] == 0:
+            vect[s] = -1         # marquer la source
+            _dfs(G, s, vect)
+    return vect</code></pre></div>
+    </div>
+    <ul class="lines">
+      <li>Même vecteur <code>vect</code> : il sert de <b>marquage</b> et de <b>résultat</b> (père, distance, couleur, numéro de composante).</li>
+      <li>Même boucle principale : relancer sur chaque sommet non vu.</li>
+      <li>Même test : <code>if vect[y] == 0</code> puis on écrit <code>vect[y]</code>.</li>
+      <li>BFS : on enfile <code>y</code>. DFS : on <b>appelle</b> sur <code>y</code>.</li>
+    </ul>
+  </div>
+
+  <div class="box"><b>La question à se poser :</b> « plus court », « distance », « niveau » ⇒ <b>BFS</b> (P2, P6). « circuit », « arbre », « ordre », « plus long » ⇒ <b>DFS</b> (P3 à P5). Arêtes une par une ⇒ <b>Union-Find</b> (P8). Tout le graphe ⇒ <b>P1</b> autour.</div>
+
+  <div class="card pat"><h3>P1. L'enveloppe : parcours complet</h3>
+  <p class="when">Dès que le graphe peut être non connexe, ou que l'énoncé dit « le graphe ».</p>
+<pre class="py"><code>def nom_exo(G):
+    vect = [0] * G.order                 # 0 = pas encore vu
+    for s in range(G.order):
+        if vect[s] == 0:                 # nouvelle composante
+            if _aux(G, s, vect) == False:
+                return False             # échec : on arrête tout
+    return True</code></pre>
+  <p><b>Exos :</b> composantes, two_coloring, tri topologique, longest_path, parcours complets.</p></div>
+
+  <div class="card pat"><h3>P2. BFS depuis src</h3>
+  <p class="when">Distances, plus court chemin, couleurs alternées.</p>
+<pre class="py"><code>def _aux_bfs(G, src, vect):
+    """BFS depuis src (à documenter selon l'exo)"""
+    q = Queue()
+    vect[src] = ...                      # père -1 | dist 0 | couleur -1
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if vect[y] == 0:             # ou -1 / None : « pas vu »
+                vect[y] = ...            # x | vect[x] + 1 | -1 * vect[x]
+                q.enqueue(y)
+            elif ...:                    # test d'échec éventuel
+                return False
+    return True</code></pre>
+  <div class="scroll"><table class="t"><tr><th>Exo</th><th>vect[src]</th><th>vect[y]</th><th>Test</th></tr>
+  <tr><td>Forêt couvrante</td><td><code>-1</code></td><td><code>x</code></td><td>aucun</td></tr>
+  <tr><td>Distances, ecc</td><td><code>0</code></td><td><code>vect[x] + 1</code></td><td>ecc = <code>vect[x]</code> du dernier défilé</td></tr>
+  <tr><td>two_coloring</td><td><code>-1</code></td><td><code>-1 * vect[x]</code></td><td><code>vect[y] == vect[x]</code> ⇒ False</td></tr>
+  <tr><td>Chemin src → dst</td><td><code>-1</code></td><td><code>x</code></td><td><code>y == dst</code> ⇒ on remonte (P7)</td></tr></table></div></div>
+
+  <div class="card pat"><h3>P3. DFS simple</h3>
+  <p class="when">Rien ne peut échouer : on veut juste tout marquer.</p>
+<pre class="py"><code>def _aux_dfs(G, x, vect, no):
+    """marque avec no tous les sommets atteints depuis x"""
+    vect[x] = no
+    for y in G.adjlists[x]:
+        if vect[y] == 0:
+            _aux_dfs(G, y, vect, no)</code></pre>
+  <p><b>Exos :</b> composantes connexes, affichage préfixe, forêt (<code>vect[y] = x</code> avant l'appel).</p></div>
+
+  <div class="card pat"><h3>P4. DFS qui peut échouer</h3>
+  <p class="when">L'énoncé demande « vérifier que », « est-ce que », « retourne False si ».</p>
+<pre class="py"><code>def _aux(G, src, vect):
+    """DFS depuis src ; False dès qu'un problème est trouvé"""
+    for y in G.adjlists[src]:
+        if vect[y] == 0:                 # pas vu : on descend
+            vect[y] = ...
+            if _aux(G, y, vect) == False:
+                return False             # on PROPAGE l'échec
+        elif PROBLEME:                   # déjà vu : on teste
+            return False
+    return True</code></pre>
+  <div class="trap"><b>Règle d'or :</b> après chaque appel récursif, <code>if _aux(...) == False: return False</code>. Sinon l'échec est perdu.</div>
+  <div class="scroll"><table class="t"><tr><th>Exo</th><th>vect[y]</th><th>PROBLEME</th></tr>
+  <tr><td>two_coloring (DFS)</td><td><code>-1 * vect[src]</code></td><td><code>vect[y] == vect[src]</code></td></tr>
+  <tr><td>Arborescence</td><td><code>True</code></td><td>déjà vu ⇒ deux chemins vers <code>y</code></td></tr>
+  <tr><td>Chemin src → dst</td><td>père <code>src</code></td><td>inversé : True dès que <code>y == dst</code></td></tr></table></div></div>
+
+  <div class="card pat"><h3>P5. DFS à 3 états : circuits et ordre</h3>
+  <p class="when">Graphe orienté : circuit, tri topologique, plus long chemin dans un DAG.</p>
+<pre class="py"><code>def _aux(G, x, state):
+    """DFS depuis x ; False si un circuit est trouvé"""
+    state[x] = 1                         # en cours
+    for y in G.adjlists[x]:
+        if state[y] == 0:
+            if _aux(G, y, state) == False:
+                return False
+        elif state[y] == 1:
+            return False                 # arc retour : circuit
+        # ICI y est fini : long[x] = max(long[x], long[y] + 1)
+    state[x] = 2                         # fini
+    # SORTIE : tri topo : L.append(x), puis L.reverse() à la fin
+    return True</code></pre></div>
+
+  <div class="card pat"><h3>P6. BFS avec coupure</h3>
+  <p class="when">Les exos de distance : c'est là que se joue l'optimisation.</p>
+<pre class="py"><code>    while not q.isempty():
+        x = q.dequeue()
+        if dist[x] == LIMITE:            # tout ce qui suit est au moins aussi loin
+            return ...
+        for y in G.adjlists[x]:
+            if dist[y] == -1:
+                dist[y] = dist[x] + 1
+                q.enqueue(y)</code></pre>
+  <div class="scroll"><table class="t"><tr><th>Exo</th><th>Coupure</th></tr>
+  <tr><td>Influenceurs</td><td><code>dist[x] &gt; excMin</code> ⇒ ce sommet ne peut pas être au centre</td></tr>
+  <tr><td>Fake news</td><td>on ne développe pas au-delà de <code>(truth + 1) // 2 - 1</code> ; les non-vus sont la réponse</td></tr>
+  <tr><td>Smallest level</td><td>un niveau de taille 1 ⇒ on renvoie tout de suite</td></tr>
+  <tr><td>Distance ≤ k</td><td><code>dist[x] == k</code> ⇒ fini</td></tr></table></div></div>
+
+  <div class="card pat"><h3>P7. Remonter les pères</h3>
+<pre class="py"><code>    path = []
+    while dst != -1:                     # -1 = la racine
+        path.append(dst)
+        dst = P[dst]
+    path.reverse()                       # O(k), une seule fois
+    return path</code></pre>
+  <div class="trap">Jamais <code>insert(0, x)</code> en boucle : $\mathcal{O}(k)$ à chaque fois, donc $\mathcal{O}(k^2)$.</div></div>
+
+  <div class="card pat"><h3>P8. Union-Find</h3>
+<pre class="py"><code>    P = [-1] * n
+    for (x, y) in edges:
+        rx = find(x, P)
+        ry = find(y, P)
+        if rx == ry:
+            ...                          # déjà reliés : cycle
+        else:
+            union(rx, ry, P)</code></pre></div>
+
+  <div class="card"><h3>Quel pattern pour quel exo ?</h3>
+  <div class="scroll"><table class="t"><tr><th>Exo</th><th>Patterns</th></tr>
+  <tr><td>Degrés, in_degrees</td><td>double boucle sur <code>adjlists</code>, pas de parcours</td></tr>
+  <tr><td>Composantes connexes</td><td>P1 + P3</td></tr>
+  <tr><td>two_coloring</td><td>P1 + P2 (BFS) ou P1 + P4 (DFS)</td></tr>
+  <tr><td>Chemin entre deux sommets</td><td>P2 ou P4, puis P7</td></tr>
+  <tr><td>Distance, excentricité, centre</td><td>P2 (+ P6 pour couper)</td></tr>
+  <tr><td>Fake news, smallest level</td><td>P6</td></tr>
+  <tr><td>Tri topologique</td><td>P1 + P5 (ajout à la sortie)</td></tr>
+  <tr><td>Plus long chemin (DAG)</td><td>P1 + P5</td></tr>
+  <tr><td>Arborescence</td><td>degrés + P4</td></tr>
+  <tr><td>Types d'arcs</td><td>P5 avec pref / suff</td></tr>
+  <tr><td>Connexité évolutive</td><td>P8</td></tr></table></div></div>
+</section>
+
+<!-- ============ À LA MAIN ============ -->
+<section class="tab" id="main">
+  <h2>Parcours à la main</h2>
+  <p class="intro">Un graphe aléatoire, comme à l'exam. Fais le parcours sur ton brouillon (sommets en ordre croissant, relance sur le plus petit non vu), puis entre ta réponse.</p>
+  <div class="card">
+    <div class="ctl">
+      <span class="sub" style="margin:0" id="hmA"><button data-a="bfs" class="on">Largeur</button><button data-a="dfs">Profondeur</button></span>
+      <span class="sub" style="margin:0" id="hmD"><button data-d="0" class="on">Non orienté</button><button data-d="1">Orienté</button></span>
+      <button class="btn p" id="hmNew">🎲 Nouveau graphe</button>
+    </div>
+    <div class="grid2">
+      <div class="gbox" id="hmSvg"></div>
+      <div>
+        <p id="hmQ" style="font-weight:700"></p>
+        <label class="muted">Ordre de rencontre (arbres séparés par <code>/</code>)<br><input class="inp wide mono" id="hmOrd" style="width:100%" placeholder="ex. 0 2 5 / 1 3"></label>
+        <h4>Vecteur des pères P <span class="muted">(-1 pour une racine)</span></h4>
+        <div class="scroll"><table class="vt" id="hmP"></table></div>
+        <div id="hmArcBox"></div>
+        <div class="row"><button class="btn v" id="hmCheck">Vérifier</button><button class="btn" id="hmSol">Voir la correction</button><button class="btn" id="hmSim">Rejouer pas à pas</button></div>
+        <div id="hmFb"></div>
+      </div>
+    </div>
+    <div id="hmCorr"></div>
+  </div>
+</section>
+
+<!-- ============ EXERCICES ============ -->
+<section class="tab" id="exos">
+  <h2>Exercices d'annales et de TD</h2>
+  <p class="intro">Essaie avant d'ouvrir la correction. Chaque correction dit où se joue l'optimisation.</p>
+  <div class="sub" id="exNav"></div>
+  <div id="exBox"></div>
+</section>
+
+<!-- ============ QCM ============ -->
+<section class="tab" id="qcm">
+  <h2>QCM express</h2>
+  <p class="score" id="qcmScore"></p>
+  <div class="qcm" id="qcmBox"></div>
+  <button class="btn" id="qcmReset">Recommencer (ordre mélangé)</button>
+</section>
+
+<!-- ============ DÉFINITIONS ============ -->
+<section class="tab" id="defs">
+  <h2>Définitions</h2>
+  <p class="intro">Retourne la carte, puis dis si tu savais. Les cartes ratées reviennent.</p>
+  <div class="progress"><div id="fcBar"></div></div>
+  <p class="muted" id="fcCnt"></p>
+  <div class="flip" id="fc"><div class="in"><div class="f front"><b id="fcF"></b><span class="hint">touche pour retourner</span></div><div class="f back" id="fcB"></div></div></div>
+  <div class="fcbtns"><button class="btn ko" id="fcKo">À revoir</button><button class="btn okb" id="fcOk">Je savais</button></div>
+</section>
+
+<!-- ============ ANNALES ============ -->
+<section class="tab" id="annales">
+  <div class="actl">
+  <h2>Générateur d'annales</h2>
+  <div class="card">
+    <p class="intro" style="margin-top:0">Un partiel P3 complet : 4 exercices, 20 points, avec des graphes tirés au hasard. Le corrigé est calculé par le site. PDF : choisis « Enregistrer au format PDF ». <span class="help" title="iPhone / iPad : Partager → Imprimer → écarte deux doigts sur l'aperçu pour l'ouvrir en PDF.">?</span></p>
+    <div class="row"><button class="btn p" id="annNew">🎲 Nouvelle annale</button><label class="muted">Année : <input class="inp" id="annY" value="2026" inputmode="numeric"></label></div>
+    <div class="row"><span class="sub" style="margin:0" id="annMode"><button data-m="suj" class="on">Sujet</button><button data-m="cor">Corrigé</button></span></div>
+    <div class="row"><button class="btn v" id="annPdfS">📄 PDF du sujet</button><button class="btn v" id="annPdfC">📄 PDF du corrigé</button></div>
+  </div>
+  </div>
+  <div id="annaleDoc"></div>
+</section>
+
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
