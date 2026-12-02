@@ -82,7 +82,40 @@ function layoutScore(G, pos) {
   for (let u = 0; u < G.n; u++) for (let v = u + 1; v < G.n; v++) if (Math.hypot(pos[u][0] - pos[v][0], pos[u][1] - pos[v][1]) < 46) sc += 8;
   return sc;
 }
+function weakComps(G) {
+  const nb = range(G.n).map(() => []); for (const [a, b] of edgesOf(G)) { nb[a].push(b); nb[b].push(a); }
+  const c = Array(G.n).fill(-1), L = [];
+  for (let s = 0; s < G.n; s++) if (c[s] < 0) { const cs = [s]; c[s] = L.length; for (let i = 0; i < cs.length; i++) for (const y of nb[cs[i]]) if (c[y] < 0) { c[y] = L.length; cs.push(y); } L.push(cs); }
+  return L;
+}
 function forcePos(G, W, H, tries = 14) {
+  const CS = weakComps(G);
+  if (CS.length > 1) {                                        // plusieurs composantes : chacune à part, puis côte à côte
+    const E = edgesOf(G);
+    const parts = CS.map(cs => {
+      if (cs.length === 1) return { cs, P: [[0, 0]], w: 0, h: 0 };
+      const idx = new Map(cs.map((v, i) => [v, i]));
+      const sub = mkG(cs.length, G.d, E.filter(([a]) => idx.has(a)).map(([a, b]) => [idx.get(a), idx.get(b)]));
+      const P = forcePos(sub, undefined, undefined, tries).map(([x, y]) => [x - 20, y - 20]);
+      return { cs, P, w: Math.max(...P.map(p => p[0])), h: Math.max(...P.map(p => p[1])) };
+    }).sort((a, b) => b.cs.length - a.cs.length);
+    const gap = 70, pos = Array(G.n);
+    const fit = (w, h) => Math.abs(Math.log((w + 48) / (h + 48) / 1.3));   // le cadre est environ 1,3 fois plus large que haut
+    let best = null;
+    for (let c = 1; c <= parts.length; c++) {                               // c composantes par ligne
+      const rows = []; for (let i = 0; i < parts.length; i += c) rows.push(parts.slice(i, i + c));
+      const rw = rows.map(r => r.reduce((t, q) => t + q.w, 0) + gap * (r.length - 1)), rh = rows.map(r => Math.max(...r.map(q => q.h)));
+      const W2 = Math.max(...rw), H2 = rh.reduce((t, h) => t + h, 0) + gap * (rows.length - 1), f = fit(W2, H2);
+      if (!best || f < best.f) best = { f, rows, rw, rh, W2 };
+    }
+    let y0 = 20;
+    best.rows.forEach((r, k) => {
+      let x0 = 20 + (best.W2 - best.rw[k]) / 2;
+      for (const q of r) { const yy = y0 + (best.rh[k] - q.h) / 2; q.cs.forEach((v, i) => pos[v] = [x0 + q.P[i][0], yy + q.P[i][1]]); x0 += q.w + gap; }
+      y0 += best.rh[k] + gap;
+    });
+    return pos;
+  }
   W = W || Math.round(118 * Math.sqrt(G.n)); H = H || Math.round(W * .74);
   const n = G.n, E = edgesOf(G); let best = null, bs = Infinity;
   for (let t = 0; t < tries; t++) {
@@ -291,4 +324,4 @@ const BANK = {
 };
 Object.values(BANK).forEach(b => b.G.pos = b.pos);
 
-if (typeof module !== 'undefined') module.exports = { ri, shuffle, pick, range, mkG, edgesOf, nbEdges, randConnected, randDigraph, randDAG, randComponents, bfsFull, dfsFull, distFrom, eccOf, components, topo, longest, smallestLevel, center, bipartite, fakenews, within, shortestPath, inDeg, rootedTree, ufFind, ufUnion, ufRun, ufDepth, ufCheckSimple, svgGraph, svgForest, BANK, ekey, forcePos, layoutScore, levelSizes, farthest, findCircuit };
+if (typeof module !== 'undefined') module.exports = { weakComps, ri, shuffle, pick, range, mkG, edgesOf, nbEdges, randConnected, randDigraph, randDAG, randComponents, bfsFull, dfsFull, distFrom, eccOf, components, topo, longest, smallestLevel, center, bipartite, fakenews, within, shortestPath, inDeg, rootedTree, ufFind, ufUnion, ufRun, ufDepth, ufCheckSimple, svgGraph, svgForest, BANK, ekey, forcePos, layoutScore, levelSizes, farthest, findCircuit };

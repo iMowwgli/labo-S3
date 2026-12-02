@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120b1a">
+<title>Ton code pas à pas · Labo des Graphes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: labo de révision du soir, précis et calme
+   IDEA: l'exécution à la main du DST, faite par la machine sous tes yeux
+   PICTURE: ton graphe qui se colorie ligne après ligne
+   COLOUR and TYPE: nuit violette #120b1a, rose, mauve, ambre ; Outfit + JetBrains Mono
+   LAYOUT: graphe à gauche, code et commandes à droite, état de la mémoire dessous */
+:root{color-scheme:dark;
+--bg:#120b1a;--panel:#1c1328;--panel2:#251a35;--ink:#f2e8fb;--mute:#a998bd;--line:#3a2a50;
+--rose:#ff5c93;--roseb:#3b1529;--mauve:#b98aff;--mauveb:#2a1d40;--ambre:#ffc061;--ambreb:#4a3312;--teal:#45d4c3;
+--node:#2b1f3d;--err:#ff6b81;--onrose:#1a0b14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle at 0% 0%,#3d1238 0,transparent 40%),radial-gradient(circle at 100% 10%,#271650 0,transparent 40%);background-attachment:fixed}
+code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{padding:22px max(4vw,16px) 6px;max-width:1400px;margin:auto}
+h1{font-family:Fraunces,serif;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:.4rem 0 6px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{display:inline-block;font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.3rem .9rem;border-radius:99px;font-size:.9rem}
+.back:hover{background:var(--mauve);color:#fff}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{max-width:1400px;margin:auto;padding:12px max(4vw,16px) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:600;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=number],input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--mauve)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+button.on{background:var(--mauve);color:var(--bg);border-color:var(--mauve)}
+button.go{background:var(--rose);color:var(--onrose);border-color:var(--rose)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=number]{width:76px}
+label.ck{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
+.fig{position:relative;background:var(--panel2);border-radius:12px;touch-action:none}
+.fig svg{display:block;width:100%;height:auto;user-select:none}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+textarea{width:100%;min-height:300px;resize:vertical;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;line-height:1.5;tab-size:4}
+#edges{min-height:90px;font-size:14px}
+.codev{font-family:"JetBrains Mono",ui-monospace,monospace;background:var(--panel2);border-radius:10px;padding:8px 0;font-size:14px;line-height:1.55;overflow-x:auto;max-height:440px;overflow-y:auto}
+.codev div{white-space:pre;padding:0 12px 0 0;display:flex}
+.codev b{display:inline-block;width:38px;text-align:right;padding-right:10px;color:var(--mute);font-weight:400;flex:none}
+.codev .cur{background:var(--ambreb);box-shadow:inset 4px 0 var(--ambre)}
+.codev .bad{background:color-mix(in srgb,var(--err) 22%,transparent);box-shadow:inset 4px 0 var(--err)}
+.ctrl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.ctrl button{padding:8px 4px}
+.stepinfo{margin-top:10px;font-size:15px}
+.stepinfo .n{color:var(--mute);font-size:13px}
+.effects{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.effects li{padding:3px 0 3px 10px;border-left:3px solid var(--rose);margin:3px 0}
+.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.msg.err{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err)}
+.msg.ok{background:var(--mauveb)}
+.state{grid-column:1/-1;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{min-width:36px;height:36px;padding:0 6px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font:600 14px "JetBrains Mono",monospace}
+.cell.q{background:var(--mauveb);border-color:var(--mauve)}
+.cell.t{background:var(--roseb);border-color:var(--rose)}
+.cell.f{color:var(--mute);font-weight:400}
+.vec{margin:6px 0 10px}
+.vec .nm{font:600 14px "JetBrains Mono",monospace;margin-bottom:3px}
+.vc{display:flex;flex-direction:column;align-items:center;gap:2px}
+.vc small{font-size:11px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+.frames .fr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}
+.frames .fr.top{border-color:var(--ambre)}
+.frames .fr b{font-family:"JetBrains Mono",monospace;font-size:13px}
+.frames table{border-collapse:collapse;width:100%;margin-top:4px}
+.frames td{padding:2px 6px 2px 0;vertical-align:top;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.frames td:first-child{color:var(--mauve);white-space:nowrap;width:1%}
+pre.out{margin:0;background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px;max-height:180px;overflow:auto;white-space:pre-wrap}
+.load{font-size:13px;color:var(--mute)}
+input[type=range]{accent-color:var(--rose);width:110px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){textarea{min-height:240px}.ctrl button{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.fig circle,.fig path,.fig line{transition:fill .25s,stroke .25s}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← Labo des Graphes</a>
+  <h1>Ton code, pas à pas</h1>
+  <p>Dessine un graphe, colle ton code Python (Graph, GraphMat, Queue comme à l'école) et avance ligne par ligne : le graphe se colorie comme dans une exécution à la main.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Graphe">
+    <div class="row" style="justify-content:space-between">
+      <div class="row" role="group" aria-label="Outil">
+        <button id="m-add" class="on" title="Clic dans le vide : nouveau sommet. Clic sur deux sommets : nouvelle arête">+ Sommet / arête</button>
+        <button id="m-move">Déplacer</button>
+        <button id="m-erase">Gomme</button>
+      </div>
+      <div class="row">
+        <select id="preset" aria-label="Graphe tout fait">
+          <option value="cours">Graphe de l'exo</option>
+          <option value="cc">3 composantes</option>
+          <option value="grille">Grille 3×3</option>
+          <option value="oriente">Orienté avec cycle</option>
+          <option value="arbre">Arbre</option>
+          <option value="alea">Aléatoire</option>
+        </select>
+      </div>
+    </div>
+    <div class="fig" style="margin-top:10px"><svg id="gsvg" viewBox="0 0 640 440" role="img" aria-label="Le graphe"></svg></div>
+    <p class="hint" id="ghint">Clic dans le vide : nouveau sommet. Clic sur un sommet puis un autre : arête.</p>
+    <div class="legend" id="legend">
+      <span><i style="background:var(--ambreb);border:3px solid var(--ambre)"></i>sommet courant (x)</span>
+      <span><i style="border:3px dashed var(--teal)"></i>voisin testé (y)</span>
+      <span><i style="background:var(--roseb)"></i>marqué</span>
+      <span><i style="background:var(--rose)"></i>traité (dans L)</span>
+      <span><i style="border:3px solid var(--mauve)"></i>dans la file</span>
+      <span><i style="border:3px dashed var(--ambre)"></i>en attente (pile d'appels)</span>
+      <span><i style="background:var(--rose);border-radius:2px;height:4px;vertical-align:3px"></i>forêt couvrante</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="ck"><input type="checkbox" id="dir"> Orienté</label>
+      <label class="ck"><input type="checkbox" id="sorted" checked> Voisins triés</label>
+      <select id="kind" aria-label="Implémentation">
+        <option value="Graph">Graph (listes)</option>
+        <option value="GraphMat">GraphMat (matrice)</option>
+      </select>
+      <button id="circle">Ranger en cercle</button>
+    </div>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;color:var(--mute);font-size:14px">Saisir le graphe en texte</summary>
+      <div class="row" style="margin:8px 0">
+        <label class="ck">n = <input type="number" id="nin" min="1" max="30" value="5"></label>
+        <button id="apply">Appliquer</button>
+      </div>
+      <textarea id="edges" spellcheck="false" aria-label="Arêtes, une par ligne"></textarea>
+      <p class="hint">Une arête par ligne : <code>src dst</code></p>
+    </details>
+    <div style="margin-top:12px">
+      <h2 id="seeTitle">Ce que voit Python : G.adjlists</h2>
+      <div id="see" class="mono" style="font-size:14px"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Code">
+    <div class="row" style="justify-content:space-between">
+      <select id="cpreset" aria-label="Code tout fait">
+        <option value="mine">Ton code</option>
+        <option value="bfs">BFS (corrigé)</option>
+        <option value="bfsbug">BFS avec le bug du jour</option>
+        <option value="dfs">DFS récursif</option>
+        <option value="bfsmat">BFS sur GraphMat</option>
+        <option value="cc">Composantes connexes</option>
+      </select>
+      <span class="load" id="pyst">Chargement de Python…</span>
+    </div>
+    <div id="editBox" style="margin-top:10px">
+      <textarea id="code" spellcheck="false" aria-label="Ton code Python"></textarea>
+    </div>
+    <div id="viewBox" hidden style="margin-top:10px">
+      <div class="codev" id="codev"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="ck">Appel <input type="text" id="call" class="mono" value="BFS(G, 0)" style="width:160px" aria-label="Appel"></label>
+      <button class="go" id="run" disabled>▶ Exécuter</button>
+      <button id="edit" hidden>✎ Modifier le code</button>
+    </div>
+    <div id="player" hidden>
+      <div class="ctrl">
+        <button id="b-first" aria-label="Début">⏮</button>
+        <button id="b-prev" aria-label="Étape précédente">◀</button>
+        <button id="b-play" aria-label="Lecture">Lire</button>
+        <button id="b-next" aria-label="Étape suivante">▶</button>
+        <button id="b-last" aria-label="Fin">⏭</button>
+      </div>
+      <div class="row" style="margin-top:8px;justify-content:space-between">
+        <input type="range" id="pos" min="0" max="0" value="0" style="flex:1;width:auto" aria-label="Étape">
+        <label class="ck" style="font-size:13px">Vitesse <input type="range" id="speed" min="1" max="10" value="5"></label>
+      </div>
+      <div class="stepinfo" id="stepinfo"></div>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="state" id="state" hidden>
+    <div class="card"><h2 id="qTitle">File</h2><div id="qv"></div><h2 style="margin-top:14px">Ordre de visite</h2><div id="lv"></div></div>
+    <div class="card"><h2>Vecteurs</h2><div id="vv"></div></div>
+    <div class="card frames"><h2>Variables (pile d'appels)</h2><div id="fv"></div></div>
+    <div class="card"><h2>Sortie (print)</h2><pre class="out" id="ov"></pre><h2 style="margin-top:14px">Résultat</h2><div id="rv" class="mono" style="font-size:14px"></div></div>
+  </section>
+</main>
+
+<script type="text/x-python" id="harness">
+import sys, types, json, io, math
+
+class Queue:
+    def __init__(self):
+        self.elements = []
+    def enqueue(self, e):
+        self.elements.append(e)
+        return self
+    def dequeue(self):
+        if self.isempty():
+            raise IndexError("Queue is empty")
+        return self.elements.pop(0)
+    def isempty(self):
+        return self.elements == []
+
+class Stack:
+    def __init__(self):
+        self.elements = []
+    def push(self, e):
+        self.elements.append(e)
+        return self
+    def pop(self):
+        if self.isempty():
+            raise IndexError("Stack is empty")
+        return self.elements.pop()
+    def peek(self):
+        return self.elements[-1]
+    def isempty(self):
+        return self.elements == []
+
+class Graph:
+    def __init__(self, order, directed=False, costs=False, labels=None):
+        self.order = order
+        self.directed = directed
+        self.adjlists = [[] for _ in range(order)]
+        self.costs = {} if costs else None
+        self.labels = labels
+    def addedge(self, src, dst, cost=None):
+        if src < 0 or src >= self.order: raise IndexError("Invalid src index")
+        if dst < 0 or dst >= self.order: raise IndexError("Invalid dst index")
+        self.adjlists[src].append(dst)
+        if not self.directed and dst != src:
+            self.adjlists[dst].append(src)
+        if self.costs is not None:
+            self.costs[(src, dst)] = cost
+            if not self.directed: self.costs[(dst, src)] = cost
+    def addvertex(self, number=1, labels=None):
+        self.order += number
+        for _ in range(number): self.adjlists.append([])
+
+class GraphMat:
+    def __init__(self, order, directed=False, costs=False, labels=None):
+        self.order = order
+        self.directed = directed
+        self.adj = [[0] * order for _ in range(order)]
+        self.costs = [[float("inf")] * order for _ in range(order)] if costs else None
+        self.labels = labels
+    def addedge(self, src, dst, cost=None):
+        if src < 0 or src >= self.order: raise IndexError("Invalid src index")
+        if dst < 0 or dst >= self.order: raise IndexError("Invalid dst index")
+        self.adj[src][dst] += 1
+        if not self.directed and dst != src:
+            self.adj[dst][src] += 1
+        if self.costs is not None:
+            self.costs[src][dst] = cost
+            if not self.directed: self.costs[dst][src] = cost
+
+_algopy = types.ModuleType("algopy")
+for _name, _objs in (("queue", {"Queue": Queue}), ("stack", {"Stack": Stack}),
+                     ("graph", {"Graph": Graph}), ("graphmat", {"GraphMat": GraphMat})):
+    _m = types.ModuleType("algopy." + _name)
+    for _k, _v in _objs.items():
+        setattr(_m, _k, _v)
+    setattr(_algopy, _name, _m)
+    sys.modules["algopy." + _name] = _m
+sys.modules["algopy"] = _algopy
+
+_SKIP = (types.ModuleType, type, types.FunctionType, types.BuiltinFunctionType)
+
+def _snap(v, d=0):
+    if v is None or isinstance(v, (bool, int, str)): return v
+    if isinstance(v, float): return v if math.isfinite(v) else {"t": "r", "r": repr(v)}
+    if isinstance(v, Queue): return {"t": "queue", "v": [_snap(e, d + 1) for e in v.elements[:200]]}
+    if isinstance(v, Stack): return {"t": "stack", "v": [_snap(e, d + 1) for e in v.elements[:200]]}
+    if isinstance(v, (Graph, GraphMat)): return {"t": "graph"}
+    if d > 3: return {"t": "r", "r": "…"}
+    if isinstance(v, list): return [_snap(e, d + 1) for e in v[:200]]
+    if isinstance(v, tuple): return {"t": "tuple", "v": [_snap(e, d + 1) for e in v[:200]]}
+    if isinstance(v, (set, frozenset)): return {"t": "set", "v": [_snap(e, d + 1) for e in sorted(v, key=repr)[:200]]}
+    if isinstance(v, dict): return {"t": "dict", "v": [[_snap(k, d + 1), _snap(x, d + 1)] for k, x in list(v.items())[:100]]}
+    return {"t": "r", "r": repr(v)[:80]}
+
+def _frames(f):
+    out = []
+    while f is not None:
+        if f.f_code.co_filename == "<user>":
+            loc = {}
+            for k, v in f.f_locals.items():
+                if k.startswith("__") or isinstance(v, _SKIP): continue
+                loc[k] = _snap(v)
+            out.append({"fn": f.f_code.co_name, "line": f.f_lineno, "loc": loc,
+                        "args": list(f.f_code.co_varnames[:f.f_code.co_argcount])})
+        f = f.f_back
+    out.reverse()
+    return out
+
+def run(code, call, n, directed, edges_json, kind, maxsteps=3000):
+    edges = json.loads(edges_json)
+    buf = io.StringIO()
+    old = sys.stdout
+    steps, err, res = [], None, None
+    G = (GraphMat if kind == "GraphMat" else Graph)(n, bool(directed))
+    for a, b in edges:
+        G.addedge(a, b)
+    ns = {"__name__": "__main__", "Graph": Graph, "GraphMat": GraphMat, "Queue": Queue, "Stack": Stack, "G": G}
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<user>":
+            return None
+        if event in ("line", "return"):
+            if len(steps) >= maxsteps:
+                raise RuntimeError("plus de %d étapes : boucle infinie ?" % maxsteps)
+            st = {"ev": event, "line": frame.f_lineno, "fr": _frames(frame), "out": len(buf.getvalue())}
+            if event == "return":
+                st["ret"] = _snap(arg)
+            steps.append(st)
+        return tracer
+
+    sys.stdout = buf
+    try:
+        exec(compile(code, "<user>", "exec"), ns)
+        callc = compile(call, "<call>", "eval")
+        sys.settrace(tracer)
+        try:
+            res = eval(callc, ns)
+        finally:
+            sys.settrace(None)
+    except SyntaxError as e:
+        where = "dans l'appel" if e.filename == "<call>" else "ligne %s" % e.lineno
+        err = {"msg": "SyntaxError (%s) : %s" % (where, e.msg), "line": e.lineno if e.filename == "<user>" else None}
+    except BaseException as e:
+        line = None
+        tb = e.__traceback__
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == "<user>":
+                line = tb.tb_lineno
+            tb = tb.tb_next
+        err = {"msg": "%s : %s" % (type(e).__name__, e), "line": line}
+    finally:
+        sys.stdout = old
+    return json.dumps({"steps": steps, "out": buf.getvalue(), "result": _snap(res), "error": err})
+</script>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const W = 640, H = 440, R = 20;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const GP = {
+  cours:{n:5,dir:false,e:[[0,1],[0,2],[1,3],[2,3],[3,4]],p:[[320,60],[200,160],[440,160],[320,260],[320,370]]},
+  cc:{n:8,dir:false,e:[[0,1],[0,2],[1,3],[2,3],[4,5],[4,6],[5,6]],p:[[110,90],[60,220],[200,220],[130,350],[340,110],[290,280],[440,250],[560,140]]},
+  grille:{n:9,dir:false,e:[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[3,6],[1,4],[4,7],[2,5],[5,8]],p:[[180,80],[320,80],[460,80],[180,220],[320,220],[460,220],[180,360],[320,360],[460,360]]},
+  oriente:{n:6,dir:true,e:[[0,1],[0,2],[1,3],[2,3],[3,1],[3,4],[4,5],[5,2]],p:[[90,220],[230,100],[230,340],[380,220],[510,100],[540,320]]},
+  arbre:{n:8,dir:false,e:[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[5,7]],p:[[320,55],[190,150],[450,150],[110,260],[260,260],[390,260],[520,260],[390,375]]}
+};
+
+const CODE = {
+bfs:`from algopy.queue import Queue
+
+def BFS(G, src):
+    M = [False] * G.order
+    L = []
+    q = Queue()
+    q.enqueue(src)
+    M[src] = True
+    while not q.isempty():
+        x = q.dequeue()
+        L.append(x)
+        for y in G.adjlists[x]:
+            if not M[y]:
+                M[y] = True
+                q.enqueue(y)
+    return L
+`,
+bfsbug:`from algopy.queue import Queue
+
+def BFS(G, src):
+    M = [False] * G.order
+    L = []
+    q = Queue()
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        L.append(x)
+        for y in G.adjlists[x]:
+            if not M[y]:
+                M[y] = True
+                q.enqueue(y)
+    return L
+`,
+dfs:`def __dfs(G, x, M, L):
+    M[x] = True
+    L.append(x)
+    for y in G.adjlists[x]:
+        if not M[y]:
+            __dfs(G, y, M, L)
+
+def DFS(G, src):
+    M = [False] * G.order
+    L = []
+    __dfs(G, src, M, L)
+    return L
+`,
+bfsmat:`from algopy.queue import Queue
+
+def BFS_mat(G, src):
+    M = [False] * G.order
+    L = []
+    q = Queue()
+    q.enqueue(src)
+    M[src] = True
+    while not q.isempty():
+        x = q.dequeue()
+        L.append(x)
+        for y in range(G.order):
+            if G.adj[x][y] and not M[y]:
+                M[y] = True
+                q.enqueue(y)
+    return L
+`,
+cc:`def __dfs_cc(G, x, cc, no):
+    cc[x] = no
+    for y in G.adjlists[x]:
+        if cc[y] == 0:
+            __dfs_cc(G, y, cc, no)
+
+def composantes(G):
+    cc = [0] * G.order
+    no = 0
+    for s in range(G.order):
+        if cc[s] == 0:
+            no += 1
+            __dfs_cc(G, s, cc, no)
+    return (no, cc)
+`};
+const CALL = {bfs:'BFS(G, 0)', bfsbug:'BFS(G, 0)', dfs:'DFS(G, 0)', bfsmat:'BFS_mat(G, 0)', cc:'composantes(G)'};
+const MINE = `from algopy.queue import Queue
+
+# Colle ton code ici, puis choisis l'appel en dessous
+def BFS(G, src):
+    M = [False] * G.order
+    L = []
+    q = Queue()
+    q.enqueue(src)
+    M[src] = True
+    while not q.isempty():
+        x = q.dequeue()
+        L.append(x)
+        for y in G.adjlists[x]:
+            if not M[y]:
+                M[y] = True
+                q.enqueue(y)
+    return L
+`;
+
+let g = {n:0, dir:false, e:[], p:[]};
+let mode = 'add', sel = null, drag = null;
+let trace = null, step = 0, timer = null, runCode = '', runLines = [];
+const svg = $('#gsvg'), code = $('#code');
+
+function loadPreset(k){
+  let P;
+  if (k === 'alea') {
+    const n = 6 + Math.floor(Math.random()*4), e = [];
+    for (let i = 1; i < n; i++) e.push([Math.floor(Math.random()*i), i]);
+    for (let t = 0; t < n; t++) { const a = Math.floor(Math.random()*n), b = Math.floor(Math.random()*n); if (a !== b && !hasEdge(e, a, b, false)) e.push([Math.min(a,b), Math.max(a,b)]); }
+    P = {n, dir:false, e, p:circle(n)};
+  } else P = GP[k];
+  g = {n:P.n, dir:P.dir, e:P.e.map(x=>[...x]), p:P.p.map(x=>[...x])};
+  $('#dir').checked = g.dir;
+  changed();
+}
+function circle(n){ return Array.from({length:n}, (_, i) => [W/2 + 170*Math.cos(-Math.PI/2 + 2*Math.PI*i/n), H/2 + 170*Math.sin(-Math.PI/2 + 2*Math.PI*i/n)]); }
+function hasEdge(e, a, b, dir){ return e.some(([x,y]) => (x===a && y===b) || (!dir && x===b && y===a)); }
+
+function pyEdges(){
+  let e = g.e.map(x=>[...x]);
+  if (!g.dir) e = e.map(([a,b]) => [Math.min(a,b), Math.max(a,b)]);
+  if ($('#sorted').checked) e.sort((u,v) => u[0]-v[0] || u[1]-v[1]);
+  return e;
+}
+function adjOf(){
+  const L = Array.from({length:g.n}, () => []);
+  for (const [a,b] of pyEdges()) { L[a].push(b); if (!g.dir && a !== b) L[b].push(a); }
+  return L;
+}
+function changed(){
+  sel = null;
+  if (trace) stopTrace('Graphe modifié : relance l\'exécution.');
+  $('#nin').value = g.n;
+  $('#edges').value = g.e.map(x => x.join(' ')).join('\n');
+  showSee();
+  draw(null);
+}
+function showSee(){
+  const L = adjOf(), mat = $('#kind').value === 'GraphMat';
+  $('#seeTitle').textContent = mat ? 'Ce que voit Python : G.adj' : 'Ce que voit Python : G.adjlists';
+  if (!g.n) { $('#see').innerHTML = '<span class="empty">Graphe vide</span>'; return; }
+  if (mat) {
+    const M = Array.from({length:g.n}, () => Array(g.n).fill(0));
+    for (const [a,b] of pyEdges()) { M[a][b]++; if (!g.dir && a !== b) M[b][a]++; }
+    $('#see').innerHTML = M.map((r, i) => `<div>${i} : [${r.join(', ')}]</div>`).join('');
+  } else $('#see').innerHTML = L.map((r, i) => `<div>${i} : [${r.join(', ')}]</div>`).join('');
+}
+
+function pt(ev){ const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [Math.max(R+2, Math.min(W-R-2, q.x)), Math.max(R+2, Math.min(H-R-2, q.y))]; }
+svg.addEventListener('pointerdown', ev => {
+  const vEl = ev.target.closest('[data-v]'), eEl = ev.target.closest('[data-e]');
+  const v = vEl ? +vEl.dataset.v : null;
+  if (mode === 'move' && v !== null) { drag = v; svg.setPointerCapture(ev.pointerId); return; }
+  if (mode === 'erase') {
+    if (v !== null) {
+      g.e = g.e.filter(([a,b]) => a !== v && b !== v).map(([a,b]) => [a > v ? a-1 : a, b > v ? b-1 : b]);
+      g.p.splice(v, 1); g.n--; changed();
+    } else if (eEl) { g.e.splice(+eEl.dataset.e, 1); changed(); }
+    return;
+  }
+  if (mode === 'add') {
+    if (v === null) {
+      if (g.n >= 30) return;
+      g.p.push(pt(ev)); g.n++; changed();
+    } else if (sel === null) { sel = v; draw(curState()); }
+    else if (sel === v) { sel = null; draw(curState()); }
+    else { if (!hasEdge(g.e, sel, v, g.dir)) g.e.push([sel, v]); changed(); }
+  }
+});
+svg.addEventListener('pointermove', ev => { if (drag !== null) { g.p[drag] = pt(ev); draw(curState()); } });
+svg.addEventListener('pointerup', () => { drag = null; });
+
+function setMode(m){
+  mode = m; sel = null;
+  for (const k of ['add','move','erase']) $('#m-'+k).classList.toggle('on', k === m);
+  $('#ghint').textContent = {add:'Clic dans le vide : nouveau sommet. Clic sur un sommet puis un autre : arête.', move:'Glisse un sommet pour le déplacer.', erase:'Clic sur un sommet ou une arête pour le supprimer (les sommets sont renumérotés).'}[m];
+  draw(curState());
+}
+
+function edgePath(a, b, bend){
+  const [x1,y1] = g.p[a], [x2,y2] = g.p[b];
+  if (a === b) return `M${x1-10} ${y1-R+3} C${x1-40} ${y1-70} ${x1+40} ${y1-70} ${x1+10} ${y1-R+3}`;
+  const dx = x2-x1, dy = y2-y1, d = Math.hypot(dx,dy) || 1, ux = dx/d, uy = dy/d;
+  const end = g.dir ? R + 4 : R;
+  if (!bend) return `M${x1+ux*R} ${y1+uy*R} L${x2-ux*end} ${y2-uy*end}`;
+  const mx = (x1+x2)/2 - uy*28, my = (y1+y2)/2 + ux*28;
+  const s1x = mx-x1, s1y = my-y1, s1 = Math.hypot(s1x,s1y), s2x = x2-mx, s2y = y2-my, s2 = Math.hypot(s2x,s2y);
+  return `M${x1+s1x/s1*R} ${y1+s1y/s1*R} Q${mx} ${my} ${x2-s2x/s2*end} ${y2-s2y/s2*end}`;
+}
+const CCPAL = ['#ff5c93','#b98aff','#45d4c3','#ffc061','#7cc4ff','#c6e27a','#ff9b7a','#e0a3ff'];
+
+function draw(st){
+  let s = `<defs>${['mute','rose','ambre'].map(c => `<marker id="ar-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="var(--${c === 'mute' ? 'mute' : c})"/></marker>`).join('')}</defs>`;
+  if (!g.n) s += `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="16">Clique pour poser le sommet 0</text>`;
+  const forest = new Set(st ? st.forest : []), ex = st && st.cur !== null && st.nb !== null ? st.cur+'>'+st.nb : null;
+  g.e.forEach(([a,b], i) => {
+    const bend = g.dir && hasEdge(g.e, b, a, true) && a !== b;
+    const isF = forest.has(a+'>'+b) || (!g.dir && forest.has(b+'>'+a));
+    const isX = ex && (ex === a+'>'+b || (!g.dir && ex === b+'>'+a));
+    const col = isX ? 'ambre' : isF ? 'rose' : 'mute';
+    const d = edgePath(a, b, bend);
+    s += `<g data-e="${i}" style="cursor:${mode==='erase' && !trace ? 'pointer' : 'default'}"><path d="${d}" stroke="transparent" stroke-width="16" fill="none"/><path d="${d}" fill="none" stroke="var(--${col})" stroke-width="${isX || isF ? 4 : 2}" ${isX ? '' : 'stroke-opacity="' + (isF ? 1 : .6) + '"'} ${g.dir ? `marker-end="url(#ar-${col})"` : ''}/></g>`;
+  });
+  for (let v = 0; v < g.n; v++) {
+    const [x,y] = g.p[v];
+    let fill = 'var(--node)', stroke = 'var(--line)', sw = 2, dash = '', tc = 'var(--ink)';
+    if (st) {
+      if (st.cc && st.cc[v]) fill = CCPAL[(st.cc[v]-1) % CCPAL.length], tc = '#1a0b14';
+      else if (st.order.includes(v)) fill = 'var(--rose)', tc = 'var(--onrose)';
+      else if (st.marked.has(v)) fill = 'var(--roseb)';
+      if (st.queue.includes(v)) stroke = 'var(--mauve)', sw = 4;
+      if (st.waiting.has(v)) stroke = 'var(--ambre)', sw = 3, dash = 'stroke-dasharray="5 4"';
+      if (st.nb === v) stroke = 'var(--teal)', sw = 4, dash = 'stroke-dasharray="6 4"';
+      if (st.cur === v) { stroke = 'var(--ambre)'; sw = 5; dash = ''; if (!(st.cc && st.cc[v])) { fill = st.order.includes(v) ? 'var(--rose)' : 'var(--ambreb)'; tc = st.order.includes(v) ? 'var(--onrose)' : 'var(--ink)'; } }
+    }
+    if (sel === v) stroke = 'var(--mauve)', sw = 4, dash = 'stroke-dasharray="3 3"';
+    s += `<g data-v="${v}" style="cursor:${trace ? 'default' : mode === 'move' ? 'grab' : 'pointer'}"><circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash}/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="${tc}" font-family="JetBrains Mono,monospace" pointer-events="none">${v}</text>`;
+    if (st) {
+      const qi = st.queue.indexOf(v), oi = st.order.indexOf(v);
+      if (qi >= 0) s += `<g pointer-events="none"><rect x="${x+R-6}" y="${y-R-14}" width="30" height="18" rx="9" fill="var(--mauve)"/><text x="${x+R+9}" y="${y-R-5}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="var(--bg)">f${qi+1}</text></g>`;
+      if (oi >= 0) s += `<text x="${x}" y="${y+R+14}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--rose)" pointer-events="none">#${oi+1}</text>`;
+    }
+    s += '</g>';
+  }
+  svg.innerHTML = s;
+}
+
+/* ---------- lecture de la trace ---------- */
+const isVtx = v => Number.isInteger(v) && v >= 0 && v < g.n;
+const CURN = ['x','s','u','cur','v','src'];
+const ORDN = /^(L|l|order|ordre|res|result|parcours|visit|visited|vus)$/;
+const CCN = /^(cc|CC|comp|comps|composante|composantes)$/;
+const PN = /^(P|p|pere|peres|parent|parents)$/;
+function curOf(fr){ if (!fr) return [null,null]; for (const k of CURN) if (k in fr.loc && isVtx(fr.loc[k])) return [fr.loc[k], k]; return [null,null]; }
+function forVar(line){
+  const L = runLines, ind = l => l.match(/^\s*/)[0].length;
+  let i = line - 1; if (i < 0 || i >= L.length) return null;
+  let m = L[i].match(/^\s*for\s+(\w+)\s+in\b/); if (m) return m[1];
+  let lim = ind(L[i]);
+  for (let j = i-1; j >= 0; j--) {
+    if (!L[j].trim()) continue;
+    const ij = ind(L[j]);
+    if (ij < lim) { m = L[j].match(/^\s*for\s+(\w+)\s+in\b/); if (m) return m[1]; lim = ij; if (ij === 0) break; }
+  }
+  return null;
+}
+function stateAt(i){
+  const S = trace.steps[i], frs = S.fr, top = frs[frs.length-1];
+  const st = {marked:new Set(), queue:[], order:[], cur:null, curName:null, nb:null, waiting:new Set(), cc:null, par:null, vecs:[], callerCur:null};
+  for (let k = frs.length-1; k >= 0; k--) {
+    for (const [name, v] of Object.entries(frs[k].loc)) {
+      if (Array.isArray(v) && v.length === g.n && g.n && v.every(b => typeof b === 'boolean')) {
+        if (!st.vecs.some(x => x.name === name)) st.vecs.push({name, v});
+        if (!st._m || name === 'M') { st._m = true; st.marked = new Set(v.map((b,j) => b ? j : -1).filter(j => j >= 0)); }
+      } else if (Array.isArray(v) && v.length === g.n && g.n && v.every(b => typeof b === 'number')) {
+        if (!st.vecs.some(x => x.name === name)) st.vecs.push({name, v});
+        if (CCN.test(name) && !st.cc) st.cc = v;
+        if (PN.test(name) && !st.par) st.par = v;
+      }
+      if (v && v.t === 'queue' && !st._q) { st._q = name; st.queue = v.v.filter(isVtx); }
+      if (v && v.t === 'stack' && !st._q) { st._q = name; st.queue = v.v.filter(isVtx); st.isStack = true; }
+      if (ORDN.test(name) && Array.isArray(v) && !st._o) { st._o = name; st.order = v.filter(isVtx); }
+    }
+  }
+  if (st.cc) st.cc.forEach((c, j) => { if (c) st.marked.add(j); });
+  [st.cur, st.curName] = curOf(top);
+  if (frs.length > 1) st.callerCur = curOf(frs[frs.length-2])[0];
+  const fv = forVar(S.line);
+  if (fv && fv !== st.curName && isVtx(top.loc[fv]) && S.ev === 'line') st.nb = top.loc[fv];
+  for (let k = 0; k < frs.length-1; k++) { const c = curOf(frs[k])[0]; if (c !== null) st.waiting.add(c); }
+  if (st.cur !== null) st.waiting.delete(st.cur);
+  return st;
+}
+function buildForest(){
+  const n = trace.steps.length; trace.states = []; trace.forests = [];
+  let F = [];
+  for (let i = 0; i < n; i++) {
+    const st = stateAt(i);
+    if (i > 0) {
+      const pv = trace.states[i-1];
+      for (const v of st.marked) if (!pv.marked.has(v)) {
+        let par = pv.cur;
+        if (par === v || par === null) par = pv.callerCur;
+        if (par !== null && par !== v) F = F.concat([par+'>'+v]);
+      }
+    }
+    if (st.par) { st.forest = st.par.map((p, v) => (isVtx(p) && p !== v) ? p+'>'+v : null).filter(Boolean); }
+    else st.forest = F;
+    trace.states.push(st);
+  }
+}
+function curState(){ return trace ? trace.states[step] : null; }
+
+function fmt(v){
+  if (v === null || v === undefined) return 'None';
+  if (v === true) return 'True'; if (v === false) return 'False';
+  if (typeof v === 'string') return "'" + v + "'";
+  if (typeof v === 'number') return String(v);
+  if (Array.isArray(v)) return '[' + v.map(fmt).join(', ') + ']';
+  if (v.t === 'queue') return 'Queue[' + v.v.map(fmt).join(', ') + ']';
+  if (v.t === 'stack') return 'Stack[' + v.v.map(fmt).join(', ') + ']';
+  if (v.t === 'graph') return '‹le graphe G›';
+  if (v.t === 'tuple') return '(' + v.v.map(fmt).join(', ') + (v.v.length === 1 ? ',)' : ')');
+  if (v.t === 'set') return '{' + v.v.map(fmt).join(', ') + '}';
+  if (v.t === 'dict') return '{' + v.v.map(([k,x]) => fmt(k) + ': ' + fmt(x)).join(', ') + '}';
+  return v.r;
+}
+function effects(i){
+  const out = [], S = trace.steps[i], N = trace.steps[i+1];
+  if (S.ev === 'return') { out.push(`↩ ${S.fr[S.fr.length-1].fn} renvoie ${fmt(S.ret)}`); return out; }
+  if (!N) return out;
+  const a = trace.states[i], b = trace.states[i+1];
+  if (N.fr.length > S.fr.length) { const f = N.fr[N.fr.length-1]; out.push(`appel ${f.fn}(${f.args.map(k => fmt(f.loc[k])).join(', ')})`); }
+  for (const v of b.marked) if (!a.marked.has(v)) out.push(b.cc ? `le sommet ${v} reçoit le numéro de composante ${b.cc[v]}` : `le sommet ${v} est marqué`);
+  const qa = a.queue, qb = b.queue, word = a.isStack || b.isStack ? 'pile' : 'file';
+  if (qb.length === qa.length - 1 && qa.length && JSON.stringify(qa.slice(1)) === JSON.stringify(qb)) out.push(`${qa[0]} sort de la ${word}`);
+  else if (qb.length === qa.length - 1 && qa.length && JSON.stringify(qa.slice(0,-1)) === JSON.stringify(qb)) out.push(`${qa[qa.length-1]} sort de la ${word}`);
+  else if (qb.length === qa.length + 1 && JSON.stringify(qb.slice(0,-1)) === JSON.stringify(qa)) out.push(`${qb[qb.length-1]} entre dans la ${word}`);
+  if (b.order.length === a.order.length + 1) out.push(`${a._o || b._o}.append(${b.order[b.order.length-1]}) → ordre ${b.order.join(', ')}`);
+  if (N.fr.length === S.fr.length) {
+    const fa = S.fr[S.fr.length-1].loc, fb = N.fr[N.fr.length-1].loc;
+    for (const [k, v] of Object.entries(fb)) {
+      const isS = v === null || typeof v !== 'object';
+      if (isS && JSON.stringify(fa[k]) !== JSON.stringify(v)) out.push(`${k} = ${fmt(v)}`);
+    }
+  }
+  if (!out.length && N.ev === 'line' && N.line < S.line && N.fr.length === S.fr.length) out.push('on remonte à la ligne ' + N.line + ' (boucle)');
+  return out;
+}
+
+function render(){
+  const st = curState(), S = trace.steps[step], n = trace.steps.length, last = step === n-1;
+  draw(st);
+  $('#codev').innerHTML = runLines.map((l, i) => `<div class="${i+1 === S.line ? (last && trace.error && trace.error.line === S.line ? 'bad' : 'cur') : ''}"><b>${i+1}</b>${esc(l) || ' '}</div>`).join('');
+  const c = $('#codev .cur, #codev .bad'); if (c) { const box = $('#codev'); const t = c.offsetTop - box.offsetTop; if (t < box.scrollTop + 20 || t > box.scrollTop + box.clientHeight - 40) box.scrollTop = t - box.clientHeight/2; }
+  $('#pos').max = n-1; $('#pos').value = step;
+  const eff = effects(step);
+  const head = S.ev === 'return' ? `Fin de <b class="mono">${esc(S.fr[S.fr.length-1].fn)}</b>` : `Ligne ${S.line} : <code>${esc((runLines[S.line-1] || '').trim())}</code>`;
+  $('#stepinfo').innerHTML = `<div class="n">Étape ${step+1} / ${n}</div><div>${head}</div>${eff.length ? '<ul class="effects">' + eff.map(e => `<li>${esc(e)}</li>`).join('') + '</ul>' : ''}`;
+  $('#qTitle').textContent = st.isStack ? 'Pile' : 'File (tête à gauche)';
+  $('#qv').innerHTML = st._q ? (st.queue.length ? '<div class="cells">' + st.queue.map(v => `<span class="cell q">${v}</span>`).join('') + '</div>' : '<span class="empty">vide</span>') : '<span class="empty">pas de file dans ce code</span>';
+  $('#lv').innerHTML = st._o ? (st.order.length ? '<div class="cells">' + st.order.map(v => `<span class="cell t">${v}</span>`).join('') + '</div>' : '<span class="empty">vide</span>') : '<span class="empty">pas de liste L</span>';
+  $('#vv').innerHTML = st.vecs.length ? st.vecs.map(({name, v}) => `<div class="vec"><div class="nm">${esc(name)}</div><div class="cells">${v.map((x, j) => `<span class="vc"><small>${j}</small>` + (typeof x === 'boolean' ? `<span class="cell ${x ? 't' : 'f'}">${x ? 'T' : 'F'}</span>` : `<span class="cell">${esc(fmt(x))}</span>`) + '</span>').join('')}</div></div>`).join('') : '<span class="empty">aucun vecteur de taille n</span>';
+  $('#fv').innerHTML = S.fr.map((f, k) => `<div class="fr ${k === S.fr.length-1 ? 'top' : ''}"><b>${esc(f.fn)}</b> <span style="color:var(--mute)">ligne ${f.line}</span><table>${Object.entries(f.loc).map(([k2, v]) => `<tr><td>${esc(k2)}</td><td>${esc(fmt(v))}</td></tr>`).join('')}</table></div>`).reverse().join('');
+  $('#ov').textContent = trace.out.slice(0, S.out) || '(rien)';
+  $('#rv').innerHTML = last ? (trace.error ? `<span style="color:var(--err)">${esc(trace.error.msg)}</span>` : esc(fmt(trace.result))) : '<span class="empty">à la fin de l\'exécution</span>';
+  $('#b-play').textContent = timer ? 'Pause' : 'Lire';
+}
+function go(i){ if (!trace) return; step = Math.max(0, Math.min(trace.steps.length-1, i)); render(); }
+function play(){
+  if (!trace) return;
+  if (timer) { clearInterval(timer); timer = null; render(); return; }
+  if (step === trace.steps.length-1) step = 0;
+  const ms = 1600 - 150 * +$('#speed').value;
+  timer = setInterval(() => { if (step >= trace.steps.length-1) { clearInterval(timer); timer = null; render(); return; } go(step+1); }, ms);
+  render();
+}
+function stopTrace(note){
+  if (timer) { clearInterval(timer); timer = null; }
+  trace = null;
+  $('#player').hidden = true; $('#state').hidden = true; $('#viewBox').hidden = true; $('#editBox').hidden = false; $('#edit').hidden = true;
+  $('#msg').innerHTML = note ? `<div class="msg ok">${esc(note)}</div>` : '';
+  draw(null);
+}
+
+let py = null, runFn = null;
+async function runIt(){
+  if (!runFn) return;
+  runCode = code.value; runLines = runCode.replace(/\t/g, '    ').split('\n');
+  const btn = $('#run'); btn.disabled = true; btn.textContent = '…';
+  await new Promise(r => setTimeout(r, 20));
+  let res;
+  try { res = JSON.parse(runFn(runCode, $('#call').value.trim(), g.n, g.dir, JSON.stringify(pyEdges()), $('#kind').value)); }
+  catch (e) { res = {steps:[], out:'', result:null, error:{msg:String(e), line:null}}; }
+  btn.disabled = false; btn.textContent = '▶ Exécuter';
+  if (timer) { clearInterval(timer); timer = null; }
+  if (!res.steps.length) {
+    trace = null;
+    $('#msg').innerHTML = `<div class="msg err">${esc(res.error ? res.error.msg : 'Rien à exécuter : vérifie l\'appel (par exemple BFS(G, 0)).')}${res.error && res.error.line ? ' (ligne ' + res.error.line + ')' : ''}</div>`;
+    return;
+  }
+  trace = res; step = 0; buildForest();
+  $('#player').hidden = false; $('#state').hidden = false; $('#viewBox').hidden = false; $('#editBox').hidden = true; $('#edit').hidden = false;
+  $('#msg').innerHTML = res.error ? `<div class="msg err">${esc(res.error.msg)}${res.error.line ? ' (ligne ' + res.error.line + ')' : ''} — va à la dernière étape pour voir où.</div>` : '';
+  render();
+}
+
+/* ---------- branchements ---------- */
+$('#m-add').onclick = () => setMode('add');
+$('#m-move').onclick = () => setMode('move');
+$('#m-erase').onclick = () => setMode('erase');
+$('#preset').onchange = e => loadPreset(e.target.value);
+$('#dir').onchange = e => { g.dir = e.target.checked; changed(); };
+$('#sorted').onchange = () => changed();
+$('#kind').onchange = () => changed();
+$('#circle').onclick = () => { g.p = circle(g.n); changed(); };
+$('#apply').onclick = () => {
+  const n = Math.max(1, Math.min(30, parseInt($('#nin').value) || 1)), e = [];
+  for (const l of $('#edges').value.split('\n')) { const m = l.trim().split(/[\s,;-]+/).map(Number); if (m.length >= 2 && m.slice(0,2).every(x => Number.isInteger(x) && x >= 0 && x < n) && !hasEdge(e, m[0], m[1], g.dir)) e.push([m[0], m[1]]); }
+  const keep = g.p.slice(0, n); g.p = keep.length === n ? keep : circle(n); g.n = n; g.e = e; changed();
+};
+$('#cpreset').onchange = e => {
+  const k = e.target.value;
+  if (trace) stopTrace();
+  if (k === 'mine') code.value = store.get('pasapas-code') || MINE;
+  else { code.value = CODE[k]; $('#call').value = CALL[k]; if (k === 'bfsmat') $('#kind').value = 'GraphMat'; else $('#kind').value = 'Graph'; showSee(); }
+};
+code.addEventListener('input', () => { if ($('#cpreset').value === 'mine') store.set('pasapas-code', code.value); });
+code.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart, t = code.selectionEnd; code.value = code.value.slice(0, s) + '    ' + code.value.slice(t); code.selectionStart = code.selectionEnd = s + 4; code.dispatchEvent(new Event('input')); }
+});
+$('#run').onclick = runIt;
+$('#edit').onclick = () => stopTrace();
+$('#b-first').onclick = () => go(0);
+$('#b-prev').onclick = () => go(step-1);
+$('#b-next').onclick = () => go(step+1);
+$('#b-last').onclick = () => go(1e9);
+$('#b-play').onclick = play;
+$('#pos').oninput = e => go(+e.target.value);
+document.addEventListener('keydown', e => {
+  if (!trace || /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== 'range') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(step+1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(step-1); }
+  else if (e.key === ' ') { e.preventDefault(); play(); }
+});
+
+code.value = store.get('pasapas-code') || MINE;
+loadPreset('cours');
+
+(async () => {
+  try {
+    if (typeof loadPyodide !== 'function') throw new Error('script Pyodide non chargé');
+    $('#pyst').textContent = 'Chargement de Python (une seule fois)…';
+    py = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+    py.runPython($('#harness').textContent);
+    runFn = py.globals.get('run');
+    $('#pyst').textContent = 'Python prêt';
+    $('#run').disabled = false;
+  } catch (e) {
+    $('#pyst').textContent = 'Python n\'a pas pu se charger';
+    $('#msg').innerHTML = `<div class="msg err">Impossible de charger Python dans le navigateur (${esc(e.message)}). Vérifie ta connexion puis recharge la page.</div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>
