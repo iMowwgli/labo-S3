@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120b1a">
+<title>Forêts couvrantes · Labo des Graphes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: labo de révision du soir, précis
+   IDEA: la copie d'exam où l'on dessine la forêt et où l'on étiquette chaque arc
+   PICTURE: le graphe et sa forêt côte à côte, arcs colorés par type
+   COLOUR and TYPE: nuit violette du Labo des Graphes ; mauve couvrant, rose retour, bleu avant, ambre croisé
+   LAYOUT: commandes en haut, graphe | forêt, puis explication et tableaux */
+:root{color-scheme:dark;--bg:#120b1a;--panel:#1c1328;--panel2:#251a35;--ink:#f2e8fb;--mute:#a998bd;--line:#3a2a50;
+--rose:#ff5c93;--roseb:#3b1529;--mauve:#b98aff;--mauveb:#2a1d40;--sky:#6cc4ff;--amber:#ffb84d;--amberb:#4a3312;
+--ok:#45d49b;--okb:#10301f;--no:#ff6b81;--nob:#3a1420;--node:#2b1f3d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 0% 0%,#3d1238 0,transparent 40%),radial-gradient(circle at 100% 10%,#271650 0,transparent 40%);background-attachment:fixed}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header{max-width:1400px;margin:auto;padding:22px max(4vw,16px) 6px}
+.back{display:inline-block;font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.3rem .9rem;border-radius:99px;font-size:.9rem}
+.back:hover{background:var(--mauve);color:#fff}
+h1{font-family:Fraunces,serif;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:.4rem 0 6px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--mute);max-width:75ch}
+main{max-width:1400px;margin:auto;padding:12px max(4vw,16px) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card h2{font-family:Fraunces,serif;font-size:19px;margin:0 0 8px;color:var(--mauve);font-weight:800}
+.full{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+button{font-weight:700}
+button:hover{border-color:var(--mauve)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+button.on{background:var(--mauve);color:var(--bg);border-color:var(--mauve)}
+button.go{background:var(--rose);color:#1a0b14;border-color:var(--rose)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px}
+label.ck{display:flex;gap:6px;align-items:center;cursor:pointer}
+.fig{background:var(--panel2);border-radius:12px;touch-action:none}
+.fig svg{display:block;width:100%;height:auto;user-select:none}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid}
+.ctrl{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:120px;accent-color:var(--rose)}
+.explain{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--panel2);font-size:16px;min-height:52px}
+.explain b.t{font-weight:700}
+table.vt{border-collapse:collapse;font:14px "JetBrains Mono",monospace}
+table.vt th,table.vt td{border:1px solid var(--line);padding:5px 9px;text-align:center;min-width:38px}
+table.vt th{color:var(--mauve)}
+table.vt td.cur{background:var(--amberb)}
+.scroll{overflow-x:auto}
+.lists{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:12px}
+.lists div{background:var(--panel2);border-radius:10px;padding:8px 10px;font:14px "JetBrains Mono",monospace}
+.lists b{display:block;font-family:'Atkinson Hyperlegible',sans-serif;margin-bottom:2px}
+.score{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700}
+.score.ok{background:var(--okb);color:var(--ok)}.score.no{background:var(--nob);color:var(--no)}
+.rules{font-size:15px}
+.rules td,.rules th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+.rules{border-collapse:collapse;width:100%}
+.ord{font:15px/1.9 "JetBrains Mono",monospace}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.fig circle,.fig path{transition:fill .2s,stroke .2s}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← Labo des Graphes</a>
+  <h1>Forêts couvrantes et types d'arcs</h1>
+  <p>Parcours profondeur complet : regarde la forêt se construire et chaque arc se classer (couvrant, avant, retour, croisé), puis entraîne-toi à classer les arcs toi-même.</p>
+</header>
+
+<main>
+  <section class="card full">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <select id="gsel" aria-label="Graphe"></select>
+        <label class="ck">Départ <select id="src" aria-label="Sommet de départ"></select></label>
+        <label class="ck"><input type="checkbox" id="dir"> Orienté</label>
+      </div>
+      <div class="seg" role="group" aria-label="Mode">
+        <button id="mode-step" class="on">Pas à pas</button>
+        <button id="mode-quiz">À toi de classer</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Le graphe</h2>
+    <div class="fig"><svg id="gsvg" viewBox="0 0 640 440" role="img" aria-label="Le graphe"></svg></div>
+    <div class="row" style="margin-top:8px" id="edTools">
+      <span class="hint" style="margin:0">Modifier :</span>
+      <button id="m-add" class="on">+ Sommet / arc</button>
+      <button id="m-move">Déplacer</button>
+      <button id="m-erase">Gomme</button>
+    </div>
+    <p class="hint" id="ghint">Clic dans le vide : nouveau sommet. Clic sur deux sommets : nouvel arc.</p>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="fTitle">La forêt couvrante</h2>
+    <div class="fig"><svg id="fsvg" viewBox="0 0 640 440" role="img" aria-label="La forêt couvrante"></svg></div>
+    <div id="stepUI">
+      <div class="ctrl">
+        <button id="b-first" aria-label="Début">⏮</button>
+        <button id="b-prev" aria-label="Étape précédente">◀</button>
+        <button id="b-play" class="go">Lire</button>
+        <button id="b-next" aria-label="Étape suivante">▶</button>
+        <button id="b-last" aria-label="Fin">⏭</button>
+        <input type="range" id="pos" min="0" max="0" value="0" aria-label="Étape">
+        <span class="mono" id="cnt" style="color:var(--mute);font-size:14px"></span>
+      </div>
+      <div class="explain" id="explain" aria-live="polite"></div>
+    </div>
+    <div id="quizUI" hidden>
+      <p class="hint" style="font-size:15px;color:var(--ink)">Clique sur chaque arc du graphe pour choisir son type (un clic = type suivant). La forêt reste cachée : à toi de faire le parcours au brouillon.</p>
+      <div class="row" style="margin-top:8px">
+        <button class="go" id="q-check">Vérifier</button>
+        <button id="q-hint">Montrer la forêt</button>
+        <button id="q-sol">Voir la correction</button>
+        <button id="q-new">Nouveau graphe</button>
+      </div>
+      <div id="qres"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>pref et suff</h2>
+    <div class="scroll"><table class="vt" id="vec"></table></div>
+    <h2 style="margin-top:14px">Ordre de rencontre <span style="font-family:'Atkinson Hyperlegible';font-size:14px;color:var(--mute);font-weight:400">(un arbre par ligne)</span></h2>
+    <div class="ord" id="ord"></div>
+    <div class="lists" id="lists"></div>
+  </section>
+
+  <section class="card">
+    <h2>La règle, au moment où on regarde l'arc x → y</h2>
+    <table class="rules" id="rules"></table>
+  </section>
+</main>
+
+<script src="../engine.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const W = 640, H = 440, R = 19;
+const rg = n => Array.from({length:n}, (_, i) => i);
+const COL = {T:'var(--mauve)', A:'var(--sky)', R:'var(--rose)', C:'var(--amber)'};
+const NAME = {T:'couvrant', A:'avant', R:'retour', C:'croisé'};
+const hasBank = typeof BANK !== 'undefined';
+
+/* ---------- graphes ---------- */
+const DEMO = {name:'Exemple (orienté)', d:true, n:8, e:[[0,1],[0,3],[0,4],[1,2],[1,3],[2,0],[3,2],[4,3],[4,5],[5,4],[6,5],[6,7],[7,6]],
+  p:[[110,90],[260,70],[400,150],[260,230],[110,260],[160,380],[420,330],[560,260]]};
+const SRC = [['demo', DEMO]];
+if (hasBank) for (const k of ['G1','G2','G3','DAG']) if (BANK[k]) { const b = BANK[k], e = []; b.G.adj.forEach((l, x) => l.forEach(y => { if (b.G.d || x < y) e.push([x, y]); })); SRC.push([k, {name:b.name, d:b.G.d, n:b.G.n, e, p:fit(b.pos || circle(b.G.n))}]); }
+
+function circle(n){ return rg(n).map(i => [W/2 + 165*Math.cos(-Math.PI/2 + 2*Math.PI*i/n), H/2 + 165*Math.sin(-Math.PI/2 + 2*Math.PI*i/n)]); }
+function fit(P){
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mx = Math.min(...xs), Mx = Math.max(...xs), my = Math.min(...ys), My = Math.max(...ys);
+  const sc = Math.min((W - 100) / ((Mx - mx) || 1), (H - 100) / ((My - my) || 1));
+  const ox = (W - (Mx - mx) * sc) / 2, oy = (H - (My - my) * sc) / 2;
+  return P.map(([x, y]) => [ox + (x - mx) * sc, oy + (y - my) * sc]);
+}
+function randomGraph(){
+  const d = $('#dir').checked;
+  if (hasBank) {
+    const G = d ? randDigraph(ri(7, 9), ri(11, 14)) : randConnected(ri(7, 9), ri(2, 4)), e = [];
+    G.adj.forEach((l, x) => l.forEach(y => { if (d || x < y) e.push([x, y]); }));
+    return {name:'Aléatoire', d, n:G.n, e, p:fit(G.pos || circle(G.n))};
+  }
+  const n = 7, e = []; for (let i = 1; i < n; i++) e.push([Math.floor(Math.random()*i), i]);
+  for (let t = 0; t < 6; t++) { const a = Math.floor(Math.random()*n), b = Math.floor(Math.random()*n); if (a !== b && !e.some(([x,y]) => x===a && y===b)) e.push([a, b]); }
+  return {name:'Aléatoire', d, n, e, p:circle(n)};
+}
+
+let g = null, src = 0, run = null, step = 0, timer = null, mode = 'step', guess = {}, checked = false, showForest = false;
+let ed = 'add', sel = null, drag = null;
+
+function mk(){ return mkG(g.n, g.d, g.e); }
+function key(x, y){ return g.d ? x + '>' + y : Math.min(x, y) + '-' + Math.max(x, y); }
+
+/* ---------- le DFS complet, événement par événement ---------- */
+function dfs(){
+  const G = mk(), n = G.n, pref = Array(n).fill(0), suff = Array(n).fill(0), P = Array(n).fill(null), kids = rg(n).map(() => []), roots = [], ev = [], type = {};
+  let cpt = 0;
+  const rec = x => {
+    pref[x] = ++cpt; ev.push({k:'visit', x, c:cpt});
+    for (const y of G.adj[x]) {
+      let t;
+      if (pref[y] === 0) t = 'T';
+      else if (G.d) t = suff[y] === 0 ? 'R' : (pref[x] < pref[y] ? 'A' : 'C');
+      else t = y === P[x] ? 'père' : (pref[y] < pref[x] ? 'R' : 'déjà');
+      ev.push({k:'arc', x, y, t, px:pref[x], py:pref[y], sy:suff[y]});
+      if (t === 'T') { P[y] = x; kids[x].push(y); type[key(x, y)] = 'T'; rec(y); }
+      else if (COL[t]) type[key(x, y)] = t;
+    }
+    suff[x] = ++cpt; ev.push({k:'end', x, c:cpt});
+  };
+  for (const s of [src, ...rg(n)]) if (!pref[s]) { P[s] = -1; roots.push(s); ev.push({k:'root', x:s}); rec(s); }
+  return {G, ev, pref, suff, P, kids, roots, type, fpos:forestPos(kids, roots, n)};
+}
+function forestPos(kids, roots, n){
+  const pos = Array(n), dx = 92, dy = 100; let leaf = 0, depthMax = 0;
+  const place = (x, d) => { depthMax = Math.max(depthMax, d); const k = kids[x]; if (!k.length) { pos[x] = [leaf++ * dx, d * dy]; return; } k.forEach(c => place(c, d + 1)); pos[x] = [(pos[k[0]][0] + pos[k[k.length-1]][0]) / 2, d * dy]; };
+  roots.forEach((r, i) => { if (i) leaf += .6; place(r, 0); });
+  return {pos, w:Math.max(0, (leaf - 1)) * dx, h:depthMax * dy};
+}
+
+/* état après les événements 0..i */
+function stateAt(i){
+  const n = g.n, pref = Array(n).fill(0), suff = Array(n).fill(0), type = {}, seen = new Set(), stack = [], ord = [];
+  let cur = null, arc = null;
+  for (let k = 0; k <= i && k < run.ev.length; k++) {
+    const e = run.ev[k];
+    if (e.k === 'root') { ord.push([]); arc = null; }
+    if (e.k === 'visit') { pref[e.x] = e.c; seen.add(e.x); stack.push(e.x); ord[ord.length-1].push(e.x); arc = null; }
+    if (e.k === 'arc') { arc = e; if (COL[e.t]) type[key(e.x, e.y)] = e.t; }
+    if (e.k === 'end') { suff[e.x] = e.c; stack.pop(); arc = null; }
+    cur = stack.length ? stack[stack.length-1] : null;
+  }
+  return {pref, suff, type, seen, stack, ord, cur, arc, e:run.ev[i]};
+}
+
+/* ---------- dessin ---------- */
+function markers(){ return `<defs>${Object.entries({mute:'var(--mute)', ...COL, ok:'var(--ok)', no:'var(--no)'}).map(([k, c]) => `<marker id="m-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="${c}"/></marker>`).join('')}</defs>`; }
+function curve(A, B, bend, endGap){
+  const [x1,y1] = A, [x2,y2] = B, dx = x2-x1, dy = y2-y1, d = Math.hypot(dx, dy) || 1;
+  const mx = (x1+x2)/2 - dy/d*bend, my = (y1+y2)/2 + dx/d*bend;
+  const a = Math.hypot(mx-x1, my-y1) || 1, b = Math.hypot(x2-mx, y2-my) || 1;
+  const s = [x1 + (mx-x1)/a*R, y1 + (my-y1)/a*R], t = [x2 - (x2-mx)/b*endGap, y2 - (y2-my)/b*endGap];
+  return {d:`M${s[0].toFixed(1)} ${s[1].toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${t[0].toFixed(1)} ${t[1].toFixed(1)}`, mid:[(s[0]+2*mx+t[0])/4, (s[1]+2*my+t[1])/4]};
+}
+function drawGraph(){
+  const st = mode === 'step' && run ? stateAt(step) : null;
+  let s = markers();
+  if (!g.n) s += `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)">Clique pour poser le sommet 0</text>`;
+  g.e.forEach(([a, b], i) => {
+    const k = key(a, b), both = g.d && g.e.some(([x, y]) => x === b && y === a);
+    let col = 'var(--mute)', mk = 'mute', w = 2, op = .55, lab = null, dash = '';
+    if (st) {
+      const t = st.type[k];
+      if (t) { col = COL[t]; mk = t; w = t === 'T' ? 4 : 3; op = 1; if (t !== 'T') dash = 'stroke-dasharray="7 5"'; }
+      if (st.arc && key(st.arc.x, st.arc.y) === k) { w = 6; op = 1; if (!t) { col = 'var(--ink)'; mk = 'mute'; } }
+    } else if (mode === 'quiz') {
+      const t = guess[k];
+      if (t) { col = COL[t]; mk = t; w = 3.5; op = 1; if (t !== 'T') dash = 'stroke-dasharray="7 5"'; }
+      if (checked && run) { const ok = run.type[k] === t; lab = ok ? '✓' : '✗'; }
+    }
+    const c = curve(g.p[a], g.p[b], both ? 26 : 0, g.d ? R + 3 : R);
+    s += `<g data-e="${i}" style="cursor:${mode === 'quiz' || ed === 'erase' ? 'pointer' : 'default'}"><path d="${c.d}" stroke="transparent" stroke-width="18" fill="none"/><path d="${c.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-opacity="${op}" ${dash} ${g.d ? `marker-end="url(#m-${mk})"` : ''}/>`;
+    if (mode === 'quiz') {
+      const t = guess[k], [mx, my] = c.mid, bad = lab === '✗';
+      s += `<circle cx="${mx}" cy="${my}" r="11" fill="var(--panel)" stroke="${checked ? (bad ? 'var(--no)' : 'var(--ok)') : (t ? COL[t] : 'var(--line)')}" stroke-width="2"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${checked ? (bad ? 'var(--no)' : 'var(--ok)') : 'var(--ink)'}" pointer-events="none">${t ? t : '?'}</text>`;
+    }
+    s += '</g>';
+  });
+  for (let v = 0; v < g.n; v++) {
+    const [x, y] = g.p[v];
+    let fill = 'var(--node)', stroke = 'var(--line)', sw = 2, tc = 'var(--ink)';
+    if (st) {
+      if (st.suff[v]) { fill = 'var(--mauve)'; tc = '#1a0b14'; }
+      else if (st.pref[v]) { fill = 'var(--amberb)'; stroke = 'var(--amber)'; sw = 3; }
+      if (st.cur === v) { stroke = 'var(--amber)'; sw = 5; }
+      if (st.arc && st.arc.y === v) { stroke = 'var(--ink)'; sw = 4; }
+    }
+    if (sel === v) { stroke = 'var(--rose)'; sw = 4; }
+    s += `<g data-v="${v}" style="cursor:${mode === 'step' && !run ? 'pointer' : ed === 'move' ? 'grab' : 'pointer'}"><circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="${tc}" font-family="JetBrains Mono,monospace" pointer-events="none">${v}</text>`;
+    if (st && st.pref[v]) s += `<text x="${x}" y="${y + R + 14}" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="var(--amber)" paint-order="stroke" stroke="var(--panel2)" stroke-width="4" pointer-events="none">${st.pref[v]}/${st.suff[v] || '·'}</text>`;
+    s += '</g>';
+  }
+  $('#gsvg').innerHTML = s;
+}
+function drawForest(){
+  const svg = $('#fsvg');
+  if (!run || !g.n) { svg.setAttribute('viewBox', '0 0 640 300'); svg.innerHTML = '<text x="320" y="150" text-anchor="middle" fill="var(--mute)">Pas encore de forêt</text>'; return; }
+  if (mode === 'quiz' && !showForest) { svg.setAttribute('viewBox', '0 0 640 300'); svg.innerHTML = '<text x="320" y="140" text-anchor="middle" fill="var(--mute)">Forêt cachée : fais-la au brouillon</text><text x="320" y="166" text-anchor="middle" fill="var(--mute)" font-size="14">(départ ' + src + ', voisins en ordre croissant, on relance sur le plus petit non vu)</text>'; return; }
+  const st = mode === 'step' ? stateAt(step) : null, {pos, w, h} = run.fpos;
+  const pad = 50, vbW = Math.max(w + 2*pad, 640), vbH = Math.max(h + 2*pad + 20, 360);
+  const ox = (vbW - w) / 2, oy = Math.max(pad, (vbH - h) / 2 - 10);
+  const P = pos.map(p => p ? [p[0] + ox, p[1] + oy] : null);
+  svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+  let s = markers();
+  const seen = v => !st || st.seen.has(v);
+  run.roots.forEach(r => { if (seen(r)) s += `<text x="${P[r][0]}" y="${P[r][1] - R - 10}" text-anchor="middle" font-size="12" fill="var(--mute)">racine</text>`; });
+  const types = st ? st.type : run.type;
+  for (const [k, t] of Object.entries(types)) {
+    const [a, b] = k.split(/>|-/).map(Number);
+    let x = a, y = b;
+    if (!g.d && t === 'T' && run.P[a] === b) { x = b; y = a; }
+    if (!g.d && t === 'R' && run.pref[a] < run.pref[b]) { x = b; y = a; }
+    if (!seen(x) || !seen(y)) continue;
+    const isCur = st && st.arc && key(st.arc.x, st.arc.y) === k;
+    if (t === 'T') { const c = curve(P[x], P[y], 0, g.d ? R + 3 : R); s += `<path d="${c.d}" fill="none" stroke="var(--mauve)" stroke-width="${isCur ? 6 : 3.5}" ${g.d ? 'marker-end="url(#m-T)"' : ''}/>`; }
+    else {
+      const dist = Math.hypot(P[y][0] - P[x][0], P[y][1] - P[x][1]), bend = (t === 'A' ? -1 : 1) * Math.max(34, dist * .32);
+      const c = curve(P[x], P[y], bend, g.d ? R + 3 : R);
+      s += `<path d="${c.d}" fill="none" stroke="${COL[t]}" stroke-width="${isCur ? 5 : 2.6}" stroke-dasharray="7 5" ${g.d ? `marker-end="url(#m-${t})"` : ''}/>`;
+      s += `<text x="${c.mid[0]}" y="${c.mid[1]}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="${COL[t]}" paint-order="stroke" stroke="var(--panel2)" stroke-width="4">${t}</text>`;
+    }
+  }
+  for (let v = 0; v < g.n; v++) {
+    if (!seen(v) || !P[v]) continue;
+    const [x, y] = P[v], fin = st ? !!st.suff[v] : true, cur = st && st.cur === v;
+    s += `<circle cx="${x}" cy="${y}" r="${R}" fill="${fin ? 'var(--mauve)' : 'var(--amberb)'}" stroke="${cur ? 'var(--amber)' : fin ? 'var(--mauve)' : 'var(--amber)'}" stroke-width="${cur ? 5 : 2.5}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="700" fill="${fin ? '#1a0b14' : 'var(--ink)'}" font-family="JetBrains Mono,monospace">${v}</text>`;
+    const pr = st ? st.pref[v] : run.pref[v], su = st ? st.suff[v] : run.suff[v];
+    s += `<text x="${x}" y="${y + R + 14}" text-anchor="middle" font-size="12" font-family="JetBrains Mono,monospace" fill="var(--amber)" paint-order="stroke" stroke="var(--panel2)" stroke-width="4">${pr}/${su || '·'}</text>`;
+  }
+  svg.innerHTML = s;
+}
+function explainStep(){
+  const st = stateAt(step), e = st.e;
+  let h = '';
+  if (!e) h = 'Graphe vide.';
+  else if (e.k === 'root') h = `<b>Nouvel arbre</b> : ${e.x} n'a jamais été rencontré, c'est une racine.`;
+  else if (e.k === 'visit') h = `On entre dans <b>${e.x}</b> : <code>pref[${e.x}] = ${e.c}</code>.`;
+  else if (e.k === 'end') h = `Tous les voisins de <b>${e.x}</b> sont vus : <code>suff[${e.x}] = ${e.c}</code>, on remonte.`;
+  else {
+    const {x, y, t} = e, a = `<code>${x} ${g.d ? '→' : '–'} ${y}</code>`;
+    const tag = t => `<b class="t" style="color:${COL[t]}">arc ${NAME[t]}</b>`;
+    if (t === 'T') h = `${a} : <code>pref[${y}] == 0</code>, ${y} jamais rencontré : ${tag('T')}, on descend dans ${y}.`;
+    else if (t === 'R' && g.d) h = `${a} : ${y} déjà rencontré (<code>pref = ${e.py}</code>) mais <code>suff[${y}] == 0</code> : ${y} est un ancêtre encore en cours : ${tag('R')} → il y a un <b>circuit</b>.`;
+    else if (t === 'A') h = `${a} : ${y} est fini et <code>pref[${x}] = ${e.px} &lt; pref[${y}] = ${e.py}</code> : descendant déjà exploré : ${tag('A')}.`;
+    else if (t === 'C') h = `${a} : ${y} est fini et <code>pref[${y}] = ${e.py} &lt; pref[${x}] = ${e.px}</code> : sommet d'une autre branche, déjà terminé : ${tag('C')}.`;
+    else if (t === 'R') h = `${a} : ${y} déjà rencontré et ce n'est pas le père de ${x} : arête ${tag('R').replace('arc ', '')} → il y a un <b>cycle</b>.`;
+    else if (t === 'père') h = `${a} : ${y} est le <b>père</b> de ${x}, on ne reprend pas l'arête par laquelle on est arrivé.`;
+    else h = `${a} : ${y} est un descendant déjà fini : l'arête a déjà été classée retour depuis ${y}, on l'ignore.`;
+  }
+  $('#explain').innerHTML = h;
+}
+function drawTables(){
+  const st = mode === 'step' ? stateAt(step) : null, n = g.n;
+  const pref = st ? st.pref : (showForest || checked ? run.pref : null), suff = st ? st.suff : (showForest || checked ? run.suff : null);
+  if (!n || !pref) { $('#vec').innerHTML = `<tr><td style="color:var(--mute);border:0">${mode === 'quiz' ? 'Caché pendant l\'entraînement' : '—'}</td></tr>`; $('#ord').textContent = ''; $('#lists').innerHTML = ''; return; }
+  const cur = st ? st.cur : null;
+  $('#vec').innerHTML = '<tr><th></th>' + rg(n).map(i => `<th>${i}</th>`).join('') + '</tr>' + [['pref', pref], ['suff', suff]].map(([nm, v]) => `<tr><th>${nm}</th>${v.map((x, i) => `<td class="${cur === i ? 'cur' : ''}">${x || '0'}</td>`).join('')}</tr>`).join('');
+  const ord = st ? st.ord : (() => { const o = []; run.ev.forEach(e => { if (e.k === 'root') o.push([]); if (e.k === 'visit') o[o.length-1].push(e.x); }); return o; })();
+  $('#ord').innerHTML = ord.length ? ord.map(l => l.join(' ')).join('<br>') : '—';
+  const types = st ? st.type : run.type, by = {T:[], A:[], R:[], C:[]};
+  for (const [k, t] of Object.entries(types)) by[t].push(k.replace('>', '→').replace('-', '–'));
+  $('#lists').innerHTML = Object.keys(by).filter(t => g.d || t === 'T' || t === 'R').map(t => `<div><b style="color:${COL[t]}">${g.d ? 'Arcs' : 'Arêtes'} ${NAME[t]}s (${by[t].length})</b>${by[t].join(', ') || '—'}</div>`).join('');
+}
+function rules(){
+  $('#rules').innerHTML = g.d
+    ? `<tr><th>Test sur y</th><th>Type</th><th>Ce que ça veut dire</th></tr>
+       <tr><td><code>pref[y] == 0</code></td><td style="color:${COL.T}"><b>couvrant</b></td><td>y jamais vu : on descend</td></tr>
+       <tr><td><code>suff[y] == 0</code></td><td style="color:${COL.R}"><b>retour</b></td><td>y ancêtre en cours : circuit</td></tr>
+       <tr><td><code>pref[x] &lt; pref[y]</code></td><td style="color:${COL.A}"><b>avant</b></td><td>y descendant déjà fini</td></tr>
+       <tr><td>sinon</td><td style="color:${COL.C}"><b>croisé</b></td><td>y fini, dans une autre branche</td></tr>`
+    : `<tr><th>Test sur y</th><th>Type</th><th>Ce que ça veut dire</th></tr>
+       <tr><td><code>pref[y] == 0</code></td><td style="color:${COL.T}"><b>couvrante</b></td><td>y jamais vu : on descend</td></tr>
+       <tr><td><code>y == P[x]</code></td><td>ignorée</td><td>c'est l'arête par où on est arrivé</td></tr>
+       <tr><td><code>pref[y] &lt; pref[x]</code></td><td style="color:${COL.R}"><b>retour</b></td><td>y ancêtre : cycle</td></tr>
+       <tr><td>sinon</td><td>déjà classée</td><td>vue depuis y (retour)</td></tr>`;
+  $('#legend').innerHTML = Object.keys(COL).filter(t => g.d || t === 'T' || t === 'R').map(t => `<span><i style="border-color:${COL[t]};${t === 'T' ? '' : 'border-top-style:dashed'}"></i>${NAME[t]} (${t})</span>`).join('') + `<span><i style="border:0;width:14px;height:14px;border-radius:50%;background:var(--amberb);outline:2px solid var(--amber)"></i>en cours</span><span><i style="border:0;width:14px;height:14px;border-radius:50%;background:var(--mauve)"></i>fini</span><span style="color:var(--amber);font-family:JetBrains Mono,monospace;font-size:13px">pref/suff</span>`;
+}
+
+function render(){
+  if (run && mode === 'step') {
+    $('#pos').max = run.ev.length - 1; $('#pos').value = step; $('#cnt').textContent = `${step + 1}/${run.ev.length}`;
+    explainStep();
+  }
+  drawGraph(); drawForest(); drawTables();
+  $('#b-play').textContent = timer ? 'Pause' : 'Lire';
+}
+function recompute(keepStep){
+  stop();
+  src = Math.min(src, Math.max(0, g.n - 1));
+  $('#src').innerHTML = rg(g.n).map(i => `<option value="${i}" ${i === src ? 'selected' : ''}>${i}</option>`).join('');
+  $('#dir').checked = g.d;
+  run = g.n ? dfs() : null;
+  step = keepStep ? Math.min(step, run ? run.ev.length - 1 : 0) : 0;
+  guess = {}; checked = false; showForest = false; $('#qres').innerHTML = '';
+  rules(); render();
+}
+function go(i){ if (!run) return; step = Math.max(0, Math.min(run.ev.length - 1, i)); render(); }
+function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+function play(){
+  if (!run) return;
+  if (timer) { stop(); render(); return; }
+  if (step >= run.ev.length - 1) step = 0;
+  timer = setInterval(() => { if (step >= run.ev.length - 1) { stop(); render(); return; } go(step + 1); }, 850);
+  render();
+}
+function setMode(m){
+  mode = m; stop();
+  $('#mode-step').classList.toggle('on', m === 'step'); $('#mode-quiz').classList.toggle('on', m === 'quiz');
+  $('#stepUI').hidden = m !== 'step'; $('#quizUI').hidden = m !== 'quiz'; $('#edTools').hidden = m !== 'step';
+  $('#ghint').textContent = m === 'quiz' ? 'Clique sur un arc pour changer son type.' : edHint();
+  guess = {}; checked = false; showForest = false; $('#qres').innerHTML = '';
+  render();
+}
+const edHint = () => ({add:'Clic dans le vide : nouveau sommet. Clic sur deux sommets : nouvel arc.', move:'Glisse un sommet pour le déplacer.', erase:'Clic sur un sommet ou un arc pour le supprimer.'}[ed]);
+function setEd(m){ ed = m; sel = null; for (const k of ['add','move','erase']) $('#m-'+k).classList.toggle('on', k === m); $('#ghint').textContent = edHint(); drawGraph(); }
+
+function useGraph(G){ g = {name:G.name, d:G.d, n:G.n, e:G.e.map(x => [...x]), p:G.p.map(x => [...x])}; recompute(); }
+function edited(){
+  if ($('#gsel').value !== 'mine') { $('#gsel').value = 'mine'; }
+  recompute(true);
+}
+function fillSel(){
+  $('#gsel').innerHTML = SRC.map(([k, G]) => `<option value="${k}">${G.name}</option>`).join('') + '<option value="rand">Aléatoire</option><option value="mine">Mon graphe (modifié)</option>';
+}
+
+/* ---------- souris ---------- */
+const gsvg = $('#gsvg');
+function pt(ev){ const p = gsvg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(gsvg.getScreenCTM().inverse()); return [Math.max(R+2, Math.min(W-R-2, q.x)), Math.max(R+2, Math.min(H-R-2, q.y))]; }
+gsvg.addEventListener('pointerdown', ev => {
+  const vEl = ev.target.closest('[data-v]'), eEl = ev.target.closest('[data-e]'), v = vEl ? +vEl.dataset.v : null;
+  if (mode === 'quiz') {
+    if (!eEl) return;
+    const [a, b] = g.e[+eEl.dataset.e], k = key(a, b), opts = g.d ? ['T','A','R','C'] : ['T','R'];
+    const i = opts.indexOf(guess[k]); guess[k] = opts[(i + 1) % opts.length]; checked = false; $('#qres').innerHTML = '';
+    drawGraph(); return;
+  }
+  if (ed === 'move' && v !== null) { drag = v; gsvg.setPointerCapture(ev.pointerId); return; }
+  if (ed === 'erase') {
+    if (v !== null) { g.e = g.e.filter(([a,b]) => a !== v && b !== v).map(([a,b]) => [a > v ? a-1 : a, b > v ? b-1 : b]); g.p.splice(v, 1); g.n--; edited(); }
+    else if (eEl) { g.e.splice(+eEl.dataset.e, 1); edited(); }
+    return;
+  }
+  if (ed === 'add') {
+    if (v === null) { if (g.n >= 16) return; g.p.push(pt(ev)); g.n++; edited(); }
+    else if (sel === null) { sel = v; drawGraph(); }
+    else if (sel === v) { sel = null; drawGraph(); }
+    else { if (!g.e.some(([x, y]) => (x === sel && y === v) || (!g.d && x === v && y === sel))) g.e.push([sel, v]); sel = null; edited(); }
+  }
+});
+gsvg.addEventListener('pointermove', ev => { if (drag !== null) { g.p[drag] = pt(ev); drawGraph(); } });
+gsvg.addEventListener('pointerup', () => { drag = null; });
+
+/* ---------- branchements ---------- */
+$('#gsel').onchange = e => { const k = e.target.value; if (k === 'mine') return; useGraph(k === 'rand' ? randomGraph() : SRC.find(([kk]) => kk === k)[1]); };
+$('#src').onchange = e => { src = +e.target.value; recompute(); };
+$('#dir').onchange = e => {
+  g.d = e.target.checked;
+  if (!g.d) { const s = new Set(), e2 = []; for (const [a, b] of g.e) { const k = Math.min(a,b) + '-' + Math.max(a,b); if (!s.has(k)) { s.add(k); e2.push([a, b]); } } g.e = e2; }
+  $('#gsel').value = 'mine'; recompute();
+};
+$('#mode-step').onclick = () => setMode('step');
+$('#mode-quiz').onclick = () => setMode('quiz');
+$('#m-add').onclick = () => setEd('add'); $('#m-move').onclick = () => setEd('move'); $('#m-erase').onclick = () => setEd('erase');
+$('#b-first').onclick = () => { stop(); go(0); }; $('#b-prev').onclick = () => { stop(); go(step - 1); };
+$('#b-next').onclick = () => { stop(); go(step + 1); }; $('#b-last').onclick = () => { stop(); go(1e9); };
+$('#b-play').onclick = play;
+$('#pos').oninput = e => { stop(); go(+e.target.value); };
+document.addEventListener('keydown', e => {
+  if (mode !== 'step' || e.target.closest('select,input:not([type=range])')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(step + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(step - 1); }
+  else if (e.key === ' ') { e.preventDefault(); play(); }
+});
+$('#q-check').onclick = () => {
+  const keys = g.e.map(([a, b]) => key(a, b)), miss = keys.filter(k => !guess[k]).length;
+  checked = true;
+  const ok = keys.filter(k => guess[k] === run.type[k]).length;
+  $('#qres').innerHTML = `<div class="score ${ok === keys.length ? 'ok' : 'no'}">${ok} / ${keys.length} ${g.d ? 'arcs' : 'arêtes'} bien classé${ok > 1 ? 's' : ''}${miss ? ` · ${miss} sans réponse` : ''}${ok === keys.length ? ' · parfait 🎉' : ''}</div>`;
+  drawGraph();
+};
+$('#q-hint').onclick = () => { showForest = !showForest; $('#q-hint').textContent = showForest ? 'Cacher la forêt' : 'Montrer la forêt'; render(); };
+$('#q-sol').onclick = () => { setMode('step'); go(1e9); };
+$('#q-new').onclick = () => { $('#gsel').value = 'rand'; useGraph(randomGraph()); src = 0; recompute(); };
+
+fillSel();
+let handoff = null;
+try { handoff = JSON.parse(localStorage.getItem('labo-graphes-handoff') || 'null'); localStorage.removeItem('labo-graphes-handoff'); } catch (e) {}
+if (handoff && handoff.n) {
+  SRC.unshift(['hand', {name:'Graphe de « À la main »', d:!!handoff.d, n:handoff.n, e:handoff.e, p:handoff.pos ? fit(handoff.pos) : circle(handoff.n)}]);
+  fillSel(); $('#gsel').value = 'hand'; src = handoff.src || 0; useGraph(SRC[0][1]);
+} else useGraph(DEMO);
+}
+</script>
+</body>
+</html>

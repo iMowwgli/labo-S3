@@ -154,6 +154,8 @@ input[type=range]{accent-color:var(--rose);width:110px}
         <option value="bfsbug">BFS avec le bug du jour</option>
         <option value="dfs">DFS récursif</option>
         <option value="bfsmat">BFS sur GraphMat</option>
+        <option value="bfsfull">Largeur complet avec P (comme « À la main »)</option>
+        <option value="dfsfull">Profondeur complet avec P</option>
         <option value="cc">Composantes connexes</option>
       </select>
       <span class="load" id="pyst">Chargement de Python…</span>
@@ -348,6 +350,7 @@ def run(code, call, n, directed, edges_json, kind, maxsteps=3000):
     return json.dumps({"steps": steps, "out": buf.getvalue(), "result": _snap(res), "error": err})
 </script>
 
+<script src="../engine.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 {
@@ -443,7 +446,45 @@ def composantes(G):
             __dfs_cc(G, s, cc, no)
     return (no, cc)
 `};
-const CALL = {bfs:'BFS(G, 0)', bfsbug:'BFS(G, 0)', dfs:'DFS(G, 0)', bfsmat:'BFS_mat(G, 0)', cc:'composantes(G)'};
+CODE.bfsfull = `from algopy.queue import Queue
+
+def __bfs(G, s, P, L):
+    q = Queue()
+    q.enqueue(s)
+    P[s] = -1
+    while not q.isempty():
+        x = q.dequeue()
+        L.append(x)
+        for y in G.adjlists[x]:
+            if P[y] is None:
+                P[y] = x
+                q.enqueue(y)
+
+def parcours_largeur(G, src):
+    P = [None] * G.order
+    L = []
+    for s in [src] + list(range(G.order)):
+        if P[s] is None:
+            __bfs(G, s, P, L)
+    return P
+`;
+CODE.dfsfull = `def __dfs(G, x, P, L):
+    L.append(x)
+    for y in G.adjlists[x]:
+        if P[y] is None:
+            P[y] = x
+            __dfs(G, y, P, L)
+
+def parcours_profondeur(G, src):
+    P = [None] * G.order
+    L = []
+    for s in [src] + list(range(G.order)):
+        if P[s] is None:
+            P[s] = -1
+            __dfs(G, s, P, L)
+    return P
+`;
+const CALL = {bfsfull:'parcours_largeur(G, 0)', dfsfull:'parcours_profondeur(G, 0)', bfs:'BFS(G, 0)', bfsbug:'BFS(G, 0)', dfs:'DFS(G, 0)', bfsmat:'BFS_mat(G, 0)', cc:'composantes(G)'};
 const MINE = `from algopy.queue import Queue
 
 # Colle ton code ici, puis choisis l'appel en dessous
@@ -468,6 +509,17 @@ let mode = 'add', sel = null, drag = null;
 let trace = null, step = 0, timer = null, runCode = '', runLines = [];
 const svg = $('#gsvg'), code = $('#code');
 
+function fitPos(P){
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mx = Math.min(...xs), Mx = Math.max(...xs), my = Math.min(...ys), My = Math.max(...ys);
+  const sc = Math.min((W - 100) / ((Mx - mx) || 1), (H - 100) / ((My - my) || 1));
+  const ox = (W - (Mx - mx) * sc) / 2, oy = (H - (My - my) * sc) / 2;
+  return P.map(([x, y]) => [ox + (x - mx) * sc, oy + (y - my) * sc]);
+}
+if (typeof BANK !== 'undefined') for (const k of ['G1','G2','G3','DAG']) if (BANK[k]) {
+  const b = BANK[k], e = []; b.G.adj.forEach((l, x) => l.forEach(y => { if (b.G.d || x < y) e.push([x, y]); }));
+  GP[k] = {n:b.G.n, dir:b.G.d, e, p:fitPos(b.pos || circle(b.G.n))};
+  const o = document.createElement('option'); o.value = k; o.textContent = b.name; $('#preset').insertBefore(o, $('#preset option[value=alea]'));
+}
 function loadPreset(k){
   let P;
   if (k === 'alea') {
@@ -619,7 +671,7 @@ function stateAt(i){
       if (Array.isArray(v) && v.length === g.n && g.n && v.every(b => typeof b === 'boolean')) {
         if (!st.vecs.some(x => x.name === name)) st.vecs.push({name, v});
         if (!st._m || name === 'M') { st._m = true; st.marked = new Set(v.map((b,j) => b ? j : -1).filter(j => j >= 0)); }
-      } else if (Array.isArray(v) && v.length === g.n && g.n && v.every(b => typeof b === 'number')) {
+      } else if (Array.isArray(v) && v.length === g.n && g.n && v.every(b => typeof b === 'number' || b === null)) {
         if (!st.vecs.some(x => x.name === name)) st.vecs.push({name, v});
         if (CCN.test(name) && !st.cc) st.cc = v;
         if (PN.test(name) && !st.par) st.par = v;
@@ -630,6 +682,7 @@ function stateAt(i){
     }
   }
   if (st.cc) st.cc.forEach((c, j) => { if (c) st.marked.add(j); });
+  if (st.par && !st._m) st.par.forEach((p, j) => { if (p !== null) st.marked.add(j); });
   [st.cur, st.curName] = curOf(top);
   if (frs.length > 1) st.callerCur = curOf(frs[frs.length-2])[0];
   const fv = forVar(S.line);
@@ -792,7 +845,16 @@ document.addEventListener('keydown', e => {
 });
 
 code.value = store.get('pasapas-code') || MINE;
-loadPreset('cours');
+let handoff = null;
+try { handoff = JSON.parse(localStorage.getItem('labo-graphes-handoff') || 'null'); localStorage.removeItem('labo-graphes-handoff'); } catch (e) {}
+if (handoff && handoff.n) {
+  GP.hand = {n:handoff.n, dir:!!handoff.d, e:handoff.e, p:handoff.pos ? fitPos(handoff.pos) : circle(handoff.n)};
+  const o = document.createElement('option'); o.value = 'hand'; o.textContent = 'Graphe de « À la main »'; $('#preset').prepend(o); $('#preset').value = 'hand';
+  loadPreset('hand');
+  const k = handoff.algo === 'dfs' ? 'dfsfull' : 'bfsfull';
+  $('#cpreset').value = k; code.value = CODE[k]; $('#call').value = CALL[k].replace('0)', (handoff.src || 0) + ')'); $('#kind').value = 'Graph';
+  $('#msg').innerHTML = '<div class="msg ok">Graphe de « À la main » chargé avec le parcours complet : clique sur Exécuter quand Python est prêt.</div>';
+} else loadPreset('cours');
 
 (async () => {
   try {

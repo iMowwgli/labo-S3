@@ -109,6 +109,7 @@ function simGo(i) { S.i = Math.max(0, Math.min(S.snaps.length - 1, i)); drawSim(
 function simStop() { clearInterval(S.timer); S.timer = null; $('#simRun').textContent = '▶ Lecture'; }
 function simOptions() { $('#simG').innerHTML = Object.entries(SIMG).filter(([, v]) => v).map(([k, v]) => `<option value="${k}" ${k === S.g ? 'selected' : ''}>${v.name}</option>`).join('') + '<option value="rand">🎲 Graphe aléatoire</option>'; }
 function simInit() {
+  if (!$('#simG')) return;
   simOptions();
   $('#simG').onchange = e => { let v = e.target.value; if (v === 'rand') { const d = Math.random() < .5; SIMG.custom = { name: 'Aléatoire', G: d ? randDigraph(8, 12) : randConnected(9, 3) }; v = 'custom'; } S.g = v; simOptions(); simReset(); };
   $$('#simA button').forEach(b => b.onclick = () => { S.algo = b.dataset.a; simReset(); });
@@ -163,7 +164,9 @@ function hmInit() {
   $$('#hmA button').forEach(b => b.onclick = () => { HM.algo = b.dataset.a; $$('#hmA button').forEach(x => x.classList.toggle('on', x === b)); hmNew(); });
   $$('#hmD button').forEach(b => b.onclick = () => { HM.d = b.dataset.d === '1'; $$('#hmD button').forEach(x => x.classList.toggle('on', x === b)); hmNew(); });
   $('#hmNew').onclick = hmNew; $('#hmCheck').onclick = hmCheck; $('#hmSol').onclick = hmSol;
-  $('#hmSim').onclick = () => { SIMG.custom = { name: 'Graphe de « À la main »', G: HM.G }; S.g = 'custom'; S.algo = HM.algo; S.src = HM.src; simOptions(); simReset(); showTab('comprendre'); window.scrollTo({ top: $('#simG').getBoundingClientRect().top + scrollY - 80 }); };
+  $('#hmSim').onclick = () => { const G = HM.G, e = []; G.adj.forEach((l, x) => l.forEach(y => { if (G.d || x < y) e.push([x, y]); }));
+    try { localStorage.setItem('labo-graphes-handoff', JSON.stringify({ n: G.n, d: G.d, e, pos: G.pos || null, algo: HM.algo, src: HM.src })); } catch (err) {}
+    location.href = HM.algo === 'dfs' ? 'forets/' : 'pasapas/'; };
   hmNew();
 }
 

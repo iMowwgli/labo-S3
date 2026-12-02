@@ -293,6 +293,7 @@ table.t th{color:var(--mauve);font-family:'Fraunces',serif;font-weight:500}
 .sheet .gsvg .gn{stroke-width:1.1}.sheet .gt{font:400 13px KaTeX_Main,'Latin Modern Roman',Georgia,serif}
 .sheet .gsvg path{stroke-width:1.1!important;opacity:1!important}
 .sheet .sq{list-style-type:lower-alpha}
+.labo{display:block;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}.labo:hover{transform:translateY(-3px);border-color:var(--mauve)}.labo .btn{display:inline-block;margin-top:.3rem}
 </style>
 </head>
 <body>
@@ -336,38 +337,22 @@ table.t th{color:var(--mauve);font-family:'Fraunces',serif;font-weight:500}
   </div>
   </div>
 
-  <h2 style="margin-top:1.4rem">Le simulateur</h2>
-  <p class="intro">Choisis un graphe, un parcours et un départ. Avance pas à pas : le code, la file ou la pile et le vecteur des pères suivent.</p>
-  <p style="margin:.2rem 0 .9rem"><a class="back" href="pasapas/">Ton propre code et ton graphe, pas à pas →</a></p>
-  <div class="ctl">
-    <select class="inp" id="simG" aria-label="Graphe"></select>
-    <span class="sub" style="margin:0" id="simA"><button data-a="bfs" class="on">Largeur</button><button data-a="dfs">Profondeur</button></span>
-    <label class="muted">Départ <select class="inp" id="simS" aria-label="Départ"></select></label>
-  </div>
-  <div class="simgrid">
-    <div>
-      <div class="gbox" id="simSvg"></div>
-      <div class="legend3" id="simLeg"></div>
-      <div class="msg" id="simMsg" aria-live="polite"></div>
-      <div class="row">
-        <button class="btn sm" id="simFirst" aria-label="Début">⏮</button>
-        <button class="btn sm" id="simPrev" aria-label="Pas précédent">◀</button>
-        <button class="btn p" id="simRun">▶ Lecture</button>
-        <button class="btn sm" id="simNext" aria-label="Pas suivant">▶</button>
-        <input type="range" id="simBar" min="0" value="0" style="flex:1;min-width:120px" aria-label="Avancement">
-        <span class="muted mono" id="simCnt"></span>
-      </div>
-    </div>
-    <div>
-      <h4 id="simStT" style="margin-top:0">File</h4>
-      <div class="chips" id="simSt"></div>
-      <h4>Ordre de rencontre (un arbre par ligne)</h4>
-      <div class="mono" id="simOrd" style="line-height:1.9"></div>
-      <h4>Vecteurs</h4>
-      <div class="scroll"><table class="vt" id="simVec"></table></div>
-      <h4>Code exécuté</h4>
-      <div class="codesim" id="simCode"></div>
-    </div>
+  <h2 style="margin-top:1.4rem">Les labos interactifs</h2>
+  <div class="grid2">
+  <a class="card lines labo" href="pasapas/">
+    <p class="kicker" style="margin:0">Exécution à la main</p>
+    <h3 style="margin:.2rem 0 .4rem">Ton code, pas à pas</h3>
+    <p>Dessine ton graphe, colle ton code Python (<code>Graph</code>, <code>GraphMat</code>, <code>Queue</code>) et avance <b>ligne par ligne</b>.</p>
+    <p>Le graphe se colorie : sommet courant, voisin testé, file, marquage, forêt couvrante.</p>
+    <span class="btn p">Ouvrir →</span>
+  </a>
+  <a class="card lines labo" href="forets/">
+    <p class="kicker" style="margin:0">Parcours profondeur</p>
+    <h3 style="margin:.2rem 0 .4rem">Forêts couvrantes et types d'arcs</h3>
+    <p>La forêt se construit sous tes yeux avec <code>pref</code> et <code>suff</code>, et chaque arc est classé : <b style="color:var(--mauve)">couvrant</b>, <b style="color:var(--sky)">avant</b>, <b style="color:var(--rose)">retour</b>, <b style="color:var(--amber)">croisé</b>.</p>
+    <p>Mode entraînement : c'est toi qui classes les arcs.</p>
+    <span class="btn p">Ouvrir →</span>
+  </a>
   </div>
 </section>
 
