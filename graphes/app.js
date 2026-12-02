@@ -926,7 +926,7 @@ function annInit() {
 /* ---------- démarrage ---------- */
 function init() {
   hlCode(document); renderMath(document.body);
-  simInit(); hmInit(); renderEx(); renderQcm(); $('#qcmReset').onclick = renderQcm; fcInit(); annInit();
+  for (const f of [simInit, hmInit, renderEx, renderQcm, () => { $('#qcmReset').onclick = renderQcm; }, fcInit, annInit]) { try { f(); } catch (e) { console.error(e); } }
   const h = (location.hash || '').slice(1); if (h && $('#' + h) && $('#' + h).classList.contains('tab')) showTab(h);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
