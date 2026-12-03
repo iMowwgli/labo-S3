@@ -521,7 +521,7 @@ def two_coloring(G):
             if _two_coloringBFS(G, elt, vect) == False:
                 return False
     return True</code></pre>` },
-{ g: 'TD2', t: '3.5 Plus long chemin', p: 'DAG', en: `<p>Écrire <code>longest_path(G)</code> pour un graphe orienté : <code>None</code> si $G$ a un circuit, sinon la liste des sommets d'un plus long chemin.</p><p>C'est aussi l'exercice « Longest Path » de l'annale 2027 (10 points), avec un DFS obligatoire.</p>`,
+{ g: 'TD2', t: '3.5 Plus long chemin', p: 'DAG', en: `<p>Écrire <code>longest_path(G)</code> pour un graphe orienté : <code>None</code> si $G$ a un circuit, sinon la liste des sommets d'un plus long chemin.</p><p>C'est aussi l'exercice « Longest Path » de l'annale promo 2027 (10 points), avec un DFS obligatoire.</p>`,
 co: `<ul class="lines"><li>DFS à 3 états (<code>0</code> non vu, <code>1</code> en cours, <code>2</code> fini) : un voisin <code>en cours</code> = arc retour = circuit ⇒ <code>None</code>.</li><li>À la sortie de $x$, tous ses successeurs sont finis : <code>long[x] = max(long[y] + 1)</code>, et <code>succ[x]</code> retient le $y$ qui donne ce max.</li><li>On part du sommet de <code>long</code> maximal et on suit <code>succ</code>. Coût : $\mathcal{O}(n+m)$.</li></ul>
 <pre class="py"><code>def __longest(G, x, state, long, succ):
     state[x] = 1                         # en cours
@@ -552,7 +552,7 @@ def longest_path(G):
     while succ[x] != -1:
         x = succ[x]
         path.append(x)
-    return path</code></pre><p>Sur le DAG de l'annale 2027 : <code>[7, 5, 0, 2, 3, 4]</code>, de longueur 5.</p>` },
+    return path</code></pre><p>Sur le DAG de l'annale promo 2027 : <code>[7, 5, 0, 2, 3, 4]</code>, de longueur 5.</p>` },
 { g: 'TD2', t: '3.6 Tri topologique', p: 'compilation', en: `<p>Écrire la fonction qui renvoie un tri topologique d'un graphe orienté sous forme de liste, et déclenche une exception s'il n'en existe pas.</p>`,
 co: `<ul class="lines"><li>Existe ⇔ pas de circuit.</li><li>Arc $u\\to v$ ⇒ $suff(v)&lt;suff(u)$ : on ajoute chaque sommet à sa sortie, puis on inverse.</li></ul><pre class="py"><code>def __topo(G, x, state, L):
     state[x] = 1                   # en cours
@@ -620,11 +620,12 @@ function renderEx() {
 }
 const PAST_ORDER = ['Annale déc. 2025', 'Annale 2027', 'Annale 2026'];
 let pastGrp = PAST_ORDER[0];
+const PAST_LABEL = { 'Annale déc. 2025': 'Promo 2029 · déc. 2025', 'Annale 2027': 'Promo 2027', 'Annale 2026': 'Promo 2026' };
 function renderPast() {
   const groups = [...new Set(EX.filter(isPast).map(e => e.g))].sort((a, b) => (PAST_ORDER.indexOf(a) + 99) % 99 - (PAST_ORDER.indexOf(b) + 99) % 99);
   if (!groups.includes(pastGrp)) pastGrp = groups[0];
-  $('#pastNav').innerHTML = groups.map(g => `<button class="${g === pastGrp ? 'on' : ''}">${g.replace('Annale ', '')}</button>`).join('');
-  $$('#pastNav button').forEach(b => b.onclick = () => { pastGrp = 'Annale ' + b.textContent; renderPast(); });
+  $('#pastNav').innerHTML = groups.map(g => `<button data-g="${g}" class="${g === pastGrp ? 'on' : ''}">${PAST_LABEL[g] || g}</button>`).join('');
+  $$('#pastNav button').forEach(b => b.onclick = () => { pastGrp = b.dataset.g; renderPast(); });
   const f = v => typeof v === 'function' ? v() : v, items = EX.filter(e => e.g === pastGrp);
   const pts = items.reduce((t, e) => t + (parseFloat(String(e.p).replace(',', '.')) || 0), 0);
   $('#pastBox').innerHTML = `<p class="muted">${items.length} exercices${pts ? ` · ${String(pts).replace('.', ',')} points` : ''}</p>` + items.map(e => `<div class="card"><div class="ex-title"><h3>${e.t}</h3><span class="pts">${e.p}</span></div>${f(e.en)}${CORR('', f(e.co))}</div>`).join('');
