@@ -294,6 +294,12 @@ table.t th{color:var(--mauve);font-family:'Fraunces',serif;font-weight:500}
 .sheet .gsvg path{stroke-width:1.1!important;opacity:1!important}
 .sheet .sq{list-style-type:lower-alpha}
 .labo{display:block;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}.labo:hover{transform:translateY(-3px);border-color:var(--mauve)}.labo .btn{display:inline-block;margin-top:.3rem}
+.dec h4{margin:1.1rem 0 .4rem;color:var(--rose)}
+.dect td,.dect th{vertical-align:top;text-align:left}
+.dect td:first-child{min-width:15rem}
+.dect .bfs{color:var(--sky)}.dect .dfs{color:var(--mauve)}
+.reflex{margin-top:1.1rem;padding:.9rem 1.1rem;border-radius:14px;background:color-mix(in srgb,var(--rose) 12%,transparent);border:1px solid color-mix(in srgb,var(--rose) 40%,transparent)}
+.reflex ol{margin:.4rem 0 0;padding-left:1.2rem}.reflex li{margin:.3rem 0}
 </style>
 </head>
 <body>
@@ -724,6 +730,42 @@ def union_weighted(x, y, P):   # union pondérée
   <h2>Les patterns qui reviennent</h2>
   <p class="intro">Presque chaque exo = un squelette + 2 ou 3 lignes à adapter. Apprends les squelettes, puis repère lequel l'énoncé demande.</p>
 
+  <div class="card dec">
+    <h3>Lire l'énoncé : quel outil ?</h3>
+    <p class="muted">Cherche le mot-clé dans l'énoncé, prends la ligne. Vérifié sur les 18 exercices des 3 annales, du TD2 et des bonus : chacun tombe dans une ligne (un sujet peut en combiner deux).</p>
+
+    <h4>Tu dois écrire du code</h4>
+    <div class="scroll"><table class="t dect">
+    <tr><th>Si l'énoncé dit…</th><th>Outil</th><th>Vecteur : départ · source · <code>y</code> découvert</th><th>Pattern</th><th>Déjà tombé</th></tr>
+    <tr><td>« <b>distance</b> », « plus <b>court</b> », « <b>niveau</b> », « <b>excentricité</b> », « <b>diamètre</b> », « centre », « première reçue »</td><td><b class="bfs">BFS</b></td><td><code>dist = [-1]*n</code> · <code>0</code> · <code>dist[x] + 1</code></td><td>P2</td><td>Diamètre, Influencers, Smallest level, Fake news</td></tr>
+    <tr><td>… avec « ne dépasse pas », « <b>dmax</b> », « arrêter dès que »</td><td><b class="bfs">BFS coupé</b></td><td>idem, <code>return</code> dès que <code>dist[y] &gt; limite</code></td><td>P6</td><td>Diamètre (dmax), Influencers, Fake news</td></tr>
+    <tr><td>« <b>chemin</b> entre src et dst »</td><td><b class="bfs">BFS</b> si « plus court », sinon <b class="dfs">DFS</b></td><td><code>P = [None]*n</code> · <code>-1</code> · <code>x</code>, puis on remonte les pères</td><td>P2 ou P4 + P7</td><td>3.2 That's the way</td></tr>
+    <tr><td>« <b>composante</b> », « <b>connexe</b> », « combien de groupes »</td><td><b class="dfs">DFS complet</b></td><td><code>cc = [0]*n</code> · <code>no</code> · <code>no</code></td><td>P1 + P3</td><td>3.1 Connect me, Euler (connexité), is_tree</td></tr>
+    <tr><td>« <b>deux couleurs</b> », « biparti », « χ(G) = 2 »</td><td><b class="bfs">BFS complet</b></td><td><code>[0]*n</code> · <code>-1</code> · <code>-vect[x]</code> ; même couleur ⇒ <code>False</code></td><td>P1 + P2</td><td>3.4 Colors</td></tr>
+    <tr><td>« <b>circuit</b> », « acyclique », « <b>DAG</b> », « tri <b>topologique</b> », « plus <b>long</b> chemin », « lever une exception »</td><td><b class="dfs">DFS à 3 états</b></td><td><code>state = [0]*n</code> : 0 non vu, 1 en cours, 2 fini ; voisin à 1 ⇒ circuit</td><td>P1 + P5</td><td>3.6 Tri topo, 3.5 / Longest path</td></tr>
+    <tr><td>« <b>arbre</b> », « <b>arborescence</b> », « racine »</td><td>degrés + <b class="dfs">DFS qui compte</b></td><td>compter les sommets atteints, comparer à <code>G.order</code></td><td>P4</td><td>I want to be tree, is_tree</td></tr>
+    <tr><td>« <b>degré</b> », « demi-degré », « impair »</td><td><b>pas de parcours</b></td><td><code>len(G.adjlists[s])</code> ou double boucle <code>Din[y] += 1</code></td><td>boucles</td><td>in_degrees, Euler</td></tr>
+    <tr><td>« arêtes <b>une par une</b> », « au fur et à mesure », « dès qu'une arête crée un cycle »</td><td><b>Union-Find</b></td><td><code>P = [-1]*n</code>, <code>trouver</code> + <code>réunir</code></td><td>P8</td><td>Cycle en direct</td></tr>
+    </table></div>
+
+    <h4>Tu dois répondre à la main</h4>
+    <div class="scroll"><table class="t dect">
+    <tr><th>Si l'énoncé dit…</th><th>Ce que tu fais</th><th>Déjà tombé</th></tr>
+    <tr><td>« ordre de rencontre », « <b>vecteur des pères</b> », « forêt couvrante »</td><td>parcours <b>complet</b> à la main : voisins croissants, relance sur le plus petit non vu (<code>-1</code> = racine)</td><td>TD1, Longest path 1(a)</td></tr>
+    <tr><td>« <b>qualifier les arcs</b> », « <b>pref</b> / <b>suff</b> »</td><td>DFS avec <b>un seul compteur</b> (entrée puis sortie), puis le tableau des types d'arcs</td><td>Longest path 1(a)</td></tr>
+    <tr><td>« que fait… », « <b>what is this</b> », « résultat de l'application »</td><td><b>exécuter le code</b> à la main sur le graphe, puis <b>reconnaître</b> : <code>S[y]</code> fini + <code>M[y] &lt; M[x]</code> ⇒ arcs croisés</td><td>What is this?</td></tr>
+    <tr><td>« <b>trouver</b> / <b>réunir</b> », « quels vecteurs <b>possibles</b> »</td><td>mêmes composantes ? une racine négative par composante, avec <code>-taille</code> ? arbres de hauteur ≤ log<sub>2</sub>(taille) ?</td><td>Connectivity (promos 2029 et 2027)</td></tr>
+    <tr><td>« excentricité de x », « diamètre » (à la main)</td><td>un BFS depuis x : l'excentricité est la distance du <b>dernier</b> sommet atteint</td><td>Diamètre 1</td></tr>
+    <tr><td>« <b>fermeture transitive</b> », « combien d'arêtes apparaissent »</td><td>raisonner sur les <b>composantes</b> : fusionner deux composantes de tailles a et b ajoute a × b liaisons</td><td>Warshall</td></tr>
+    </table></div>
+
+    <div class="reflex"><b>Les 3 réflexes, sur n'importe quel exo</b>
+    <ol><li><b>Traduis</b> les mots savants en mots simples : excentricité = « distance du plus loin », connexe = « une seule île ».</li>
+    <li><b>Distances ⇒ BFS</b>. Tout le reste ⇒ DFS. Sauf si l'énoncé impose « <b>obligatoirement</b> un parcours profondeur » : alors DFS, point.</li>
+    <li><b>Fais-le à la main</b> sur l'exemple du sujet avant d'écrire une ligne : chaque phrase devient une ligne de code.</li></ol>
+    <p class="muted" style="margin:.4rem 0 0">Consignes des sujets : documente chaque fonction auxiliaire (une ligne qui dit ce qu'elle fait), et la <b>dernière</b> fonction écrite doit être celle qui répond à la question.</p></div>
+  </div>
+
   <div class="card">
     <h3>BFS et DFS : le même moule</h3>
     <p>Les deux parcours ont la même enveloppe. Seules les lignes <span style="background:#ff5c9333;border-radius:4px;padding:0 .3rem">surlignées</span> changent.</p>
@@ -976,7 +1018,7 @@ def parcours(G):
 </section>
 
 </main>
-<script src="engine.js?v=20261203d"></script>
-<script src="app.js?v=20261203d"></script>
+<script src="engine.js?v=20261203e"></script>
+<script src="app.js?v=20261203e"></script>
 </body>
 </html>
