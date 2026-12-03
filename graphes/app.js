@@ -412,6 +412,38 @@ def two_coloring(G):
             if _two_coloringBFS(G, elt, vect) == False:
                 return False
     return True</code></pre>` },
+{ g: 'TD2', t: '3.5 Plus long chemin', p: 'DAG', en: `<p>Écrire <code>longest_path(G)</code> pour un graphe orienté : <code>None</code> si $G$ a un circuit, sinon la liste des sommets d'un plus long chemin.</p><p>C'est aussi l'exercice « Longest Path » de l'annale 2027 (10 points), avec un DFS obligatoire.</p>`,
+co: `<ul class="lines"><li>DFS à 3 états (<code>0</code> non vu, <code>1</code> en cours, <code>2</code> fini) : un voisin <code>en cours</code> = arc retour = circuit ⇒ <code>None</code>.</li><li>À la sortie de $x$, tous ses successeurs sont finis : <code>long[x] = max(long[y] + 1)</code>, et <code>succ[x]</code> retient le $y$ qui donne ce max.</li><li>On part du sommet de <code>long</code> maximal et on suit <code>succ</code>. Coût : $\mathcal{O}(n+m)$.</li></ul>
+<pre class="py"><code>def __longest(G, x, state, long, succ):
+    state[x] = 1                         # en cours
+    for y in G.adjlists[x]:
+        if state[y] == 0:
+            if not __longest(G, y, state, long, succ):
+                return False
+        elif state[y] == 1:              # arc retour : circuit
+            return False
+        if long[y] + 1 &gt; long[x]:        # y est fini ici
+            long[x] = long[y] + 1
+            succ[x] = y
+    state[x] = 2                         # fini
+    return True
+
+def longest_path(G):
+    n = G.order
+    state, long, succ = [0] * n, [0] * n, [-1] * n
+    for s in range(n):
+        if state[s] == 0:
+            if not __longest(G, s, state, long, succ):
+                return None
+    x = 0
+    for s in range(1, n):
+        if long[s] &gt; long[x]:
+            x = s
+    path = [x]
+    while succ[x] != -1:
+        x = succ[x]
+        path.append(x)
+    return path</code></pre><p>Sur le DAG de l'annale 2027 : <code>[7, 5, 0, 2, 3, 4]</code>, de longueur 5.</p>` },
 { g: 'TD2', t: '3.6 Tri topologique', p: 'compilation', en: `<p>Écrire la fonction qui renvoie un tri topologique d'un graphe orienté sous forme de liste, et déclenche une exception s'il n'en existe pas.</p>`,
 co: `<ul class="lines"><li>Existe ⇔ pas de circuit.</li><li>Arc $u\\to v$ ⇒ $suff(v)&lt;suff(u)$ : on ajoute chaque sommet à sa sortie, puis on inverse.</li></ul><pre class="py"><code>def __topo(G, x, state, L):
     state[x] = 1                   # en cours
