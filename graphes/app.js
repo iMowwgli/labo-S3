@@ -314,6 +314,115 @@ def rooted_tree(G):
         return root
     return None</code></pre>
 <div class="trap"><b>Coquille du corrigé officiel :</b> <code>if Din[r] == 0</code> dans la boucle sur <code>s</code> → <code>Din[s]</code>.</div>` },
+{ g: 'Annale déc. 2025', t: '1. Connectivity (Union-Find)', p: '3,5 points', en: () => `
+<p>$G$ non orienté, sommets 0 à 9. <code>trouver</code> (avec compression des chemins) et <code>réunir</code> (union pondérée), appliqués à la liste des arêtes de $G$, ont donné :</p>
+${vtable([['P', [5, 6, 7, 5, 5, -4, -4, 6, 9, -2]]])}
+<ol class="qs"><li>On recommence avec les arêtes mélangées aléatoirement. Lesquels de ces vecteurs pourraient sortir ? Pour les faux, entourer les valeurs qui posent problème.
+${vtable([['P1', [3, 6, 7, -4, 3, 3, -4, 6, -2, 8]], ['P2', [-4, 6, 6, 6, 0, 0, 6, -4, -2, 8]], ['P3', [5, 6, 5, 6, 5, -4, -4, 6, 9, -2]], ['P4', [-4, 6, -4, 0, 0, 0, 2, 2, -2, 8]]])}</li>
+<li>On ajoute l'arête $\\{2, 8\\}$. Donner le nouveau vecteur $P$.</li></ol>`,
+co: () => `<p><b>D'abord, lire $P$ :</b> 3 composantes, $\\{0,3,4,5\\}$ (racine 5, taille 4), $\\{1,2,6,7\\}$ (racine 6, taille 4) et $\\{8,9\\}$ (racine 9, taille 2). Un vecteur possible doit avoir <b>les mêmes composantes</b>, une racine par composante avec <code>-taille</code>, et des arbres d'au plus 2 niveaux (union pondérée).</p>
+<ul class="lines"><li><b>P1 : possible.</b> $\\{0,3,4,5\\}$ sous 3 (-4), $\\{1,2,6,7\\}$ sous 6 avec $2\\to7\\to6$, $\\{8,9\\}$ sous 8.</li>
+<li><b>P2 : faux.</b> <code>P[3] = 6</code> met 3 avec 6 (or 3 est avec 0, d'où le -4 de 0 incohérent), et <code>P[6] = 6</code> : un sommet ne peut pas être son propre père (une racine est négative).</li>
+${vtable([['P2', [-4, 6, 6, 6, 0, 0, 6, -4, -2, 8], [3, 6]]])}
+<li><b>P3 : faux.</b> <code>P[2] = 5</code> met 2 avec 0 et 5, <code>P[3] = 6</code> met 3 avec 6 : ce ne sont plus les composantes de $G$.</li>
+${vtable([['P3', [5, 6, 5, 6, 5, -4, -4, 6, 9, -2], [2, 3]]])}
+<li><b>P4 : possible.</b> 0 racine de $\\{0,3,4,5\\}$, 2 racine de $\\{1,2,6,7\\}$ avec $1\\to6\\to2$, 8 racine de $\\{8,9\\}$.</li></ul>
+<p><b>2. Ajout de $\\{2,8\\}$ :</b> <code>trouver(2)</code> : $2\\to7\\to6$, compression <code>P[2] = 6</code>. <code>trouver(8)</code> : $8\\to9$. Taille 4 contre 2 : 9 passe sous 6, <code>P[9] = 6</code>, <code>P[6] = -6</code>.</p>
+${vtable([['P', [5, 6, 6, 5, 5, -4, -6, 6, 9, 6], [2, 6, 9]]])}` },
+{ g: 'Annale déc. 2025', t: '2. What is this?', p: '2,5 points', en: () => `
+<pre class="py"><code>def __aux(G, x, M, S, c, L):
+    c += 1
+    M[x] = c
+    for y in G.adjlists[x]:
+        if M[y] == None:
+            c = __aux(G, y, M, S, c, L)
+        else:
+            if S[y] and M[y] &lt; M[x]:
+                L.append((x, y))
+    S[x] = True
+    return c
+
+def what(G):
+    M = [None] * G.order
+    S = [False] * G.order
+    cpt = 0
+    L = []
+    for s in range(G.order):
+        if M[s] == None:
+            cpt = __aux(G, s, M, S, cpt, L)
+    return L</code></pre>
+<div class="gbox sm">${svgGraph(BANK.GW.G)}</div>
+<p>Quel est le résultat de <code>what(Gw)</code> ?</p>`,
+co: () => `<ul class="lines"><li><code>M[x]</code> = numéro <b>préfixe</b>, <code>S[x]</code> = « $x$ est fini » (suffixe atteint).</li>
+<li>On garde l'arc $x\\to y$ quand $y$ est <b>déjà fini</b> et <b>rencontré avant</b> $x$ : c'est un <b>arc croisé</b>. (Avant : $y$ fini mais $M[y] &gt; M[x]$. Retour : $y$ pas fini.)</li>
+<li>Donc <code>what(G)</code> renvoie la liste des arcs croisés, dans l'ordre où le DFS complet les rencontre.</li></ul>
+${vtable([['pref', [1, 10, 3, 12, 7, 6, 4, 8, 2, 5, 11, 9]]])}
+<p>DFS depuis 0 : $0\\to8\\to2$, puis $8\\to6\\to9\\to5\\to4$, $9\\to7$, puis $6\\to11$. Relance en 1 : $1\\to10\\to3$.</p>
+<p><b>Résultat :</b> <code>[(7, 5), (11, 2), (1, 0), (3, 8), (10, 11)]</code></p>
+<p>Pièges : $0\\to11$ est un arc <b>avant</b> (11 fini mais $M[11] = 9 &gt; M[0] = 1$), donc pas dans la liste ; $2\\to0$, $5\\to4$… sont des arcs <b>retour</b>.</p>` },
+{ g: 'Annale déc. 2025', t: '3. Diamètre', p: '7 points', en: () => `
+<p>$G$ non orienté connexe. <code>distance(x, y)</code> = nombre d'arêtes d'une plus courte chaîne ; $ecc(x) = \\max_y distance(x, y)$ ; <code>diameter(G)</code> = la plus grande excentricité.</p>
+<div class="gbox sm">${svgGraph(BANK.GDIAM.G)}</div>
+<ol class="qs"><li>(a) Excentricités de 0, 3 et 12. (b) Diamètre de $G_{diam}$.</li>
+<li>Écrire <code>diameter(G, dmax)</code> ($dmax &gt; 0$) : le diamètre $d$ si $d \\le dmax$, sinon <code>-1</code>.</li></ol>`,
+co: () => `<p><b>1.</b> Un BFS depuis chaque sommet demandé : son excentricité est la distance du <b>dernier</b> sommet sorti de la file.</p>
+${vtable([['dist 0', [0, 1, 2, 2, 1, 1, 3, 1, 2, 3, 2, 2, 3]], ['dist 3', [2, 1, 2, 0, 2, 3, 1, 3, 4, 1, 4, 4, 5]], ['dist 12', [3, 4, 5, 5, 4, 3, 6, 2, 1, 6, 2, 3, 0]]])}
+<p>(a) $ecc(0) = 3$, $ecc(3) = 5$, $ecc(12) = 6$. (b) Diamètre $= 6$ (entre 12 et 6, ou 12 et 9).</p>
+<p><b>2.</b> Un BFS par sommet, avec <b>sortie anticipée</b> dès qu'une distance dépasse <code>dmax</code> : inutile de finir le calcul. Coût : $\\mathcal{O}(n(n+m))$ au pire.</p>
+<pre class="py"><code>def __ecc(G, src, dmax):
+    """BFS depuis src : excentricité de src, ou -1 si elle dépasse dmax"""
+    dist = [-1] * G.order
+    dist[src] = 0
+    q = Queue()
+    q.enqueue(src)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if dist[y] == -1:
+                dist[y] = dist[x] + 1
+                if dist[y] &gt; dmax:       # sortie anticipée
+                    return -1
+                q.enqueue(y)
+    return dist[x]                      # x = dernier sorti = le plus loin
+
+def diameter(G, dmax):
+    d = 0
+    for s in range(G.order):
+        e = __ecc(G, s, dmax)
+        if e == -1:
+            return -1
+        d = max(d, e)
+    return d</code></pre>` },
+{ g: 'Annale déc. 2025', t: '4. Euler', p: '7 points', en: `
+<p>Théorème d'Euler : un graphe non orienté admet une <b>chaîne eulérienne</b> si et seulement s'il est <b>connexe</b> et a <b>0 ou 2</b> sommets de degré impair (0 : c'est un <b>cycle</b> eulérien).</p>
+<p>Écrire <code>Euler(G)</code>, avec <b>obligatoirement un parcours profondeur</b>, pour $G$ non orienté simple :</p>
+<ul class="lines"><li><code>None</code> si $G$ n'est pas eulérien ;</li><li><code>[]</code> s'il a un cycle eulérien ;</li><li>la liste des <b>deux extrémités</b> s'il a une chaîne eulérienne.</li></ul>
+<p>Exemples du sujet : <code>[0, 1]</code> (chaîne), <code>[]</code> (cycle), <code>None</code> (3 sommets de degré impair), <code>None</code> (non connexe : un sommet isolé suffit).</p>
+<p>Aide : le degré de $s$ est <code>len(G.adjlists[s])</code>.</p>`,
+co: `<ul class="lines"><li><b>Degrés d'abord</b> (rien qu'une boucle, $\\mathcal{O}(n)$) : dès qu'on a plus de 2 sommets impairs, c'est <code>None</code>, pas besoin de parcours.</li>
+<li><b>Puis connexité avec le DFS</b> : on compte les sommets atteints depuis 0 ; s'il en manque, <code>None</code>.</li>
+<li>Le nombre de sommets impairs est toujours pair : 0 ⇒ <code>[]</code>, 2 ⇒ la liste des deux.</li></ul>
+<pre class="py"><code>def __count(G, x, M):
+    """DFS depuis x : nombre de sommets atteints (M marque)"""
+    M[x] = True
+    nb = 1
+    for y in G.adjlists[x]:
+        if not M[y]:
+            nb += __count(G, y, M)
+    return nb
+
+def Euler(G):
+    odd = []
+    for s in range(G.order):
+        if len(G.adjlists[s]) % 2 == 1:
+            odd.append(s)
+            if len(odd) &gt; 2:            # sortie anticipée
+                return None
+    M = [False] * G.order
+    if __count(G, 0, M) != G.order:     # pas connexe
+        return None
+    return odd                          # [] ou [a, b]</code></pre>
+<p>Piège : un sommet <b>isolé</b> rend le graphe non connexe (exemple G4), même si tous les degrés sont pairs.</p>` },
 { g: 'TD2', t: '3.1 Connect me', p: 'composantes', en: `<p>Écrire <code>components(G)</code> : le nombre de composantes connexes d'un graphe non orienté, et pour chaque sommet le numéro de sa composante (à partir de 1).</p>`,
 co: `<p>P1 + P3 : un DFS depuis chaque sommet non vu = une composante. Le vecteur <code>cc</code> sert de marquage.</p><pre class="py"><code>def __comp(G, x, cc, no):
     cc[x] = no
