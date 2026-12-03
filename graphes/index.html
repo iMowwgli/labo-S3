@@ -927,8 +927,8 @@ def parcours(G):
 
 <!-- ============ EXERCICES ============ -->
 <section class="tab" id="exos">
-  <h2>Exercices d'annales et de TD</h2>
-  <p class="intro">Essaie avant d'ouvrir la correction. Chaque correction dit où se joue l'optimisation.</p>
+  <h2>Exercices de TD</h2>
+  <p class="intro">Essaie avant d'ouvrir la correction. Chaque correction dit où se joue l'optimisation. Les vrais sujets d'examen sont dans l'onglet <b>Annales</b>.</p>
   <div class="sub" id="exNav"></div>
   <div id="exBox"></div>
 </section>
@@ -954,7 +954,16 @@ def parcours(G):
 <!-- ============ ANNALES ============ -->
 <section class="tab" id="annales">
   <div class="actl">
-  <h2>Générateur d'annales</h2>
+  <h2>Annales</h2>
+  <div class="sub" id="annKind"><button data-k="past" class="on">Déjà tombées</button><button data-k="rand">Générées au hasard</button></div>
+  </div>
+  <div id="annPast" class="actl">
+    <p class="intro">Les vrais sujets des années précédentes. Fais-les en conditions réelles (2 h, sans notes), puis ouvre les corrections exercice par exercice.</p>
+    <div class="sub" id="pastNav"></div>
+    <div id="pastBox"></div>
+  </div>
+  <div id="annRand" hidden>
+  <div class="actl">
   <div class="card">
     <p class="intro" style="margin-top:0">Un partiel P3 complet dans le style des vrais sujets : 3 exercices (Union-Find, un parcours profondeur avec « Un peu d'aide », un parcours largeur), 20 points, graphes tirés au hasard. Le corrigé est calculé par le site. PDF : choisis « Enregistrer au format PDF ». <span class="help" title="iPhone / iPad : Partager → Imprimer → écarte deux doigts sur l'aperçu pour l'ouvrir en PDF.">?</span></p>
     <div class="row"><button class="btn p" id="annNew">🎲 Nouvelle annale</button><label class="muted">Année : <input class="inp" id="annY" value="2026" inputmode="numeric"></label></div>
@@ -963,10 +972,11 @@ def parcours(G):
   </div>
   </div>
   <div id="annaleDoc"></div>
+  </div>
 </section>
 
 </main>
-<script src="engine.js?v=20261203b"></script>
-<script src="app.js?v=20261203b"></script>
+<script src="engine.js?v=20261203c"></script>
+<script src="app.js?v=20261203c"></script>
 </body>
 </html>

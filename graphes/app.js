@@ -608,14 +608,33 @@ co: `<pre class="py"><code>def first_cycle(n, edges):
 ];
 function vtable(rows, head = true) { const n = rows[0][1].length; return `<div class="scroll"><table class="vt">${head ? '<tr><th></th>' + range(n).map(i => `<th>${i}</th>`).join('') + '</tr>' : ''}${rows.map(([h, v, bad]) => `<tr><th>${h}</th>${v.map((x, i) => `<td class="${bad && bad.includes(i) ? 'bad' : ''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`; }
 function closureTable(cc) { const n = cc.length; return `<div class="scroll"><table class="vt"><tr><th></th>${range(n).map(i => `<th>${i}</th>`).join('')}</tr>${range(n).map(i => `<tr><th>${i}</th>${range(n).map(j => `<td>${cc[i] === cc[j] ? '1' : ''}</td>`).join('')}</tr>`).join('')}</table></div>`; }
-let exGrp = 'Annale 2027';
+let exGrp = 'TD2';
+const isPast = e => e.g.startsWith('Annale');
 function renderEx() {
-  const groups = [...new Set(EX.map(e => e.g))];
+  const groups = [...new Set(EX.filter(e => !isPast(e)).map(e => e.g))];
   $('#exNav').innerHTML = groups.map(g => `<button class="${g === exGrp ? 'on' : ''}">${g}</button>`).join('');
   $$('#exNav button').forEach(b => b.onclick = () => { exGrp = b.textContent; renderEx(); });
   const f = v => typeof v === 'function' ? v() : v;
   $('#exBox').innerHTML = EX.filter(e => e.g === exGrp).map(e => `<div class="card"><div class="ex-title"><h3>${e.t}</h3><span class="pts">${e.p}</span></div>${f(e.en)}${CORR('', f(e.co))}</div>`).join('');
   hlCode($('#exBox')); renderMath($('#exBox'));
+}
+const PAST_ORDER = ['Annale déc. 2025', 'Annale 2027', 'Annale 2026'];
+let pastGrp = PAST_ORDER[0];
+function renderPast() {
+  const groups = [...new Set(EX.filter(isPast).map(e => e.g))].sort((a, b) => (PAST_ORDER.indexOf(a) + 99) % 99 - (PAST_ORDER.indexOf(b) + 99) % 99);
+  if (!groups.includes(pastGrp)) pastGrp = groups[0];
+  $('#pastNav').innerHTML = groups.map(g => `<button class="${g === pastGrp ? 'on' : ''}">${g.replace('Annale ', '')}</button>`).join('');
+  $$('#pastNav button').forEach(b => b.onclick = () => { pastGrp = 'Annale ' + b.textContent; renderPast(); });
+  const f = v => typeof v === 'function' ? v() : v, items = EX.filter(e => e.g === pastGrp);
+  const pts = items.reduce((t, e) => t + (parseFloat(String(e.p).replace(',', '.')) || 0), 0);
+  $('#pastBox').innerHTML = `<p class="muted">${items.length} exercices${pts ? ` · ${String(pts).replace('.', ',')} points` : ''}</p>` + items.map(e => `<div class="card"><div class="ex-title"><h3>${e.t}</h3><span class="pts">${e.p}</span></div>${f(e.en)}${CORR('', f(e.co))}</div>`).join('');
+  hlCode($('#pastBox')); renderMath($('#pastBox'));
+}
+function annKindInit() {
+  $$('#annKind button').forEach(b => b.onclick = () => {
+    $$('#annKind button').forEach(c => c.classList.toggle('on', c === b));
+    $('#annPast').hidden = b.dataset.k !== 'past'; $('#annRand').hidden = b.dataset.k !== 'rand'; if (b.dataset.k === 'rand') fitSheets();
+  });
 }
 
 /* =========================================================
@@ -1067,7 +1086,7 @@ function annInit() {
 /* ---------- démarrage ---------- */
 function init() {
   hlCode(document); renderMath(document.body);
-  for (const f of [simInit, hmInit, renderEx, renderQcm, () => { $('#qcmReset').onclick = renderQcm; }, fcInit, annInit]) { try { f(); } catch (e) { console.error(e); } }
+  for (const f of [simInit, hmInit, renderEx, renderPast, annKindInit, renderQcm, () => { $('#qcmReset').onclick = renderQcm; }, fcInit, annInit]) { try { f(); } catch (e) { console.error(e); } }
   const h = (location.hash || '').slice(1); if (h && $('#' + h) && $('#' + h).classList.contains('tab')) showTab(h);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
