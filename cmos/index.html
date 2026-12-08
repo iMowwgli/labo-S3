@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b1a">
+<title>Labo CMOS & Petits Signaux · Élec</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#120b1a; --paper:#1c1328; --paper2:#251a35; --ink:#f2e8fb; --muted:#a998bd;
+  --rose:#ff5c93; --rose-l:#3b1529; --mauve:#b98aff; --mauve-l:#2a1d40;
+  --line:#3a2a50; --ok:#45d49b; --ok-l:#10301f; --no:#ff6b81; --no-l:#3a1420; --warn:#ffc14d;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:17px;line-height:1.6;
+  background-image:radial-gradient(circle at 0% 0%,#3d1238 0,transparent 40%),radial-gradient(circle at 100% 10%,#271650 0,transparent 40%);background-attachment:fixed}
+a{color:var(--mauve)}
+header{max-width:1000px;margin:0 auto;padding:1.6rem 1.1rem .4rem}
+.back{display:inline-block;font-weight:700;text-decoration:none;color:var(--mauve);border:2px solid var(--mauve);padding:.3rem .85rem;border-radius:99px;font-size:.88rem}
+.kicker{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:1rem}
+h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(2rem,7vw,3.3rem);line-height:1.02;margin:.3rem 0 .2rem;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--rose),var(--mauve));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1000px;margin:0 auto;padding:.5rem .6rem;display:flex;gap:.3rem;justify-content:center}
+nav.tabs button{flex:1 1 0;max-width:220px;font:inherit;font-weight:700;font-size:.9rem;border:0;background:transparent;color:var(--muted);padding:.5rem .6rem;border-radius:99px;cursor:pointer}
+nav.tabs button.on{background:var(--rose);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 5rem}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-family:'Fraunces',serif;font-size:1.55rem;margin:1.6rem 0 .6rem;line-height:1.2}
+h3{font-family:'Fraunces',serif;font-size:1.15rem;margin:1.2rem 0 .4rem;color:var(--mauve)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;margin:.9rem 0}
+.card.rose{border-color:var(--rose);background:linear-gradient(180deg,var(--rose-l),var(--paper) 70%)}
+.card.mv{border-color:var(--mauve);background:linear-gradient(180deg,var(--mauve-l),var(--paper) 70%)}
+ul.l{margin:.3rem 0;padding-left:1.2rem}ul.l li{margin:.25rem 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem;margin:.8rem 0}
+.rule{background:var(--paper2);border-radius:14px;padding:.75rem .9rem;border-left:4px solid var(--rose)}
+.rule:nth-child(2n){border-left-color:var(--mauve)}
+.rule b{display:block;font-size:.95rem;margin-bottom:.15rem}
+.rule span{color:var(--muted);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chip{font:inherit;font-size:.86rem;font-weight:700;border:2px solid var(--line);background:var(--paper2);color:var(--ink);padding:.35rem .8rem;border-radius:99px;cursor:pointer}
+.chip.on{border-color:var(--rose);background:var(--rose-l);color:#fff}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.6rem 1.1rem;cursor:pointer;background:var(--rose);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--mauve);color:var(--mauve)}
+.btn:disabled{opacity:.35;cursor:default}
+.svgbox{background:#0d0814;border:1px solid var(--line);border-radius:14px;padding:.4rem;margin:.6rem 0;overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+.wr{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.res{fill:#0d0814;stroke:var(--ink);stroke-width:2}
+.plate{stroke:var(--ink);stroke-width:3}
+.src{fill:#0d0814;stroke:var(--ink);stroke-width:2}
+.lb{fill:var(--ink);font-family:'Fraunces',serif;font-style:italic;font-size:17px}
+.big .lb{font-size:21px}.big2 .lb{font-size:23px}.big .lb.sm,.big2 .lb.sm{font-size:15px}.lb.ar{font-size:15px}.big .lb.ar,.big2 .lb.ar{font-size:20px}
+.lb.sm{font-size:13px;font-style:normal;font-family:'Atkinson Hyperlegible',sans-serif}
+.dot{fill:var(--ink)}
+.hl.wr,.hl.res,.hl.plate,.hl.src{stroke:var(--rose)}.lb.hl{fill:var(--rose)}
+.mv.wr,.mv.res,.mv.src{stroke:var(--mauve)}.lb.mv{fill:var(--mauve)}
+.dim{opacity:.28}
+.arw{fill:none;stroke:var(--warn);stroke-width:1.6}.lb.ar{fill:var(--warn);font-size:15px}
+.steps{display:flex;gap:.35rem;justify-content:center;margin:.5rem 0}
+.steps i{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}.steps i.on{background:var(--rose)}
+.stepnav{display:flex;justify-content:space-between;gap:.6rem;margin-top:.7rem}
+.stepT{font-family:'Fraunces',serif;font-size:1.25rem;margin:.2rem 0}
+.stepT small{display:block;font-family:'Atkinson Hyperlegible',sans-serif;color:var(--rose);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.toggle{display:flex;align-items:center;gap:.5rem;font-size:.92rem;color:var(--muted);margin:.3rem 0}
+.toggle input{width:20px;height:20px;accent-color:var(--rose)}
+/* CMOS */
+.tr .ch{stroke:var(--ink);stroke-width:2.4;fill:none}.tr .tra{fill:var(--ink)}.tr.on .tra{fill:var(--ok)}.tr.off .tra{fill:#5b4b70}
+.tr text{font-family:'Fraunces',serif;font-style:italic;font-size:17px;fill:var(--ink)}
+.tr.on .ch{stroke:var(--ok)}.tr.on text{fill:var(--ok)}
+.tr.off .ch{stroke:#5b4b70}.tr.off text{fill:#7b6a90}
+.cw{fill:none;stroke:var(--ink);stroke-width:2}
+.ins{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.inb{font:inherit;font-weight:800;font-size:1.05rem;min-width:62px;border-radius:12px;border:2px solid var(--line);background:var(--paper2);color:var(--ink);padding:.45rem .7rem;cursor:pointer}
+.inb.one{border-color:var(--ok);background:var(--ok-l);color:var(--ok)}
+.state{font-weight:800;font-size:1.05rem;padding:.5rem .9rem;border-radius:12px;display:inline-block;margin:.3rem 0}
+.state.s1{background:var(--ok-l);color:var(--ok)}.state.s0{background:var(--mauve-l);color:var(--mauve)}.state.bad{background:var(--no-l);color:var(--no)}
+table.tt{border-collapse:collapse;margin:.5rem 0;font-size:.95rem}
+table.tt td,table.tt th{border:1px solid var(--line);padding:.25rem .65rem;text-align:center}
+table.tt tr.cur{background:var(--rose-l)}
+table.tt tr{cursor:pointer}
+input.expr{font:inherit;font-size:1.05rem;width:100%;max-width:340px;background:var(--paper2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:.5rem .7rem}
+.err{color:var(--no);font-size:.9rem;min-height:1.2em}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.twocol{display:grid;grid-template-columns:1fr;gap:.6rem}
+@media(min-width:760px){.twocol{grid-template-columns:1.2fr 1fr}}
+/* QCM */
+.qz .qn{color:var(--muted);font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.qz .qq{font-size:1.08rem;margin:.4rem 0 .7rem}
+.qz .opt{display:block;width:100%;text-align:left;font:inherit;background:var(--paper2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:.65rem .85rem;margin:.4rem 0;cursor:pointer}
+.qz .opt.ok{border-color:var(--ok);background:var(--ok-l)}
+.qz .opt.no{border-color:var(--no);background:var(--no-l)}
+.qz .ex{margin-top:.6rem;padding:.7rem .85rem;border-radius:12px;background:var(--mauve-l);font-size:.95rem;display:none}
+.qz .ex.on{display:block}
+.qz .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:.4rem 0 .8rem}.qz .bar i{display:block;height:100%;background:var(--rose);transition:width .3s}
+.score{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:800;color:var(--rose)}
+.katex-display{margin:.45rem 0;overflow-x:auto;overflow-y:hidden;padding:.1rem 0}
+.katex{font-size:1.07em}
+.muted{color:var(--muted)}
+@media(max-width:520px){body{font-size:16px}.card{padding:.85rem .85rem}nav.tabs button{font-size:.82rem;padding:.45rem .3rem}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../#b6">← Accueil</a>
+  <div class="kicker">Électronique · Transistors</div>
+  <h1>Labo CMOS<br>& Petits Signaux</h1>
+</header>
+<nav class="tabs"><div class="in">
+  <button data-t="ps" class="on">Petits signaux</button>
+  <button data-t="cmos">CMOS</button>
+  <button data-t="qcm">QCM</button>
+</div></nav>
+<main>
+
+<!-- ============ PETITS SIGNAUX ============ -->
+<section class="tab on" id="ps">
+  <h2>Les 4 règles</h2>
+  <div class="rules">
+    <div class="rule"><b>Condensateur → fil</b><span>En variable, $C_1$, $C_2$ et $C_E$ sont des courts-circuits.</span></div>
+    <div class="rule"><b>$V_{cc}$ → masse</b><span>Une tension continue ne varie pas : en petits signaux elle vaut $0$.</span></div>
+    <div class="rule"><b>Transistor → modèle</b><span>$r$ entre $B$ et $E$.<br>$\beta\, i_b$ entre $C$ et $E$.<br>$\rho$ en parallèle (souvent négligée).</span></div>
+    <div class="rule"><b>On redessine à plat</b><span>Entrée à gauche, sortie à droite.<br>Chaque résistance « nœud → masse » en vertical.</span></div>
+  </div>
+
+  <h2>Pas à pas</h2>
+  <p class="muted">Choisis un montage, puis avance étape par étape.</p>
+  <div class="chips" id="cfgs"></div>
+  <div class="card">
+    <div class="stepT" id="stT"></div>
+    <div id="stTx"></div>
+    <div class="svgbox" id="stSvg"></div>
+    <label class="toggle" id="rhoT" style="display:none"><input type="checkbox" id="rho"> Afficher $\rho$ (résistance de sortie)</label>
+    <div id="stEq"></div>
+    <div class="steps" id="dots"></div>
+    <div class="stepnav"><button class="btn ghost" id="prev">← Avant</button><button class="btn" id="next">Suivant →</button></div>
+  </div>
+
+  <h2>L'astuce qui débloque tout</h2>
+  <div class="card rose">
+    Pour placer une résistance, regarde ses <b>2 bouts</b> :
+    <ul class="l">
+      <li>un bout touchait $V_{cc}$ ou la masse ?</li>
+      <li>→ elle va entre <b>l'autre nœud</b> et la masse.</li>
+    </ul>
+    Exemples :
+    <ul class="l">
+      <li>$R_B$ (entre $V_{cc}$ et $B$) → entre $B$ et la masse.</li>
+      <li>$R_C$ (entre $V_{cc}$ et $C$) → entre $C$ et la masse.</li>
+      <li>$R_E$ découplée par $C_E$ → disparaît (court-circuitée).</li>
+    </ul>
+  </div>
+
+  <h2>Rédaction type exam</h2>
+  <div class="card mv">
+    <b>1.</b> On exprime $v$ en fonction de $i_b$ (maille d'entrée).<br>
+    <b>2.</b> On exprime $u$ en fonction de $i_b$ (le courant $\beta\, i_b$ traverse $R_C /\!/ R_L$).<br>
+    <b>3.</b> On divise :
+    $$A_v=\frac{u}{v}$$
+    <b>4.</b> $R_{IN}$ : ce que « voit » la source à droite de $R_G$.<br>
+    <b>5.</b> $R_{OUT} = R_C$ (si on néglige $\rho$).
+  </div>
+  <div class="card">
+    <b>Pourquoi le signe $-$ dans $u$ ?</b><br>
+    Le courant $\beta\, i_b$ part du haut de $R_C /\!/ R_L$ vers le bas… dans le sens inverse de la flèche de $u$.<br>
+    Donc :
+    $$u=-\frac{R_C\cdot R_L}{R_C+R_L}\cdot\beta\, i_b$$
+    L'ampli émetteur commun <b>inverse</b> le signal.
+  </div>
+  <div class="card">
+    <b>Et $r$ vient d'où ?</b><br>
+    De la polarisation :
+    $$r=\frac{m\,V_T}{I_{B0}}\quad(m=2,\ V_T=26\ \text{mV})$$
+    Plus $I_{B0}$ est grand, plus $r$ est petit.
+  </div>
+</section>
+
+<!-- ============ CMOS ============ -->
+<section class="tab" id="cmos">
+  <h2>Les règles</h2>
+  <div class="rules">
+    <div class="rule"><b>PMOS (en haut)</b><span>Relié à $V_{cc}$.<br>Conduit si l'entrée vaut <b>0</b>.<br>Donne $S$ (avec des barres).</span></div>
+    <div class="rule"><b>NMOS (en bas)</b><span>Relié à la masse.<br>Conduit si l'entrée vaut <b>1</b>.<br>Donne $\overline{S}$ (sans barres).</span></div>
+    <div class="rule"><b>Série = ET</b><span>Il faut que tous conduisent : $\cdot$</span></div>
+    <div class="rule"><b>Parallèle = OU</b><span>Un seul suffit : $+$</span></div>
+  </div>
+
+  <h2>Simulateur</h2>
+  <p class="muted">Tape le réseau NMOS ($\overline{S}$), ou prends un exemple. Clique sur les entrées : les transistors passants s'allument en vert.</p>
+  <div class="chips" id="presets"></div>
+  <div class="row"><input class="expr" id="ex" placeholder="ex : a.(b+c)" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="go">Tracer</button></div>
+  <div class="err" id="exErr"></div>
+  <div class="twocol">
+    <div class="svgbox" id="cmSvg"></div>
+    <div>
+      <div class="card" id="cmEq"></div>
+      <div class="ins" id="ins"></div>
+      <div id="cmState"></div>
+      <div id="cmTT"></div>
+    </div>
+  </div>
+
+  <h2>Méthode exam</h2>
+  <div class="card mv">
+    <b>1. Vérifier que c'est complémentaire</b><br>
+    PMOS série ↔ NMOS parallèle, et inversement.<br><br>
+    <b>2. Lire le NMOS</b> (le plus simple, pas de barres)<br>
+    série = $\cdot$, parallèle = $+$ → on obtient $\overline{S}$.<br><br>
+    <b>3. Complémenter</b><br>
+    $S=\overline{\ \cdots\ }$, et De Morgan si on veut la forme développée.<br><br>
+    <b>4. Vérifier avec le PMOS</b><br>
+    même lecture, mais avec des barres partout.
+  </div>
+  <div class="card rose">
+    <b>Les pièges que tu as eus</b>
+    <ul class="l">
+      <li>Oublier les parenthèses dans De Morgan :
+      $$\overline{\bar c\,\bar b+\bar a}=(c+b)\cdot a\ \neq\ c+b\cdot a$$</li>
+      <li>Écrire les barres trop tard : un chemin PMOS s'écrit $\bar c\,\bar b$, pas $cb$.</li>
+      <li>Absorption : $b+b\cdot a=b$.</li>
+      <li>« Après simplification, redessiner le schéma COMPLET » → redessiner <b>les deux</b> étages simplifiés.</li>
+      <li>Un pont au milieu du réseau : énumérer <b>tous</b> les chemins de $S$ vers la masse, puis simplifier.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <b>Si ce n'est pas complémentaire</b>
+    <ul class="l">
+      <li>PMOS passant seul → $S=1$</li>
+      <li>NMOS passant seul → $S=0$</li>
+      <li>Aucun des deux → $Z$ (sortie flottante)</li>
+      <li>Les deux → court-circuit ⚠️</li>
+    </ul>
+    Teste l'exemple « Non complémentaire » dans le simulateur.
+  </div>
+
+  <h2>Entraînement : lire un réseau</h2>
+  <div class="card qz" id="readQ"></div>
+</section>
+
+<!-- ============ QCM ============ -->
+<section class="tab" id="qcm">
+  <h2>QCM</h2>
+  <div class="chips" id="qcmF"></div>
+  <div class="card qz" id="qz"></div>
+</section>
+</main>
+
+<script>
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+const KX={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false};
+const tex=el=>{try{renderMathInElement(el,KX)}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* tabs */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}
+  window.scrollTo({top:0});
+});
+{const h=location.hash.slice(1);const b=document.querySelector(`nav.tabs button[data-t="${h}"]`);if(b)b.click();}
+
+/* ---------- SVG helpers (circuits) ---------- */
+const lab=s=>s.replace(/_\{([^}]*)\}|_(\w)/g,(m,a,b)=>`<tspan dy="5" font-size="72%">${a||b}</tspan><tspan dy="-5">​</tspan>`);
+const W=(pts,c='')=>`<polyline class="wr ${c}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+const T=(x,y,s,a='middle',c='')=>`<text class="lb ${c}" x="${x}" y="${y}" text-anchor="${a}">${lab(s)}</text>`;
+const D=(x,y,c='')=>`<circle class="dot" cx="${x}" cy="${y}" r="3.6"/>`;
+function Rv(x,y1,y2,l,c='',side='l'){const m=(y1+y2)/2;return W([[x,y1],[x,m-20]],c)+`<rect class="res ${c}" x="${x-8}" y="${m-20}" width="16" height="40" rx="2"/>`+W([[x,m+20],[x,y2]],c)+(l?T(side==='l'?x-14:x+14,m+6,l,side==='l'?'end':'start',c):'')}
+function Rh(x1,x2,y,l,c=''){const m=(x1+x2)/2;return W([[x1,y],[m-20,y]],c)+`<rect class="res ${c}" x="${m-20}" y="${y-8}" width="40" height="16" rx="2"/>`+W([[m+20,y],[x2,y]],c)+(l?T(m,y-15,l,'middle',c):'')}
+function Ch(x1,x2,y,l,c=''){const m=(x1+x2)/2;return W([[x1,y],[m-4,y]],c)+`<line class="plate ${c}" x1="${m-4}" y1="${y-12}" x2="${m-4}" y2="${y+12}"/><line class="plate ${c}" x1="${m+4}" y1="${y-12}" x2="${m+4}" y2="${y+12}"/>`+W([[m+4,y],[x2,y]],c)+(l?T(m,y-19,l,'middle',c):'')}
+function Cv(x,y1,y2,l,c=''){const m=(y1+y2)/2;return W([[x,y1],[x,m-4]],c)+`<line class="plate ${c}" x1="${x-12}" y1="${m-4}" x2="${x+12}" y2="${m-4}"/><line class="plate ${c}" x1="${x-12}" y1="${m+4}" x2="${x+12}" y2="${m+4}"/>`+W([[x,m+4],[x,y2]],c)+(l?T(x+18,m+6,l,'start',c):'')}
+function G(x,y){return W([[x,y],[x,y+6]])+W([[x-13,y+6],[x+13,y+6]])+W([[x-8,y+11],[x+8,y+11]])+W([[x-3,y+16],[x+3,y+16]])}
+function AV(x,yb,yt,l,side='r'){return `<line class="arw" x1="${x}" y1="${yb}" x2="${x}" y2="${yt}" marker-end="url(#ah)"/>`+T(side==='r'?x+8:x-8,(yb+yt)/2+6,l,side==='r'?'start':'end','ar')}
+function AI(x1,y1,x2,y2,l,lx,ly){return `<line class="arw" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ah)"/>`+(l?T(lx,ly,l,'middle','ar'):'')}
+function Vs(x,y1,y2,l){const m=(y1+y2)/2;return W([[x,y1],[x,m-17]])+`<circle class="src" cx="${x}" cy="${m}" r="17"/>`+W([[x,m+17],[x,y2]])+T(x-24,m+6,l,'end')}
+function Is(x,y1,y2,l,c=''){const m=(y1+y2)/2;return W([[x,y1],[x,m-17]],c)+`<circle class="src ${c}" cx="${x}" cy="${m}" r="17"/><line class="wr ${c}" x1="${x-17}" y1="${m}" x2="${x+17}" y2="${m}"/>`+W([[x,m+17],[x,y2]],c)+`<line class="arw" x1="${x-26}" y1="${m-12}" x2="${x-26}" y2="${m+12}" marker-end="url(#ah)"/>`+T(x-32,m+6,l,'end',c)}
+function NPN(bx,y,c=''){return `<line class="wr ${c}" style="stroke-width:4" x1="${bx}" y1="${y-20}" x2="${bx}" y2="${y+20}"/>`+W([[bx,y-8],[bx+30,y-30],[bx+30,y-50]],c)+`<line class="wr ${c}" x1="${bx}" y1="${y+8}" x2="${bx+28}" y2="${y+29}" marker-end="url(#ahw)"/>`+W([[bx+30,y+30],[bx+30,y+50]],c)+T(bx-10,y-26,'B','middle','sm')+T(bx+44,y-34,'C','start','sm')+T(bx+44,y+40,'E','start','sm')}
+const DEFS=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffc14d"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2e8fb"/></marker></defs>`;
+const svg=(w,h,body,c="")=>`<svg class="${c}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${DEFS}${body}</svg>`;
+
+/* ---------- montages ---------- */
+const CFGS=[
+ {id:'ex2',name:'TD Ex.2 : R_B seule',bias:'RB',em:'none'},
+ {id:'exam',name:'Exam : R_E non découplée',bias:'RB',em:'RE'},
+ {id:'ex3',name:'TD Ex.3 : pont + C_E',bias:'pont',em:'CE'},
+ {id:'ex3b',name:'TD Ex.3 Q2 : R_{E1} + R_{E2}//C_E',bias:'pont',em:'RE1'},
+];
+const chipLab=s=>s.replace(/_\{([^}]*)\}|_(\w)/g,(m,a,b)=>`<sub>${a||b}</sub>`);
+
+function amp(cfg,st){
+  let o='';const c1=st>=1,v2=st>=2;
+  // rail
+  if(v2){o+=W([[240,40],[420,40]],'hl')+G(420,40)+T(440,46,'V_{cc} → masse','start','hl')}
+  else{o+=W([[240,40],[400,40]])+D(400,40)+T(410,46,'V_{cc}','start')}
+  // entrée
+  o+=Vs(50,160,320,'e_G')+W([[50,160],[80,160]])+Rh(80,150,160,'R_G');
+  o+=c1?W([[150,160],[210,160]],'hl')+T(180,144,'fil','middle','hl sm'):Ch(150,210,160,'C_1');
+  o+=W([[210,160],[320,160]])+D(240,160);
+  o+=AV(222,312,172,'v','l');
+  // polarisation
+  const bc=v2?'hl':'';
+  if(cfg.bias==='RB'){o+=Rv(240,40,160,'R_B',bc)}
+  else{o+=Rv(240,40,160,'R_2',bc)+Rv(240,160,320,'R_1','','r')+D(240,320)}
+  // transistor
+  o+=NPN(320,160);
+  o+=Rv(350,40,110,'R_C',bc,'r')+D(350,110);
+  // sortie
+  o+=W([[350,110],[440,110]]);
+  o+=c1?W([[440,110],[480,110]],'hl')+T(460,96,'fil','middle','hl sm'):Ch(440,480,110,'C_2');
+  o+=W([[480,110],[540,110]])+Rv(540,110,320,'R_L')+G(540,320)+AV(585,300,130,'u');
+  // émetteur
+  if(cfg.em==='none'){o+=W([[350,210],[350,320]])}
+  else if(cfg.em==='RE'){o+=Rv(350,210,320,'R_E','','r')}
+  else if(cfg.em==='CE'){
+    o+=Rv(350,210,320,'R_E',c1?'dim':'','l')+D(350,225)+D(350,305);
+    o+=c1?W([[350,225],[410,225],[410,305],[350,305]],'hl')+T(418,270,'fil','start','hl sm'):W([[350,225],[410,225],[410,255]])+Cv(410,255,275,'C_E')+W([[410,275],[410,305],[350,305]]);
+  } else {
+    o+=Rv(350,210,262,'R_{E1}','','l')+D(350,262)+Rv(350,262,320,'R_{E2}',c1?'dim':'','l')+D(350,268)+D(350,314);
+    o+=c1?W([[350,268],[410,268],[410,314],[350,314]],'hl')+T(418,296,'fil','start','hl sm'):W([[350,268],[410,268],[410,281]])+Cv(410,281,301,'C_E')+W([[410,301],[410,314],[350,314]]);
+  }
+  o+=W([[50,320],[350,320]])+G(300,320);
+  return svg(640,350,o,'big');
+}
+function model(){
+  let o='';
+  o+=T(70,66,'B','middle')+D(90,60)+W([[90,60],[170,60]])+AI(170,64,170,86,'i_b',150,84)+Rv(170,60,190,'r','mv','r');
+  o+=T(560,66,'C','middle')+D(540,60)+W([[420,60],[540,60]])+Is(420,60,190,'β·i_b','mv')+Rv(490,60,190,'ρ','mv','r');
+  o+=W([[170,190],[490,190]])+D(300,190)+T(300,214,'E','middle');
+  return svg(640,226,o,'big');
+}
+function ss(cfg,rho){
+  const hasE=cfg.em==='RE'||cfg.em==='RE1', reL=cfg.em==='RE1'?'R_{E1}':'R_E', yb=270, yE=hasE?200:yb;
+  let o='';
+  o+=Vs(40,70,yb,'e_G')+W([[40,70],[70,70]])+Rh(70,140,70,'R_G')+W([[140,70],[320,70]])+AI(148,58,170,58,'i_1',159,46);
+  o+=AV(185,yb-8,82,'v','r');
+  if(cfg.bias==='RB'){o+=D(240,70)+Rv(240,70,yb,'R_B','','r')+D(240,yb)}
+  else{o+=D(220,70)+Rv(220,70,yb,'R_2','','r')+D(220,yb)+D(270,70)+Rv(270,70,yb,'R_1','','r')+D(270,yb)}
+  o+=AI(320,74,320,100,'',0,0)+T(306,96,'i_b','end','ar')+Rv(320,70,yE,'r','mv','r');
+  o+=W([[430,70],[640,70]])+Is(430,70,yE,'β·i_b','mv');
+  if(rho){o+=D(490,70)+Rv(490,70,yE,'ρ','mv','r')+(hasE?'':D(490,yb))}
+  o+=D(570,70)+Rv(570,70,yb,'R_C')+D(570,yb)+Rv(640,70,yb,'R_L','','r')+AV(710,yb-10,80,'u','r')+AI(625,58,603,58,'i_2',614,46);
+  if(hasE){o+=W([[320,yE],[rho?490:430,yE]])+D(380,yE)+D(430,yE)+Rv(380,yE,yb,reL,'hl','r')+D(380,yb)+`<line class="arw" x1="${360}" y1="${yb-6}" x2="${360}" y2="${yE+6}" marker-end="url(#ah)"/>`}
+  else{o+=D(320,yb)+D(430,yb)}
+  o+=W([[40,yb],[640,yb]])+G(hasE?460:380,yb);
+  return svg(740,300,o,'big2').replace('viewBox="0 0 740 300"','viewBox="-34 0 774 300"');
+}
+function eqs(cfg,rho){
+  const hasE=cfg.em==='RE'||cfg.em==='RE1', RE=cfg.em==='RE1'?'R_{E1}':'R_E';
+  const load=rho?String.raw`(\rho /\!/ R_C /\!/ R_L)`:String.raw`\frac{R_C\cdot R_L}{R_C+R_L}`;
+  let h='<h3>Équations</h3>';
+  h+= hasE?String.raw`<b>Entrée :</b> $i_b$ traverse $r$, et $(\beta+1)\,i_b$ traverse $${RE}$ :
+  $$\begin{aligned}v&=r\cdot i_b+(\beta+1)\cdot ${RE}\cdot i_b\\&=\big(r+(\beta+1)${RE}\big)\, i_b\end{aligned}$$`
+  :String.raw`<b>Entrée :</b> $v$ est directement aux bornes de $r$ :
+  $$v=r\cdot i_b$$`;
+  h+=String.raw`<b>Sortie :</b> $\beta\, i_b$ traverse ${rho?'$\\rho /\\!/ R_C /\\!/ R_L$':'$R_C /\\!/ R_L$'} dans le sens opposé à $u$ :
+  $$u=-${rho?load:load}\cdot\beta\, i_b$$`;
+  h+= rho?String.raw`<b>Amplification :</b>$$A_v=\frac{u}{v}=-\frac{\beta\,(\rho /\!/ R_C /\!/ R_L)}{${hasE?`r+(\\beta+1)${RE}`:'r'}}$$<p class="muted">Avec $\rho\to\infty$ (négligée), on retrouve la formule du corrigé. Décoche $\rho$.</p>`
+  :String.raw`<b>Amplification :</b>$$A_v=\frac{u}{v}=-\frac{\beta\cdot R_C\cdot R_L}{${hasE?`\\big(r+(\\beta+1)${RE}\\big)`:'r'}\cdot(R_C+R_L)}$$`+(hasE?String.raw`<p class="muted">À l'exam avec $\beta+1\approx\beta$ : $(r+\beta ${RE})$ au dénominateur.</p>`:'');
+  const rin= cfg.bias==='RB'
+    ?(hasE?String.raw`R_{IN}=R_B /\!/ \big(r+(\beta+1)${RE}\big)`:String.raw`R_{IN}=R_B /\!/ r=\frac{r\cdot R_B}{r+R_B}`)
+    :(hasE?String.raw`R_{IN}=R_1 /\!/ R_2 /\!/ \big(r+(\beta+1)${RE}\big)`:String.raw`R_{IN}=R_1 /\!/ R_2 /\!/ r=\frac{r\,R_1R_2}{rR_1+rR_2+R_1R_2}`);
+  h+=String.raw`<b>Résistances :</b>$$${rin}$$$$R_{OUT}=${rho?String.raw`\rho /\!/ R_C`:'R_C'}$$`;
+  return h;
+}
+const STEPS=[
+ {t:'Le montage de départ',x:cfg=>`Repère 3 choses :<br>• les condensateurs (${cfg.em==='CE'||cfg.em==='RE1'?'$C_1$, $C_2$, $C_E$':'$C_1$, $C_2$'})<br>• le $V_{cc}$<br>• les nœuds $B$, $C$, $E$ du transistor.`,s:cfg=>amp(cfg,0)},
+ {t:'Condensateurs → fils',x:cfg=>`En variable, chaque condensateur devient un <b>fil</b> (en rose).`+(cfg.em==='CE'?`<br>$C_E$ est en parallèle sur $R_E$ : il la <b>court-circuite</b>, donc $R_E$ disparaît.`:cfg.em==='RE1'?`<br>$C_E$ court-circuite $R_{E2}$ seulement : il reste <b>$R_{E1}$</b> sous l'émetteur.`:cfg.em==='RE'?`<br>Pas de $C_E$ ici : $R_E$ <b>reste</b> sous l'émetteur.`:''),s:cfg=>amp(cfg,1)},
+ {t:'$V_{cc}$ → masse',x:cfg=>`$V_{cc}$ est constant, donc sa variation vaut $0$ : le rail devient la <b>masse</b>.<br>Conséquence : ${cfg.bias==='RB'?'$R_B$':'$R_2$'} va entre $B$ et la masse, et $R_C$ entre $C$ et la masse.`,s:cfg=>amp(cfg,2)},
+ {t:'Transistor → modèle',x:()=>`On remplace le transistor par :<br>• $r$ entre $B$ et $E$ (traversée par $i_b$)<br>• une source de courant $\beta\, i_b$ entre $C$ et $E$<br>• $\rho$ en parallèle (souvent négligée car très grande).`,s:()=>model()},
+ {t:'On redessine à plat',x:cfg=>`L'ordre, de gauche à droite :<br>$e_G$ → $R_G$ → ${cfg.bias==='RB'?'$R_B$':'$R_2$, $R_1$'} → $r$ → $\beta\, i_b$${''} → $R_C$ → $R_L$.`+((cfg.em==='RE'||cfg.em==='RE1')?`<br>${cfg.em==='RE1'?'$R_{E1}$':'$R_E$'} se place <b>sous le nœud $E$</b>, entre $r$ et la source : elle est traversée par $(\\beta+1)\\,i_b$.`:`<br>Ici $E$ est directement à la masse.`),s:(cfg,rho)=>ss(cfg,rho),eq:false},
+ {t:'Les équations',x:()=>`On exprime tout en fonction de $i_b$, puis on divise.`,s:(cfg,rho)=>ss(cfg,rho),eq:true},
+];
+let cur=store.get('ps_cfg',0),step=0;
+function drawStep(){
+  const cfg=CFGS[cur], st=STEPS[step], rho=$('#rho').checked;
+  $('#stT').innerHTML=`<small>Étape ${step+1} / ${STEPS.length}</small>${st.t}`;
+  $('#stTx').innerHTML=st.x(cfg);
+  $('#stSvg').innerHTML=st.s(cfg,rho);
+  $('#rhoT').style.display=step>=4?'flex':'none';
+  $('#stEq').innerHTML=st.eq?eqs(cfg,rho):'';
+  $('#dots').innerHTML=STEPS.map((_,i)=>`<i class="${i===step?'on':''}" data-i="${i}"></i>`).join('');
+  $('#dots').querySelectorAll('i').forEach(d=>d.onclick=()=>{step=+d.dataset.i;drawStep()});
+  $('#prev').disabled=step===0;$('#next').textContent=step===STEPS.length-1?'Recommencer ↺':'Suivant →';
+  tex($('#ps').querySelector('.card'));
+}
+$('#cfgs').innerHTML=CFGS.map((c,i)=>`<button class="chip ${i===cur?'on':''}" data-i="${i}">${chipLab(c.name)}</button>`).join('');
+$('#cfgs').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;store.set('ps_cfg',cur);$('#cfgs').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));step=0;drawStep()});
+$('#prev').onclick=()=>{if(step>0){step--;drawStep()}};
+$('#next').onclick=()=>{step=step===STEPS.length-1?0:step+1;drawStep()};
+$('#rho').onchange=drawStep;
+
+/* ---------- CMOS : arbres série / parallèle ---------- */
+// noeud : {t:'v',n:'a'} | {t:'s',c:[..]} | {t:'p',c:[..]}
+function parse(str){
+  const s=str.replace(/\s+/g,'').replace(/[·*×&]/g,'.').replace(/\|/g,'+').toLowerCase();let i=0;
+  if(!s)throw'Expression vide';
+  function E(){const c=[F()];while(s[i]==='+'){i++;c.push(F())}return c.length>1?{t:'p',c}:c[0]}
+  function F(){const c=[A()];while(i<s.length&&(s[i]==='.'||s[i]==='('||/[a-h]/.test(s[i]))){if(s[i]==='.')i++;c.push(A())}return c.length>1?{t:'s',c}:c[0]}
+  function A(){if(s[i]==='('){i++;const e=E();if(s[i]!==')')throw'Parenthèse manquante';i++;return e}
+    if(/[a-h]/.test(s[i]||'')){return{t:'v',n:s[i++]}}throw s[i]?`Caractère inattendu : « ${s[i]} »`:'Expression incomplète'}
+  const r=E();if(i<s.length)throw`Caractère inattendu : « ${s[i]} »`;return flat(r);
+}
+function flat(n){if(n.t==='v')return n;let c=[];n.c.map(flat).forEach(k=>{if(k.t===n.t)c.push(...k.c);else c.push(k)});return c.length===1?c[0]:{t:n.t,c}}
+const dual=n=>n.t==='v'?{...n}:{t:n.t==='s'?'p':'s',c:n.c.map(dual)};
+function toTex(n,neg,top=true){
+  if(n.t==='v')return neg?`\\bar{${n.n}}`:n.n;
+  if(n.t==='p'){const x=n.c.map(k=>toTex(k,neg,false)).join('+');return top?x:`(${x})`}
+  return n.c.map(k=>toTex(k,neg,false)).join('\\cdot ');
+}
+const vars=n=>{const s=new Set();(function f(k){k.t==='v'?s.add(k.n):k.c.forEach(f)})(n);return[...s].sort()};
+const cond=(n,inp,P)=>n.t==='v'?(P?inp[n.n]===0:inp[n.n]===1):n.t==='s'?n.c.every(k=>cond(k,inp,P)):n.c.some(k=>cond(k,inp,P));
+const count=n=>n.t==='v'?1:n.c.reduce((a,k)=>a+count(k),0);
+// layout
+const CW=76,CH=80,PB=14;
+function lay(n){
+  if(n.t==='v')return n.L={w:CW,h:CH,off:48};
+  const L=n.c.map(lay);
+  if(n.t==='s'){const l=Math.max(...L.map(k=>k.off)),r=Math.max(...L.map(k=>k.w-k.off));return n.L={w:l+r,h:L.reduce((a,k)=>a+k.h,0),off:l}}
+  let x=0;const t=L.map(k=>{const v=x+k.off;x+=k.w;return v});
+  return n.L={w:x,h:Math.max(...L.map(k=>k.h))+2*PB,off:(t[0]+t[t.length-1])/2,ts:t};
+}
+function drw(n,x,y,P,inp){
+  const L=n.L;let o='';
+  if(n.t==='v'){
+    const X=x+L.off,on=inp?cond(n,inp,P):null,cls=on==null?'':on?'on':'off';
+    o+=`<g class="tr ${cls}">`;
+    o+=`<path class="ch" d="M${X} ${y}V${y+20}H${X-14}M${X-14} ${y+16}V${y+64}M${X-14} ${y+60}H${X}V${y+CH}M${X-14} ${y+40}H${X}M${X-21} ${y+22}V${y+58}M${X-21} ${y+40}H${X-36}"/>`;
+    o+=P?`<path class="tra" d="M${X} ${y+40}l-8 -5v10z"/>`:`<path class="tra" d="M${X-14} ${y+40}l8 -5v10z"/>`;
+    o+=`<text x="${X-44}" y="${y+46}" text-anchor="middle">${n.n}</text></g>`;
+    return o;
+  }
+  if(n.t==='s'){let yy=y;n.c.forEach(k=>{o+=drw(k,x+L.off-k.L.off,yy,P,inp);yy+=k.L.h});return o}
+  const T0=x+L.off;let xx=x;const hm=L.h-2*PB;
+  o+=`<path class="cw" d="M${T0} ${y}V${y+PB}M${x+L.ts[0]} ${y+PB}H${x+L.ts[L.ts.length-1]}M${x+L.ts[0]} ${y+L.h-PB}H${x+L.ts[L.ts.length-1]}M${T0} ${y+L.h-PB}V${y+L.h}"/>`;
+  n.c.forEach((k,i)=>{o+=drw(k,xx,y+PB,P,inp);const tx=x+L.ts[i];if(k.L.h<hm)o+=`<path class="cw" d="M${tx} ${y+PB+k.L.h}V${y+PB+hm}"/>`;o+=`<circle class="dot" cx="${tx}" cy="${y+PB}" r="3"/><circle class="dot" cx="${tx}" cy="${y+L.h-PB}" r="3"/>`;xx+=k.L.w});
+  return o;
+}
+function gate(Pn,Nn,inp,only){
+  const showP=only!=='N',showN=only!=='P';
+  if(showP)lay(Pn);if(showN)lay(Nn);
+  const offs=[],rights=[];if(showP){offs.push(Pn.L.off);rights.push(Pn.L.w-Pn.L.off)}if(showN){offs.push(Nn.L.off);rights.push(Nn.L.w-Nn.L.off)}
+  const l=Math.max(...offs)+20,r=Math.max(...rights)+90,X=l;
+  let y=20,o='';const sty="";
+  if(showP){o+=`<path class="cw" d="M${X-40} ${y}H${X+40}"/><text class="lb" x="${X+46}" y="${y+6}">${lab('V_{cc}')}</text><path class="cw" d="M${X} ${y}V${y+14}"/>`;y+=14;
+    o+=`<g ${sty}>${drw(Pn,X-Pn.L.off,y,true,inp)}</g>`;y+=Pn.L.h;o+=`<path class="cw" d="M${X} ${y}V${y+18}"/>`;y+=18}
+  else{y+=4}
+  const yS=y;let st=null;
+  if(inp){const pu=cond(Pn,inp,true),pd=cond(Nn,inp,false);st=pu&&pd?'CC':pu?1:pd?0:'Z'}
+  o+=`<circle class="dot" cx="${X}" cy="${yS}" r="4"/><path class="cw" d="M${X} ${yS}H${X+r-40}"/><text class="lb" x="${X+r-34}" y="${yS+6}">S</text>`;
+  if(showN){o+=`<path class="cw" d="M${X} ${y}V${y+18}"/>`;y+=18;o+=`<g ${sty}>${drw(Nn,X-Nn.L.off,y,false,inp)}</g>`;y+=Nn.L.h;o+=`<path class="cw" d="M${X} ${y}V${y+8}"/>`;y+=8;
+    o+=`<path class="cw" d="M${X-14} ${y}H${X+14}M${X-9} ${y+5}H${X+9}M${X-4} ${y+10}H${X+4}"/>`;y+=14}
+  else{o+=`<path class="cw" d="M${X} ${y}V${y+24}"/>`;y+=30}
+  const w=l+r;
+  return {svg:`<svg viewBox="0 0 ${w} ${y+6}" style="max-height:${Math.min(620,(y+6)*1.25)}px">${o}</svg>`,st};
+}
+
+/* simulateur */
+const PRESETS=[
+ {n:'Inverseur',e:'a'},{n:'NAND',e:'a.b'},{n:'NOR',e:'a+b'},
+ {n:'Q2 : a(b+c)',e:'a.(b+c)'},{n:'Q3 : c+ab',e:'c+a.b'},{n:'Q4 : b(a+c+d)+acd',e:'b.(a+c+d)+a.c.d'},
+ {n:'Non complémentaire',e:'a.b',P:'a.b'},
+];
+let simN=null,simP=null,inp={};
+function setSim(e,Pe){
+  try{simN=parse(e);simP=Pe?parse(Pe):dual(simN);$('#exErr').textContent=''}catch(er){$('#exErr').textContent=er;return}
+  $('#ex').value=e;inp={};vars({t:'s',c:[simN,simP]}).forEach(v=>inp[v]=0);
+  const comp=JSON.stringify(simP)===JSON.stringify(dual(simN));
+  $('#cmEq').innerHTML=(comp?'':'<b style="color:var(--no)">⚠️ Montage NON complémentaire</b><br>')
+   +String.raw`<b>NMOS</b> (conduit si 1) :$$\overline{S}=${toTex(simN,false)}$$<b>PMOS</b> (conduit si 0) :$$S=${toTex(simP,true)}$$`
+   +(comp?String.raw`<b>Donc :</b>$$S=\overline{${toTex(simN,false)}}$$<span class="muted">${count(simN)} NMOS + ${count(simP)} PMOS</span>`:'');
+  tex($('#cmEq'));renderSim();
+}
+function renderSim(){
+  const g=gate(simP,simN,inp);$('#cmSvg').innerHTML=g.svg;
+  const vs=Object.keys(inp).sort();
+  $('#ins').innerHTML=vs.map(v=>`<button class="inb ${inp[v]?'one':''}" data-v="${v}">${v} = ${inp[v]}</button>`).join('');
+  $('#ins').querySelectorAll('.inb').forEach(b=>b.onclick=()=>{inp[b.dataset.v]^=1;renderSim()});
+  const m={1:['s1','S = 1 (relié à Vcc par le PMOS)'],0:['s0','S = 0 (relié à la masse par le NMOS)'],Z:['bad','S = Z : sortie flottante (aucun réseau ne conduit)'],CC:['bad','Court-circuit ! Les deux réseaux conduisent']}[g.st];
+  $('#cmState').innerHTML=`<span class="state ${m[0]}">${m[1]}</span>`;
+  // table de vérité
+  let h=`<table class="tt"><tr>${vs.map(v=>`<th>${v}</th>`).join('')}<th>S</th></tr>`;
+  for(let k=0;k<1<<vs.length;k++){const t={};vs.forEach((v,j)=>t[v]=(k>>(vs.length-1-j))&1);
+    const pu=cond(simP,t,true),pd=cond(simN,t,false),s=pu&&pd?'CC':pu?1:pd?0:'Z';
+    const isc=vs.every(v=>t[v]===inp[v]);h+=`<tr class="${isc?'cur':''}" data-k="${k}">${vs.map(v=>`<td>${t[v]}</td>`).join('')}<td><b>${s}</b></td></tr>`}
+  $('#cmTT').innerHTML=h+'</table>';
+  $('#cmTT').querySelectorAll('tr[data-k]').forEach(r=>r.onclick=()=>{const k=+r.dataset.k;vs.forEach((v,j)=>inp[v]=(k>>(vs.length-1-j))&1);renderSim()});
+}
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}">${p.n}</button>`).join('');
+$('#presets').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const p=PRESETS[+b.dataset.i];$('#presets').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));setSim(p.e,p.P)});
+$('#go').onclick=()=>{$('#presets').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));setSim($('#ex').value)};
+$('#ex').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+setSim('a.(b+c)');$('#presets').querySelectorAll('.chip')[3].classList.add('on');
+
+/* entraînement : lire un réseau */
+function randTree(){
+  const vs=shuffle(['a','b','c','d']).slice(0,Math.random()<.5?3:4);
+  function b(v,t){if(v.length===1)return{t:'v',n:v[0]};const k=1+(Math.random()*(v.length-1)|0);return{t,c:[b(v.slice(0,k),t==='s'?'p':'s'),b(v.slice(k),t==='s'?'p':'s')]}}
+  let n;do{n=flat(b(vs,Math.random()<.5?'s':'p'))}while(n.t==='v'||n.c.every(k=>k.t==='v'));return n;
+}
+function flipAt(n,idx){let i=0;return(function f(k){if(k.t==='v')return{...k};const me=i++;return flat({t:me===idx?(k.t==='s'?'p':'s'):k.t,c:k.c.map(f)})})(n)}
+const internals=n=>n.t==='v'?0:1+n.c.reduce((a,k)=>a+internals(k),0);
+let rq={ok:0,tot:0};
+function newRead(){
+  const N=randTree(),isP=Math.random()<.5,net=isP?dual(N):N;
+  const good=isP?`S=${toTex(net,true)}`:`\\overline{S}=${toTex(net,false)}`;
+  const opts=new Set([good]);
+  for(let tries=0;opts.size<4&&tries<40;tries++){
+    const r=Math.random();let o;
+    if(r<.45){const f=flipAt(net,Math.random()*internals(net)|0);o=isP?`S=${toTex(f,true)}`:`\\overline{S}=${toTex(f,false)}`}
+    else if(r<.7){o=isP?`S=${toTex(net,false)}`:`\\overline{S}=${toTex(net,true)}`}
+    else if(r<.85){o=isP?`S=${toTex(dual(net),true)}`:`\\overline{S}=${toTex(dual(net),false)}`}
+    else{const f=flipAt(net,Math.random()*internals(net)|0);o=isP?`S=${toTex(f,false)}`:`\\overline{S}=${toTex(f,true)}`}
+    opts.add(o);
+  }
+  const arr=shuffle([...opts]);
+  const g=gate(isP?net:dual(net),isP?dual(net):net,null,isP?'P':'N');
+  const box=$('#readQ');
+  box.innerHTML=`<div class="qn">Réseau ${isP?'PMOS':'NMOS'} · score ${rq.ok}/${rq.tot}</div><div class="qq">Quelle expression lit-on sur ce réseau ${isP?'PMOS':'NMOS'} ?</div><div class="svgbox" style="max-width:420px">${g.svg}</div>`+arr.map(o=>`<button class="opt">$${o}$</button>`).join('')+`<div class="ex"></div><div class="stepnav"><span></span><button class="btn" id="rqN">Autre réseau →</button></div>`;
+  tex(box);
+  box.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{
+    if(box.dataset.done==='1')return;box.dataset.done='1';rq.tot++;
+    const ok=arr[i]===good;if(ok)rq.ok++;
+    box.querySelectorAll('.opt').forEach((x,j)=>{if(arr[j]===good)x.classList.add('ok');else if(j===i)x.classList.add('no')});
+    const ex=box.querySelector('.ex');ex.classList.add('on');
+    ex.innerHTML=(ok?'<b>Bien joué ✅</b><br>':'<b>Pas tout à fait.</b><br>')+(isP?'PMOS : chaque transistor conduit si son entrée vaut 0, donc <b>barre sur chaque lettre</b>.<br>Série → $\\cdot$, parallèle → $+$.':'NMOS : conduit si l\'entrée vaut 1, donc <b>pas de barres</b>, et on obtient $\\overline{S}$.<br>Série → $\\cdot$, parallèle → $+$.')+`$$S=\\overline{${toTex(N,false)}}$$`;
+    tex(ex);box.querySelector('.qn').textContent=`Réseau ${isP?'PMOS':'NMOS'} · score ${rq.ok}/${rq.tot}`;
+  });
+  box.dataset.done='0';$('#rqN').onclick=newRead;
+}
+newRead();
+
+/* ---------- QCM ---------- */
+const R=String.raw;
+const QS=[
+ {k:'ps',q:R`En petits signaux, un condensateur de liaison ($C_1$, $C_2$) est remplacé par :`,o:['Un fil','Un interrupteur ouvert','Une résistance','Une source de tension'],e:R`En variable, son impédance est très faible : c'est un court-circuit. (En continu, c'est l'inverse : interrupteur ouvert.)`},
+ {k:'ps',q:R`En petits signaux, $V_{cc}$ devient :`,o:['La masse','Une source de courant','Un interrupteur ouvert','Il reste $V_{cc}$'],e:R`$V_{cc}$ est constant : sa variation est nulle, donc il vaut $0$ en petits signaux.`},
+ {k:'ps',q:R`$R_B$ est branchée entre $V_{cc}$ et la base. En petits signaux, elle se retrouve :`,o:['Entre la base et la masse','Entre la base et le collecteur','Elle disparaît','En série avec $r$'],e:R`$V_{cc}$ devient la masse, donc $R_B$ relie $B$ à la masse : elle est en parallèle avec $r$ côté entrée.`},
+ {k:'ps',q:R`Un condensateur $C_E$ en parallèle sur $R_E$ :`,o:[R`Court-circuite $R_E$ en petits signaux`,R`Double $R_E$`,R`Ne change rien`,R`Court-circuite $R_C$`],e:R`$C_E$ devient un fil en variable : $R_E$ est court-circuitée, l'émetteur est directement à la masse.`},
+ {k:'ps',q:R`Dans le modèle petits signaux, entre $B$ et $E$ on place :`,o:[R`La résistance $r$`,R`La source $\beta\, i_b$`,R`La résistance $\rho$`,R`Un fil`],e:R`$r$ (= $h_{11e}$) est entre $B$ et $E$. La source $\beta\, i_b$ et $\rho$ sont entre $C$ et $E$.`},
+ {k:'ps',q:R`Montage émetteur commun simple (émetteur à la masse en variable). On a :`,o:[R`$v=r\cdot i_b$`,R`$v=(r+\beta R_E)\, i_b$`,R`$v=\beta\, r\, i_b$`,R`$v=R_C\, i_b$`],e:R`$v$ est directement aux bornes de $r$, traversée par $i_b$.`},
+ {k:'ps',q:R`Avec $R_E$ non découplée, la maille d'entrée donne :`,o:[R`$v=\big(r+(\beta+1)R_E\big)\, i_b$`,R`$v=r\, i_b$`,R`$v=(r+R_E)\, i_b$`,R`$v=\beta R_E\, i_b$`],e:R`$R_E$ est traversée par $i_b+\beta\, i_b=(\beta+1)\, i_b$.`},
+ {k:'ps',q:R`La tension de sortie vaut :`,o:[R`$u=-\dfrac{R_C R_L}{R_C+R_L}\,\beta\, i_b$`,R`$u=\dfrac{R_C R_L}{R_C+R_L}\,\beta\, i_b$`,R`$u=-R_C\, i_b$`,R`$u=-(R_C+R_L)\,\beta\, i_b$`],e:R`$\beta\, i_b$ traverse $R_C /\!/ R_L$ dans le sens opposé à $u$, d'où le signe $-$.`},
+ {k:'ps',q:R`Le signe $-$ dans $A_v$ signifie que :`,o:['Le signal de sortie est inversé (opposition de phase)','Le montage atténue','Le transistor est bloqué','On s\'est trompé de sens'],e:R`L'émetteur commun est un amplificateur inverseur.`},
+ {k:'ps',q:R`En négligeant $\rho$, la résistance de sortie vaut :`,o:[R`$R_{OUT}=R_C$`,R`$R_{OUT}=R_L$`,R`$R_{OUT}=r$`,R`$R_{OUT}=R_C /\!/ R_L$`],e:R`On regarde depuis la charge, $e_G=0$ : la source $\beta\, i_b$ est éteinte, il reste $R_C$.`},
+ {k:'ps',q:R`Polarisation par pont ($R_1$, $R_2$), émetteur à la masse en variable :`,o:[R`$R_{IN}=R_1 /\!/ R_2 /\!/ r$`,R`$R_{IN}=R_1+R_2$`,R`$R_{IN}=r$`,R`$R_{IN}=R_1 /\!/ r$`],e:R`$R_1$, $R_2$ et $r$ vont toutes de la base à la masse : elles sont en parallèle.`},
+ {k:'ps',q:R`On néglige souvent $\rho$ parce que :`,o:['Elle est très grande (≈ circuit ouvert en parallèle)','Elle est très petite','Elle vaut $r$','Elle est court-circuitée par $C_2$'],e:R`Une très grande résistance en parallèle ne change presque rien.`},
+ {k:'ps',q:R`Si le courant de polarisation $I_{B0}$ augmente, $r=\dfrac{mV_T}{I_{B0}}$ :`,o:['Diminue','Augmente','Ne change pas','Devient négative'],e:R`$r$ est inversement proportionnelle à $I_{B0}$.`},
+ {k:'ps',q:R`Le schéma petits signaux s'utilise quand le transistor est :`,o:['En mode linéaire','Saturé','Bloqué','Détruit'],e:R`Le modèle $r$, $\beta\, i_b$ n'est valable qu'en mode linéaire (amplificateur).`},
+ {k:'cm',q:R`Un PMOS conduit quand son entrée vaut :`,o:['0','1','Z','Toujours'],e:R`PMOS : conduit à 0 (d'où les barres). NMOS : conduit à 1.`},
+ {k:'cm',q:R`Des transistors en série correspondent à :`,o:['Un ET','Un OU','Un NON','Un XOR'],e:R`En série, il faut que tous conduisent.`},
+ {k:'cm',q:R`Le réseau NMOS donne directement :`,o:[R`$\overline{S}$`,R`$S$`,R`$V_{cc}$`,R`Rien`],e:R`Quand le NMOS conduit, $S$ est à la masse : sa conduction donne $\overline{S}$.`},
+ {k:'cm',q:R`NMOS : $a$ en série avec ($b$ parallèle $c$). Le PMOS complémentaire est :`,o:[R`$a$ en parallèle avec ($b$ série $c$)`,R`$a$ en série avec ($b$ parallèle $c$)`,R`$a$, $b$, $c$ en série`,R`$a$, $b$, $c$ en parallèle`],e:R`On échange série et parallèle partout.`},
+ {k:'cm',q:R`$\overline{\bar c\cdot\bar b+\bar a}=\ ?$`,o:[R`$(c+b)\cdot a$`,R`$c+b\cdot a$`,R`$\bar c+\bar b\cdot\bar a$`,R`$c\cdot b+a$`],e:R`$\overline{X+Y}=\overline X\cdot\overline Y$, et $\overline{\bar c\,\bar b}=c+b$. Garde les parenthèses !`},
+ {k:'cm',q:R`$b+b\cdot a=\ ?$`,o:[R`$b$`,R`$a$`,R`$a+b$`,R`$a\cdot b$`],e:R`Absorption : $b(1+a)=b$.`},
+ {k:'cm',q:R`$\overline{c+a\cdot b}$ s'écrit aussi :`,o:[R`$\bar c\cdot(\bar a+\bar b)$`,R`$\bar c+\bar a\cdot\bar b$`,R`$\bar c\cdot\bar a\cdot\bar b$`,R`$c\cdot(a+b)$`],e:R`$\overline{c}\cdot\overline{ab}=\bar c\,(\bar a+\bar b)$ : c'est la forme qu'on lit sur le PMOS.`},
+ {k:'cm',q:R`Montage non complémentaire : ni le PMOS ni le NMOS ne conduit. Alors :`,o:[R`$S=Z$ (flottante)`,R`$S=0$`,R`$S=1$`,'Court-circuit'],e:R`La sortie n'est reliée à rien : sa valeur n'est pas définie.`},
+ {k:'cm',q:'Une porte NAND en CMOS, c\'est :',o:['NMOS en série, PMOS en parallèle','NMOS en parallèle, PMOS en série','Tout en série','Tout en parallèle'],e:R`$\overline S=a\cdot b$ → NMOS en série. Le PMOS est le dual : en parallèle.`},
+ {k:'cm',q:R`NMOS : $a$ en parallèle avec $b$. La porte est :`,o:['Un NOR','Un NAND','Un AND','Un OR'],e:R`$\overline S=a+b$ donc $S=\overline{a+b}$ : NOR.`},
+ {k:'cm',q:R`Une porte CMOS où chaque entrée apparaît une fois dans $\overline{S}$, avec $n$ entrées, utilise :`,o:[R`$2n$ transistors`,R`$n$ transistors`,R`$n^2$ transistors`,R`$n+1$ transistors`],e:R`$n$ NMOS + $n$ PMOS.`},
+ {k:'cm',q:'L\'énoncé dit « après simplification, redessiner le schéma complet ». Il faut :',o:['Redessiner les deux étages à partir de l\'équation simplifiée','Dessiner seulement l\'étage manquant','Recopier le schéma de départ','Donner juste l\'équation'],e:R`Les deux étages doivent suivre l'équation simplifiée, et être duaux.`},
+ {k:'cm',q:R`Pour le réseau NMOS de $\overline{S}=b(a+c+d)+acd$, la branche $acd$ est :`,o:[R`$a$, $c$, $d$ en série`,R`$a$, $c$, $d$ en parallèle`,R`$a$ en série avec ($c$ parallèle $d$)`,'Supprimée par absorption'],e:R`Un produit = des transistors en série. Cette branche est en parallèle avec la branche $b(a+c+d)$.`},
+];
+let qF=store.get('qf','all'),qOrder=[],qi=0,qok=0,qDone=false;
+$('#qcmF').innerHTML=[['all','Tout'],['ps','Petits signaux'],['cm','CMOS']].map(([k,n])=>`<button class="chip ${k===qF?'on':''}" data-k="${k}">${n}</button>`).join('');
+$('#qcmF').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{qF=b.dataset.k;store.set('qf',qF);$('#qcmF').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));startQ()});
+function startQ(){qOrder=shuffle(QS.filter(q=>qF==='all'||q.k===qF));qi=0;qok=0;showQ()}
+function showQ(){
+  const box=$('#qz');
+  if(qi>=qOrder.length){const best=store.get('best_'+qF,0),p=Math.round(100*qok/qOrder.length);if(p>best)store.set('best_'+qF,p);
+    box.innerHTML=`<div class="qn">Terminé</div><div class="score">${qok} / ${qOrder.length}</div><p class="muted">Meilleur score sur ce filtre : ${Math.max(best,p)} %</p><button class="btn" id="qR">Recommencer</button>`;$('#qR').onclick=startQ;return}
+  const q=qOrder[qi],opts=shuffle(q.o.map((t,i)=>({t,good:i===0})));qDone=false;
+  box.innerHTML=`<div class="qn">Question ${qi+1} / ${qOrder.length} · ${q.k==='ps'?'Petits signaux':'CMOS'}</div><div class="bar"><i style="width:${100*qi/qOrder.length}%"></i></div><div class="qq">${q.q}</div>`+opts.map(o=>`<button class="opt">${o.t}</button>`).join('')+`<div class="ex"></div><div class="stepnav"><span class="muted">${qok} bonne(s)</span><button class="btn" id="qN" disabled>Suivante →</button></div>`;
+  box.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{if(qDone)return;qDone=true;const ok=opts[i].good;if(ok)qok++;
+    box.querySelectorAll('.opt').forEach((x,j)=>{if(opts[j].good)x.classList.add('ok');else if(j===i)x.classList.add('no')});
+    const ex=box.querySelector('.ex');ex.classList.add('on');ex.innerHTML=(ok?'<b>Exact ✅</b><br>':'<b>Raté.</b><br>')+q.e;tex(ex);$('#qN').disabled=false});
+  $('#qN').onclick=()=>{qi++;showQ()};
+  tex(box);
+}
+startQ();
+drawStep();
+tex(document.body);
+</script>
+</body>
+</html>
