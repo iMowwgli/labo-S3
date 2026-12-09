@@ -2,1388 +2,317 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Archi 68000 — Méthode exam</title>
-<meta name="description" content="Recap méthode pour réussir l'exam d'architecture 68000 (EPITA S3) : chaque type d'exo, templates de code, annales corrigées.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archi 68000 — L'essentiel pour l'exam</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#05080F; --panel:#0C1526; --panel2:#111D34; --inset:#070D19;
-  --line:#1A2843; --line2:#26385E;
-  --fg:#E3EBF9; --muted:#8C9DBE; --dim:#5B6C8F;
-  --acc:#4D8DFF; --acc-ink:#04122B; --acc-soft:rgba(77,141,255,.14);
-  --ok:#3BD69C; --ok-soft:rgba(59,214,156,.13); --ko:#FF6B82; --ko-soft:rgba(255,107,130,.13);
-  --warn:#FFC24D; --warn-soft:rgba(255,194,77,.12);
-  --t-mn:#7FB2FF; --t-reg:#F5B86B; --t-num:#7DE3C8; --t-com:#5d7099; --t-lab:#E0A3FF;
-  --f-disp:"Chakra Petch",system-ui,sans-serif;
-  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-}
+:root{--bg:#070b14;--card:#0f1828;--line:#1f2d48;--fg:#e6ecf8;--mut:#8c9bba;--acc:#5b9bff;--ok:#3bd69c;--ko:#ff6b82;--rg:#f5b86b;--nb:#7de3c8;--cm:#62749a}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font-family:var(--f-body);font-size:15.5px;line-height:1.6;
-  background:radial-gradient(1100px 600px at 85% -10%,var(--acc-soft),transparent 60%),var(--bg)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
-  background-image:linear-gradient(rgba(120,150,210,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,210,.05) 1px,transparent 1px);
-  background-size:28px 28px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
-a{color:var(--acc)}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-code,.mono,pre{font-family:var(--f-mono);font-variant-ligatures:none}
-.wrap{position:relative;max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
-
-/* top */
-.top{position:sticky;top:0;z-index:20;background:rgba(5,8,15,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
-.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--fg);font-family:var(--f-disp);font-weight:700;font-size:18px;white-space:nowrap}
-.logo b{color:var(--acc)}
-.home{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;white-space:nowrap}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{white-space:nowrap;border:0;background:none;color:var(--muted);font-weight:500;font-size:14px;padding:7px 10px;border-radius:7px;cursor:pointer}
-nav.tabs button:hover{color:var(--fg);background:var(--panel)}
-nav.tabs button.on{color:var(--fg);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--acc)}
-
-section{display:none;padding:26px 0 80px}
-section.on{display:block}
-h1{font-family:var(--f-disp);font-size:clamp(28px,6vw,44px);line-height:1.05;margin:4px 0 6px;letter-spacing:-.01em}
-h1 em{font-style:normal;color:var(--acc)}
-h2{font-family:var(--f-disp);font-size:22px;margin:34px 0 10px}
-h3{font-family:var(--f-disp);font-size:17px;margin:22px 0 8px;color:var(--t-mn)}
-.lead{color:var(--muted);margin:0 0 18px}
-.kicker{font-family:var(--f-mono);font-size:12px;color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
-
-/* une idée par ligne */
-ul.l{list-style:none;padding:0;margin:8px 0}
-ul.l li{padding:5px 0 5px 22px;position:relative}
-ul.l li::before{content:"›";position:absolute;left:4px;color:var(--acc);font-weight:700}
-ol.steps{list-style:none;counter-reset:s;padding:0;margin:10px 0}
-ol.steps li{counter-increment:s;position:relative;padding:9px 12px 9px 50px;margin:7px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px}
-ol.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  background:var(--acc);color:var(--acc-ink);font-family:var(--f-disp);font-weight:700;font-size:14px}
-ol.steps li small{display:block;color:var(--muted);font-size:13.5px}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
-.trap{background:var(--ko-soft);border:1px solid rgba(255,107,130,.35);border-radius:12px;padding:12px 16px;margin:12px 0}
-.trap::before{content:"⚠ PIÈGE";display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--ko);letter-spacing:.12em;margin-bottom:4px}
-.tip{background:var(--ok-soft);border:1px solid rgba(59,214,156,.35);border-radius:12px;padding:12px 16px;margin:12px 0}
-.tip::before{content:"✓ RÉFLEXE";display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--ok);letter-spacing:.12em;margin-bottom:4px}
-.why{background:var(--warn-soft);border:1px solid rgba(255,194,77,.3);border-radius:12px;padding:12px 16px;margin:12px 0}
-.why::before{content:"? LE POURQUOI (optionnel)";display:block;font-family:var(--f-mono);font-size:11.5px;color:var(--warn);letter-spacing:.12em;margin-bottom:4px}
-.trap p,.tip p,.why p{margin:4px 0}
-
-code{background:var(--inset);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.92em;color:var(--t-num)}
-pre{background:var(--inset);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.65;margin:10px 0}
-.mn{color:var(--t-mn);font-weight:500}.rg{color:var(--t-reg)}.nb{color:var(--t-num)}.cm{color:var(--t-com);font-style:italic}.lb{color:var(--t-lab)}
-
-table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:0 16px 60px}
+nav{position:sticky;top:0;background:rgba(7,11,20,.95);border-bottom:1px solid var(--line);z-index:5}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;white-space:nowrap}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:4px 9px;border:1px solid var(--line);border-radius:7px}
+nav a:first-child{color:var(--fg)}
+h1{font-size:30px;margin:26px 0 4px}
+h1 b{color:var(--acc)}
+h2{font-size:21px;margin:38px 0 8px;padding-top:10px;scroll-margin-top:56px}
+h2 small{color:var(--acc);font-size:14px;font-weight:600;margin-left:6px}
+.sub{color:var(--mut);margin:0}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{color:var(--nb);background:#0a1220;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.92em}
+pre{background:#0a1220;border:1px solid var(--line);border-radius:9px;padding:10px 12px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0}
+pre i{color:var(--cm);font-style:normal}
+.t{background:rgba(255,107,130,.1);border-left:3px solid var(--ko);border-radius:6px;padding:8px 12px;margin:10px 0}
+.t::before{content:"⚠ Piège";display:block;color:var(--ko);font-size:13px;font-weight:700}
+.k{background:rgba(59,214,156,.09);border-left:3px solid var(--ok);border-radius:6px;padding:8px 12px;margin:10px 0}
+.k::before{content:"✓ À savoir";display:block;color:var(--ok);font-size:13px;font-weight:700}
+.t p,.k p{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
 .tw{overflow-x:auto}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
-th{background:var(--panel2);font-family:var(--f-disp);font-weight:600}
-td code{white-space:nowrap}
-
-.btn{border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}
-.btn.g{background:transparent;color:var(--fg);border-color:var(--line2)}
-.btn:active{transform:translateY(1px)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-input.hx{background:var(--inset);border:1px solid var(--line2);border-radius:7px;padding:7px 9px;font-family:var(--f-mono);width:150px}
-.fl{display:inline-flex;gap:5px}
-.fl button{width:42px;border:1px solid var(--line2);background:var(--inset);border-radius:7px;padding:6px 0;font-family:var(--f-mono);cursor:pointer}
-.fl button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
-.ok{color:var(--ok)}.ko{color:var(--ko)}
-.res{margin-top:8px;font-size:14.5px}
-.hide{display:none}
-
-/* état machine */
-.state{font-family:var(--f-mono);font-size:13.5px;background:var(--inset);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;line-height:1.7}
-.ins{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
-.ins .mono{font-size:15.5px}
-.sol{flex-basis:100%;border-top:1px dashed var(--line2);padding-top:8px;font-size:14px}
-.sol .mem{font-family:var(--f-mono);background:var(--inset);border-radius:7px;padding:6px 9px;display:inline-block;margin:4px 0}
-.sol .mem b{color:var(--warn)}
-.sol ol{margin:6px 0;padding-left:20px}
-
-/* quiz */
-.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
-.q .mono{font-size:15.5px}
-.q .row{margin:6px 0 0}
-.q .ex{font-size:14px;color:var(--muted);margin-top:6px}
-
-/* nibbles */
-.nib{display:inline-flex;gap:3px;font-family:var(--f-mono);font-size:20px;font-weight:700;vertical-align:middle}
-.nib span{width:30px;height:38px;display:grid;place-items:center;border-radius:6px;color:#05080F}
-.nib span:nth-child(4){margin-right:10px}
-.opb button{font-family:var(--f-mono);font-size:13.5px}
-
-/* trous */
-pre input.hole{background:#0b1d3a;border:1px dashed var(--acc);border-radius:5px;color:var(--warn);font-family:var(--f-mono);font-size:13.5px;padding:0 4px;margin:0;height:22px}
-pre input.hole.good{border-style:solid;border-color:var(--ok);color:var(--ok)}
-pre input.hole.bad{border-style:solid;border-color:var(--ko)}
-
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.plan{display:grid;gap:10px}
-.pl{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
-.pl:hover{border-color:var(--acc)}
-.pl .pts{flex:none;font-family:var(--f-disp);font-weight:700;font-size:20px;min-width:64px;color:var(--acc)}
-.pl small{display:block;color:var(--muted)}
-details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
-details summary{cursor:pointer;font-weight:600}
-@media (max-width:600px){.logo span.t{display:none}pre{font-size:12.5px}}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:var(--card)}
+details{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+a{color:var(--acc)}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="home" href="../#b6">← labo-S3</a>
-  <span class="logo">68K <b>EXAM</b><span class="t">&nbsp;· méthode</span></span>
-  <nav class="tabs" id="tabs">
-    <button data-t="plan" class="on">Plan</button>
-    <button data-t="adr">① MOVE</button>
-    <button data-t="flags">② Flags</button>
-    <button data-t="valid">③ Valide ?</button>
-    <button data-t="trace">④ Programme</button>
-    <button data-t="rot">⑤ SWAP/ROL</button>
-    <button data-t="code">⑥ Code</button>
-    <button data-t="ann">Annales</button>
-    <button data-t="fiche">Fiche</button>
-  </nav>
-</div></header>
-
-<main class="wrap">
-
-<!-- ================= PLAN ================= -->
-<section id="plan" class="on">
-  <div class="kicker">Architecture des ordinateurs · S3 · 68000</div>
-  <h1>Réussir l'exam <em>sans tout comprendre</em></h1>
-  <p class="lead">L'exam, c'est toujours les mêmes 6 types d'exos.<br>Chaque type a une méthode fixe : tu l'appliques, tu as les points.</p>
-
-  <h2>Les 6 types d'exos (d'après les annales)</h2>
-  <div class="plan">
-    <div class="pl" data-go="adr"><div class="pts">3–6 pts</div><div><b>① Remplir le tableau MOVE</b><small>Quelle case mémoire / quel registre change. Contrôle Ex1, Partiel Ex1.</small></div></div>
-    <div class="pl" data-go="flags"><div class="pts">3–4 pts</div><div><b>② Additions + flags N Z V C</b><small>Résultat hexa + 4 bits. Contrôle Ex2, Partiel Ex2.</small></div></div>
-    <div class="pl" data-go="valid"><div class="pts">2–4 pts</div><div><b>③ Valide ? · Questions de cours · Trouve l'erreur</b><small>Se lit sur la carte EASy68K fournie. Contrôles Ex3 (et Ex4 en 24/25).</small></div></div>
-    <div class="pl" data-go="trace"><div class="pts">3–6 pts</div><div><b>④ Suivre un programme</b><small>Branchements, boucles, DBRA, chaîne de rotations → valeur finale des registres. Contrôle Ex4/5, Partiel Ex3.</small></div></div>
-    <div class="pl" data-go="rot"><div class="pts">2 pts</div><div><b>⑤ SWAP / ROL / ROR</b><small>Passer d'une valeur à une autre en ≤ 3 lignes. Partiel Ex4.</small></div></div>
-    <div class="pl" data-go="code"><div class="pts">9 pts</div><div><b>⑥ Écrire des sous-programmes</b><small>Le gros morceau du partiel. Copy (25/26), ToUpperString (24/25). Partiel Ex5.</small></div></div>
-  </div>
-
-  <h2>5 annales, toujours le même moule</h2>
-  <div class="tw"><table>
-    <tr><th></th><th>Contrôle (1 h)</th><th>Partiel (1 h 30)</th></tr>
-    <tr><td>Ex1</td><td>MOVE (6 pts)</td><td>MOVE (3 pts)</td></tr>
-    <tr><td>Ex2</td><td>Flags (4 pts)</td><td>Flags (3 pts)</td></tr>
-    <tr><td>Ex3</td><td>Cours / valide ? (2–4 pts)</td><td>Programme (3 pts)</td></tr>
-    <tr><td>Ex4</td><td>Programme ou erreurs (2–6 pts)</td><td>SWAP/ROL (2 pts)</td></tr>
-    <tr><td>Ex5</td><td>Programme (6 pts, 24/25)</td><td><b>Code (9 pts)</b></td></tr>
-  </table></div>
-  <p class="lead">Les valeurs initiales et la mémoire de l'Ex1 sont <b>presque identiques</b> d'une année à l'autre. Seules les instructions changent.</p>
-
-  <h2>Stratégie le jour J (partiel 1 h 30)</h2>
-  <ol class="steps">
-    <li>Ex2 flags — 5 min<small>Le plus mécanique. Points gratuits.</small></li>
-    <li>Ex1 tableau MOVE — 12 min<small>Une instruction = 5 étapes, toujours les mêmes.</small></li>
-    <li>Ex4 SWAP/ROL — 5 min<small>Méthode des chiffres hexa colorés.</small></li>
-    <li>Ex3 programme — 10 min<small>Tableau des registres sur le brouillon.</small></li>
-    <li>Ex5 code — 50 min<small>9 points : c'est là que tu gagnes l'exam. Templates de l'onglet ⑥.</small></li>
-    <li>Relecture — 5 min<small>32 bits partout ? « $ » devant ? Aucun registre modifié en sortie ?</small></li>
-  </ol>
-
-  <div class="tip">
-    <p>La <b>carte EASy68K</b> est donnée en annexe à l'exam.</p>
-    <p>Elle contient : toutes les tailles autorisées, tous les modes d'adressage, la table des conditions Bcc.</p>
-    <p>Apprends à la lire (onglet ③) au lieu d'apprendre par cœur.</p>
-  </div>
-
-  <h2>Ce qui fait perdre des points (vu dans les corrigés)</h2>
-  <ul class="l">
-    <li>Oublier de redonner <b>A1/A2 modifié</b> après <code>(An)+</code> ou <code>-(An)</code>.</li>
-    <li>Écrire D0 sur 8 bits au lieu de <b>32 bits</b> : <code>$0000000A</code>, pas <code>$0A</code>.</li>
-    <li>Prendre <code>#5001</code> pour de l'hexa : c'est du <b>décimal</b> = <code>$1389</code>.</li>
-    <li>Oublier que l'index <code>D2.W = $FFFE</code> vaut <b>−2</b>.</li>
-    <li>Compter mal les tours d'un <code>DBRA</code> : c'est <b>n + 1</b> tours.</li>
-    <li>Modifier un registre dans un sous-programme sans le sauvegarder.</li>
-  </ul>
-  <p class="lead">Pour t'entraîner sans fin avec simulateur : <a href="../68k">Labo-68K</a>.</p>
-</section>
-
-<!-- ================= ① MOVE ================= -->
-<section id="adr">
-  <div class="kicker">Type ① · 3 à 6 points</div>
-  <h1>Le tableau <em>MOVE</em></h1>
-  <p class="lead">Consigne type : « Donnez le nouveau contenu des registres et/ou de la mémoire modifiés. »<br>Mémoire et registres sont <b>réinitialisés</b> à chaque ligne.</p>
-
-  <h2>La méthode en 5 étapes</h2>
-  <ol class="steps">
-    <li>Lis la taille<small><code>.B</code> = 1 octet · <code>.W</code> = 2 octets · <code>.L</code> = 4 octets</small></li>
-    <li>Calcule l'adresse SOURCE<small>Avec le tableau des modes ci-dessous.</small></li>
-    <li>Lis la donnée<small>1, 2 ou 4 octets à partir de cette adresse, de gauche à droite.</small></li>
-    <li>Calcule l'adresse DESTINATION<small>Si la source a modifié un An, on utilise déjà la nouvelle valeur.</small></li>
-    <li>Écris + note les registres modifiés<small>Recopie toute la ligne mémoire (8 octets). An modifié ? Sinon « Aucun changement ».</small></li>
-  </ol>
-
-  <h2>Les modes d'adressage — l'adresse à calculer</h2>
-  <div class="tw"><table>
-    <tr><th>Écriture</th><th>Adresse utilisée</th><th>Registre modifié ?</th></tr>
-    <tr><td><code>D1</code></td><td>pas d'adresse : le registre lui-même</td><td>D1 si destination</td></tr>
-    <tr><td><code>#$12</code> / <code>#18</code></td><td>pas d'adresse : la valeur elle-même</td><td>—</td></tr>
-    <tr><td><code>$500C</code></td><td><code>$500C</code> (sans #, c'est une adresse !)</td><td>non</td></tr>
-    <tr><td><code>(A1)</code></td><td>A1</td><td>non</td></tr>
-    <tr><td><code>(A1)+</code></td><td>A1, <b>puis</b> A1 += taille</td><td><b>oui</b> : A1 + 1/2/4</td></tr>
-    <tr><td><code>-(A1)</code></td><td>A1 −= taille, <b>puis</b> on utilise A1</td><td><b>oui</b> : A1 − 1/2/4</td></tr>
-    <tr><td><code>d(A1)</code></td><td>A1 + d</td><td>non</td></tr>
-    <tr><td><code>d(A1,D2.W)</code></td><td>A1 + d + (16 bits bas de D2, <b>signés</b>)</td><td>non</td></tr>
-    <tr><td><code>d(A1,D2.L)</code></td><td>A1 + d + D2 entier (32 bits)</td><td>non</td></tr>
-  </table></div>
-
-  <div class="trap">
-    <p>Index <code>.W</code> : on garde les 4 derniers chiffres hexa, et si le 1er est ≥ 8, c'est négatif.</p>
-    <p><code>D2 = $8888FFFE</code> → <code>D2.W = $FFFE</code> = <b>−2</b>.</p>
-    <p><code>D1 = $0000FFF0</code> → <code>D1.W = $FFF0</code> = <b>−16</b> (= −$10).</p>
-    <p><code>D0 = $FFFFFFFF</code> → <code>D0.L</code> = <b>−1</b>.</p>
-  </div>
-  <div class="trap">
-    <p>Pas de <code>$</code> = décimal. <code>MOVE.W #5001,…</code> écrit <code>$1389</code> (5001 = 0x1389).</p>
-    <p>Pour convertir vite : divise par 16 plusieurs fois, ou fais-le sur le brouillon : 5001 = 19×256 + 137 → $13 $89.</p>
-    <p>Déjà tombés : <code>#52</code> = $34 · <code>#22</code> = $16 · <code>#5012</code> = $1394 · <code>#5001</code> = $1389.</p>
-    <p>Et en <code>.L</code>, on complète à 8 chiffres : <code>MOVE.L #5012</code> écrit <code>00 00 13 94</code>.</p>
-  </div>
-  <div class="trap">
-    <p><code>#$5006</code> (avec #) = la valeur $00005006 → on écrit <code>00 00 50 06</code>.</p>
-    <p><code>$5006</code> (sans #) = on va <b>lire la mémoire</b> en $5006.</p>
-    <p>Les deux sont tombés le même jour (Contrôle 25/26).</p>
-  </div>
-  <div class="tip">
-    <p>Ligne mémoire = 8 octets. Adresse d'un octet = adresse de la ligne + sa position (0 à 7).</p>
-    <p>Ligne <code>$005008</code> : octet n°2 = <code>$500A</code>, octet n°7 = <code>$500F</code>.</p>
-    <p>Un <code>.W</code> ou <code>.L</code> écrit à partir de l'octet n°k remplace les cases k, k+1 (…k+3).</p>
-  </div>
-
-  <h2>Exemple corrigé pas à pas (Contrôle 26/27)</h2>
-  <div class="state" id="ctrlState"></div>
-  <div class="card">
-    <p class="mono"><b>MOVE.B 5(A0),9(A1,D2.W)</b></p>
-    <ul class="l">
-      <li>Taille .B → 1 octet.</li>
-      <li>Source : A0 + 5 = $5000 + 5 = <code>$5005</code> → on lit <code>$21</code>.</li>
-      <li>Destination : A1 + 9 + D2.W = $5008 + 9 + (−2) = <code>$500F</code>.</li>
-      <li>On écrit $21 en $500F = dernier octet de la ligne $005008.</li>
-      <li>Réponse : <code>$005008 C9 10 11 C8 D4 36 1F 21</code> · Aucun changement.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <p class="mono"><b>MOVE.L -8(A2),-8(A1,D1.L)</b></p>
-    <ul class="l">
-      <li>Taille .L → 4 octets.</li>
-      <li>Source : $5010 − 8 = <code>$5008</code> → on lit <code>C9 10 11 C8</code>.</li>
-      <li>Destination : $5008 − 8 + $A = <code>$500A</code>.</li>
-      <li>On écrit les 4 octets à partir de l'octet n°2 de la ligne $005008.</li>
-      <li>Réponse : <code>$005008 C9 10 C9 10 11 C8 1F 88</code> · Aucun changement.</li>
-    </ul>
-  </div>
-  <div class="card">
-    <p class="mono"><b>MOVE.W $500C,(A2)+</b></p>
-    <ul class="l">
-      <li>$500C sans # → c'est une <b>adresse</b> : on lit 2 octets en $500C → <code>D4 36</code>.</li>
-      <li>Destination (A2) = $5010, puis A2 += 2.</li>
-      <li>Réponse : <code>$005010 D4 36 01 80 42 1A 2D 49</code> · <code>A2 = $00005012</code>.</li>
-    </ul>
-  </div>
-
-  <h2>Entraînement illimité</h2>
-  <p class="lead">Même format que l'exam. Fais-le sur papier, puis révèle la correction détaillée.</p>
-  <div class="row"><button class="btn" id="genAdr">Nouvelle série</button></div>
-  <div class="state" id="adrState"></div>
-  <div id="adrList"></div>
-</section>
-
-<!-- ================= ② FLAGS ================= -->
-<section id="flags">
-  <div class="kicker">Type ② · 3 à 4 points</div>
-  <h1>Additions & <em>N Z V C</em></h1>
-  <p class="lead">Consigne type : « Donnez le résultat et les bits N, Z, V, C. »</p>
-
-  <h2>La méthode</h2>
-  <ol class="steps">
-    <li>Garde seulement la taille<small>.B → 2 chiffres hexa · .W → 4 · .L → 8 (on coupe à gauche).</small></li>
-    <li>Additionne en hexa<small>Comme à l'école, colonne par colonne, retenue si ≥ 16.</small></li>
-    <li>C = 1 s'il y a un chiffre en trop<small>Résultat plus long que la taille → C = 1, et on coupe ce chiffre.</small></li>
-    <li>N = 1 si le 1er chiffre du résultat est ≥ 8<small>8 9 A B C D E F → négatif.</small></li>
-    <li>Z = 1 si le résultat (coupé) vaut 0</li>
-    <li>V : regarde les 1ers chiffres des 2 opérandes<small>positif + positif → négatif ? V = 1<br>négatif + négatif → positif ? V = 1<br>signes différents ? V = 0, toujours.</small></li>
-  </ol>
-
-  <div class="trap">
-    <p>Si on demande <b>D0 sur 32 bits</b> après <code>add.b</code> ou <code>add.w</code> : les chiffres du haut de D0 <b>ne bougent pas</b>.</p>
-    <p><code>move.l #$F000,d0</code> puis <code>add.w #$ABCD,d0</code> → D0 = <code>$0000</code><b>9BCD</b> (le 1 de la retenue disparaît dans C, il ne monte pas).</p>
-    <p>Mais avec <code>add.l</code> : $F000 + $ABCD = <code>$00019BCD</code>, C = 0.</p>
-  </div>
-
-  <div class="trap">
-    <p>Z = 1 et C = 1 en même temps, c'est possible : <code>$8000 + $8000</code> (.W) = $10000 → $0000.</p>
-    <p>Et V = 1 aussi (négatif + négatif → 0 positif).</p>
-  </div>
-
-  <h2>Les 18 additions des 5 annales</h2>
-  <div class="tw"><table>
-    <tr><th>Opération</th><th>Résultat</th><th>N</th><th>Z</th><th>V</th><th>C</th><th>Pourquoi</th></tr>
-    <tr><td><code>$60 + $AA</code> (.B)</td><td><code>$0A</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>$10A : 3 chiffres → C. Signes ≠ → V=0</td></tr>
-    <tr><td><code>$F000 + $ABCD</code> (.W)</td><td><code>$9BCD</code></td><td>1</td><td>0</td><td>0</td><td>1</td><td>neg+neg → neg : V=0</td></tr>
-    <tr><td><code>$F000 + $ABCD</code> (.L)</td><td><code>$00019BCD</code></td><td>0</td><td>0</td><td>0</td><td>0</td><td>en 32 bits ce sont 2 positifs</td></tr>
-    <tr><td><code>$11223344 + $77665544</code></td><td><code>$88888888</code></td><td>1</td><td>0</td><td>1</td><td>0</td><td>pos+pos → neg : V=1</td></tr>
-    <tr><td><code>$7A + $49</code> (.B)</td><td><code>$C3</code></td><td>1</td><td>0</td><td>1</td><td>0</td><td>pos+pos → neg : V=1</td></tr>
-    <tr><td><code>$7AAA + $9444</code> (.W)</td><td><code>$0EEE</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>$10EEE → C. Signes ≠</td></tr>
-    <tr><td><code>$A0A0A0A0 ×2</code> (.L)</td><td><code>$41414140</code></td><td>0</td><td>0</td><td>1</td><td>1</td><td>neg+neg → pos : V=1, et C</td></tr>
-    <tr><td><code>$7F + $7F</code> (.B)</td><td><code>$FE</code></td><td>1</td><td>0</td><td>1</td><td>0</td><td>pos+pos → neg</td></tr>
-    <tr><td><code>$7F + $80</code> (.B)</td><td><code>$FF</code></td><td>1</td><td>0</td><td>0</td><td>0</td><td>signes ≠, pas de retenue</td></tr>
-    <tr><td><code>$007F + $0080</code> (.W)</td><td><code>$00FF</code></td><td>0</td><td>0</td><td>0</td><td>0</td><td>en 16 bits, $0080 est positif !</td></tr>
-    <tr><td><code>$A0101010 + $A0909090</code></td><td><code>$40A0A0A0</code></td><td>0</td><td>0</td><td>1</td><td>1</td><td>neg+neg → pos</td></tr>
-    <tr><td><code>$A7 + $A7</code> (.B)</td><td><code>$4E</code></td><td>0</td><td>0</td><td>1</td><td>1</td><td>neg+neg → pos</td></tr>
-    <tr><td><code>$FFFF + $0003</code> (.W)</td><td><code>$0002</code></td><td>0</td><td>0</td><td>0</td><td>1</td><td>−1 + 3 = 2 : pas de V</td></tr>
-    <tr><td><code>$8000 + $8000</code> (.W)</td><td><code>$0000</code></td><td>0</td><td>1</td><td>1</td><td>1</td><td>tout sauf N</td></tr>
-    <tr><td><code>$00008000 + $00008000</code></td><td><code>$00010000</code></td><td>0</td><td>0</td><td>0</td><td>0</td><td>en 32 bits ça tient</td></tr>
-    <tr><td><code>$AB + $CD</code> (.B)</td><td><code>$78</code></td><td>0</td><td>0</td><td>1</td><td>1</td><td>neg+neg → pos</td></tr>
-    <tr><td><code>$AAAA + $5556</code> (.W)</td><td><code>$0000</code></td><td>0</td><td>1</td><td>0</td><td>1</td><td>signes ≠ → V=0</td></tr>
-    <tr><td><code>$00ABCDEF + $00FEDCBA</code></td><td><code>$01AAAAA9</code></td><td>0</td><td>0</td><td>0</td><td>0</td><td>2 positifs, ça tient</td></tr>
-  </table></div>
-  <div class="tip"><p>Le prof adore : la <b>même</b> addition en 2 tailles ($7F+$80 en .B puis $007F+$0080 en .W ; $8000+$8000 en .W puis .L).</p>
-  <p>Le signe dépend de la taille : regarde le 1er chiffre <b>après</b> avoir complété à 2, 4 ou 8 chiffres.</p></div>
-
-  <div class="why">
-    <p>C = dépassement si on lit les nombres comme <b>non signés</b> (0 à FF).</p>
-    <p>V = dépassement si on les lit comme <b>signés</b> (−128 à +127).</p>
-    <p>Les deux sont indépendants : tu peux avoir C=1 V=0, C=0 V=1, les deux, ou aucun.</p>
-  </div>
-
-  <h2>Entraînement (correction automatique)</h2>
-  <div class="row"><button class="btn" id="genFl">Nouvelle addition</button></div>
-  <div class="card" id="flBox"></div>
-</section>
-
-<!-- ================= ③ VALIDE ================= -->
-<section id="valid">
-  <div class="kicker">Type ③ · 4 points</div>
-  <h1>Instruction <em>valide ?</em></h1>
-  <p class="lead">Réponse : « Oui » ou « Non ». La réponse est sur la carte EASy68K donnée en annexe.</p>
-
-  <h2>Lire la carte en 3 regards</h2>
-  <ol class="steps">
-    <li>Trouve la ligne de l'instruction (colonne Opcode)<small>Ex : ADDQ, MOVEA, TST…</small></li>
-    <li>Colonne Size : la taille est-elle dans la liste ?<small><code>BWL</code> = tout · <code>WL</code> = pas de .B · <code>L</code> = .L seulement · <code>W</code> = .W seulement</small></li>
-    <li>Colonnes Effective Address : chaque opérande a-t-il le droit d'être là ?<small><code>s</code> = autorisé en source · <code>d</code> = en destination · <code>e</code> = les deux · <code>-</code> = interdit</small></li>
-  </ol>
-  <p>Regarde aussi la colonne Operand : <code>#n,d</code> veut dire « la source doit être une valeur immédiate ».</p>
-
-  <h2>Les interdits qui tombent à l'exam</h2>
-  <div class="tw"><table>
-    <tr><th>Règle</th><th>Exemple invalide</th></tr>
-    <tr><td><b>A</b> (MOVEA, ADDA, SUBA, CMPA) : jamais .B, destination = An</td><td><code>MOVEA.B #5,A0</code> · <code>ADDA.L #8,D1</code></td></tr>
-    <tr><td>MOVE ne peut pas écrire dans An (→ MOVEA)</td><td><code>MOVE.L D0,A1</code></td></tr>
-    <tr><td><b>Q</b> (ADDQ, SUBQ) : source = <code>#1</code> à <code>#8</code></td><td><code>ADDQ.L D0,D1</code> · <code>ADDQ.L #9,D0</code></td></tr>
-    <tr><td>MOVEQ : .L seulement, #−128..127, destination Dn</td><td><code>MOVEQ.L #200,D0</code></td></tr>
-    <tr><td>Une valeur immédiate n'est jamais destination</td><td><code>MOVE.W D0,#4</code></td></tr>
-    <tr><td><code>(An)-</code> et <code>+(An)</code> n'existent pas</td><td><code>TST.L (A0)-</code></td></tr>
-    <tr><td>ADD/SUB/AND/OR : un des deux doit être Dn</td><td><code>ADD.B (A0),(A1)</code></td></tr>
-    <tr><td>CMP : destination = Dn</td><td><code>CMP.L D0,#5</code></td></tr>
-    <tr><td>CLR, TST, NEG, NOT : pas sur An</td><td><code>CLR.L A0</code></td></tr>
-    <tr><td>SWAP, EXT, DBRA : Dn uniquement</td><td><code>SWAP A0</code> · <code>DBRA A0,loop</code></td></tr>
-    <tr><td>EXT : .W ou .L (pas .B)</td><td><code>EXT.B D0</code></td></tr>
-    <tr><td>Rotations/décalages : <code>#1</code> à <code>#8</code></td><td><code>ROL.L #9,D0</code></td></tr>
-    <tr><td>LEA : destination An</td><td><code>LEA (A0),D0</code></td></tr>
-    <tr><td>MULU/MULS/DIVU/DIVS : .W seulement</td><td><code>MULU.L D0,D1</code></td></tr>
-    <tr><td><code>d(PC)</code> : jamais en destination</td><td><code>MOVE.W D0,4(PC)</code></td></tr>
-  </table></div>
-
-  <h2>Questions de cours (déjà tombées)</h2>
-  <div class="tw"><table>
-    <tr><th>Question</th><th>Réponse</th></tr>
-    <tr><td>Empiler D0 sur 32 bits ?</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
-    <tr><td>Dépiler A1, A2, A3, A4 sur 32 bits ?</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
-    <tr><td>Appeler un sous-programme ?</td><td><code>BSR</code> (ou <code>JSR</code>)</td></tr>
-    <tr><td>Registre = adresse de la prochaine instruction ?</td><td><code>PC</code></td></tr>
-    <tr><td>Taille en bits d'une opération .W ?</td><td>16 bits</td></tr>
-    <tr><td>Les cinq flags du CCR ?</td><td>X, N, Z, V, C</td></tr>
-  </table></div>
-  <p>Probables aussi :</p>
-  <ul class="l">
-    <li>Pointeur de pile ? → <b>A7</b> (SSP en superviseur, USP en utilisateur).</li>
-    <li>Retour de sous-programme ? → <b>RTS</b>.</li>
-    <li>Empiler plusieurs registres ? → <code>MOVEM.L D1-D3/A4,-(A7)</code>.</li>
-    <li>Taille du bus d'adresse ? → 24 bits (16 Mio). Bus de données → 16 bits.</li>
-    <li>Une instruction est à une adresse… → <b>paire</b>.</li>
-  </ul>
-
-  <h2>« Trouve les 2 erreurs » (Contrôle 24/25)</h2>
-<pre id="pErr"></pre>
-  <ul class="l">
-    <li>Ligne 6 : <code>jmp</code> ne sauvegarde pas l'adresse de retour → le <code>rts</code> plante. → <code>jsr Eleven</code> (ou <code>bsr</code>).</li>
-    <li>Ligne 9 : <code>11</code> sans # = lire la mémoire à l'adresse 11. → <code>cmp.l #11,d1</code>.</li>
-  </ul>
-  <div class="tip"><p>Les erreurs à chercher en priorité :</p>
-    <p>un <code>#</code> oublié · <code>jmp/bra</code> au lieu de <code>jsr/bsr</code> · mauvais Bcc (signé/non signé, &lt; au lieu de ≤) · un registre pas restauré · un <code>rts</code> manquant · une taille interdite.</p></div>
-
-  <h2>Quiz (25 instructions)</h2>
-  <div class="row"><button class="btn g" id="rstV">Mélanger / recommencer</button> <span id="vScore" class="mono"></span></div>
-  <div id="vList"></div>
-</section>
-
-<!-- ================= ④ PROGRAMME ================= -->
-<section id="trace">
-  <div class="kicker">Type ④ · 3 à 6 points</div>
-  <h1>Suivre <em>un programme</em></h1>
-  <p class="lead">Consigne type : « Valeur de D0 à la fin du programme ». Tu joues le processeur.</p>
-
-  <h2>La méthode</h2>
-  <ol class="steps">
-    <li>Fais un tableau au brouillon<small>Une colonne par registre utilisé + une colonne « flags ».</small></li>
-    <li>Exécute ligne par ligne<small>Mets à jour le registre ET les flags si l'instruction les change.</small></li>
-    <li>Sur un Bcc : regarde les flags de la dernière instruction qui les a changés<small>Les branchements (BRA, BNE…) et MOVEA ne changent pas les flags.</small></li>
-    <li>Une boucle : ne la déroule pas, compte les tours<small>Voir les 2 modèles ci-dessous.</small></li>
-    <li>Réponds sur 32 bits en hexa<small><code>$00000789</code>, pas <code>789</code>.</small></li>
-  </ol>
-
-  <h2>Lire un test + branchement</h2>
-  <div class="tw"><table>
-    <tr><th>Code</th><th>Saute si…</th></tr>
-    <tr><td><code>tst.b d1</code> / <code>beq</code></td><td>D1.B = 0 (seulement l'octet du bas !)</td></tr>
-    <tr><td><code>tst.b d1</code> / <code>bne</code></td><td>D1.B ≠ 0</td></tr>
-    <tr><td><code>tst.b d1</code> / <code>bmi</code></td><td>D1.B négatif (1er chiffre hexa ≥ 8)</td></tr>
-    <tr><td><code>tst.b d1</code> / <code>bpl</code></td><td>D1.B ≥ 0</td></tr>
-    <tr><td><code>cmp.b #$61,d1</code> / <code>blt</code></td><td><b>D1 &lt; $61</b> (on lit à l'envers : destination ? source)</td></tr>
-    <tr><td><code>cmp.l d0,d1</code> / <code>bgt</code></td><td>D1 &gt; D0, signé</td></tr>
-    <tr><td><code>cmp.l d0,d1</code> / <code>bhi</code></td><td>D1 &gt; D0, non signé</td></tr>
-  </table></div>
-  <div class="tip">
-    <p><b>cmp X,Y</b> se lit « <b>Y</b> comparé à <b>X</b> ».</p>
-    <p>Signé : GT GE LT LE. Non signé : HI HS LO LS (pense « Higher / Lower »).</p>
-    <p>Adresses = toujours non signé → BHI / BLO.</p>
-  </div>
-
-  <h2>Compter les tours de boucle</h2>
-  <div class="grid2">
-    <div class="card"><b>subq + bne</b>
-<pre><span class="mn">move.l</span>  <span class="nb">#n</span>,<span class="rg">d0</span>
-<span class="lb">loop</span> <span class="cm">; corps</span>
-     <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-     <span class="mn">bne</span>     loop</pre>
-      <ul class="l"><li><b>n</b> tours.</li><li>À la fin D0 = <b>0</b>.</li></ul>
-    </div>
-    <div class="card"><b>dbra</b>
-<pre><span class="mn">move.w</span>  <span class="nb">#n</span>,<span class="rg">d7</span>
-<span class="lb">loop</span> <span class="cm">; corps</span>
-     <span class="mn">dbra</span>    <span class="rg">d7</span>,loop</pre>
-      <ul class="l"><li><b>n + 1</b> tours.</li><li>À la fin D7.W = <b>$FFFF</b> (−1).</li><li>Le haut de D7 ne bouge pas.</li></ul>
-    </div>
-  </div>
-
-  <h2>Les 4 pièges de boucle déjà tombés</h2>
-  <div class="trap">
-    <p><b>La taille du subq compte, pas celle du move.</b></p>
-    <p><code>move.l #260,d0</code> + <code>subq.b #1,d0</code> : 260 = $104 → on ne compte que l'octet $04 → <b>4 tours</b>.</p>
-    <p><code>move.l #128,d0</code> + <code>subi.b #$10,d0</code> : $80 / $10 → <b>8 tours</b>.</p>
-  </div>
-  <div class="trap">
-    <p><b>On enlève 2 à chaque tour → tours = valeur / 2.</b></p>
-    <p><code>move.l #$88664422,d0</code> + <code>subq.w #2,d0</code> : seul $4422 compte → $4422 / 2 = <b>$2211 tours</b>.</p>
-    <p>Diviser par 2 en hexa : divise chaque chiffre (si pair) : 4422 → 2211.</p>
-  </div>
-  <div class="trap">
-    <p><b>DBRA ne regarde que les 16 bits du bas.</b></p>
-    <p><code>move.l #$99999999,d0</code> + <code>dbra d0</code> : $9999 + 1 = <b>$999A tours</b>.</p>
-    <p><code>move.l #$4422,d0</code> + dbra : <b>$4423</b>. <code>move.w #$AF,d7</code> + dbra : <b>$B0</b>.</p>
-  </div>
-  <div class="trap">
-    <p><b>cmp.w / tst.b : seulement la partie basse, et en signé.</b></p>
-    <p><code>d7 = $52A59382</code>, <code>cmp.w #$7000,d7</code> : D7.W = $9382 est <b>négatif</b> → pas plus grand que $7000 → bgt non pris.</p>
-    <p><code>d7 = $11224488</code>, <code>tst.b d7</code> : $88 est négatif → bmi pris.</p>
-  </div>
-
-  <h2>Chaîne de rotations (Contrôles Ex4/Ex5)</h2>
-  <p>Écris la valeur après <b>chaque</b> ligne, chiffre par chiffre (onglet ⑤ pour l'effet de chaque instruction).</p>
-<pre><span class="mn">move.l</span>  <span class="nb">#$12345678</span>,<span class="rg">d4</span>
-<span class="mn">ror.w</span>   <span class="nb">#4</span>,<span class="rg">d4</span>     <span class="cm">; $12348567</span>
-<span class="mn">ror.l</span>   <span class="nb">#8</span>,<span class="rg">d4</span>     <span class="cm">; $67123485</span>
-<span class="mn">swap</span>    <span class="rg">d4</span>        <span class="cm">; $34856712</span>
-<span class="mn">rol.b</span>   <span class="nb">#4</span>,<span class="rg">d4</span>     <span class="cm">; $34856721</span>
-<span class="mn">ror.l</span>   <span class="nb">#8</span>,<span class="rg">d4</span>     <span class="cm">; $21348567  ← réponse</span></pre>
-<pre><span class="mn">move.l</span>  <span class="rg">d7</span>,<span class="rg">d4</span>     <span class="cm">; $11224488</span>
-<span class="mn">ror.l</span>   <span class="nb">#8</span>,<span class="rg">d4</span>     <span class="cm">; $88112244</span>
-<span class="mn">ror.w</span>   <span class="nb">#4</span>,<span class="rg">d4</span>     <span class="cm">; $88114224</span>
-<span class="mn">rol.l</span>   <span class="nb">#8</span>,<span class="rg">d4</span>     <span class="cm">; $11422488</span>
-<span class="mn">ror.w</span>   <span class="nb">#8</span>,<span class="rg">d4</span>     <span class="cm">; $11428824</span>
-<span class="mn">rol.b</span>   <span class="nb">#4</span>,<span class="rg">d4</span>     <span class="cm">; $11428842</span>
-<span class="mn">swap</span>    <span class="rg">d4</span>        <span class="cm">; $88421142  ← réponse</span></pre>
-  <div class="card" id="chainBox"></div>
-
-  <h2>Annale Contrôle 26/27 Ex4 décortiquée</h2>
-<pre id="pCtrl"></pre>
-  <div class="tw"><table>
-    <tr><th>D1 (déc.)</th><th>Chemin</th><th>D0</th></tr>
-    <tr><td>0</td><td>tst → Z=1, pas de saut → $123, rol.b #4 : octet $23 → $32</td><td><code>$00000132</code></td></tr>
-    <tr><td>−5</td><td>≠0 → next1 → N=1 (flags du tst toujours là) → next3</td><td><code>$00000ABC</code></td></tr>
-    <tr><td>18</td><td>positif, 18 &lt; 97 ($61) → next2</td><td><code>$00000789</code></td></tr>
-    <tr><td>96</td><td>96 &lt; 97 → next2 (piège : $60 juste en dessous)</td><td><code>$00000789</code></td></tr>
-    <tr><td>≥ 97</td><td>$456 puis boucle subq/bne jusqu'à 0</td><td><code>$00000000</code></td></tr>
-  </table></div>
-  <div class="card">
-    <b>Entraîne-toi :</b> D1 = <span class="mono" id="tD1"></span> (base 10). D0 final ?
-    <div class="row">$ <input class="hx" id="tIn" placeholder="00000789"><button class="btn" id="tChk">Vérifier</button><button class="btn g" id="tNew">Autre valeur</button></div>
-    <div class="res" id="tRes"></div>
-  </div>
-
-  <h2>Annale Partiel 25/26 Ex3 décortiquée</h2>
-<pre id="pPart"></pre>
-  <ul class="l">
-    <li>D7 = 127. cmpi #128 : 127 &lt; 128 → blt saute → D1 reste <code>$00000001</code>.</li>
-    <li>loop2 : D0.B = 20 → 20 tours de subi/bne → D2 = 20 = <code>$00000014</code>.</li>
-    <li>D7 = 127 + $10 = 143.</li>
-    <li>dbra → 143 + 1 = 144 tours → D3 = 144 = <code>$00000090</code>.</li>
-  </ul>
-  <div class="card" id="pVar"></div>
-  <p>Les 3 autres programmes (Contrôles 24/25, 25/26, Partiel 24/25) sont décortiqués dans l'onglet Annales.</p>
-</section>
-
-<!-- ================= ⑤ ROT ================= -->
-<section id="rot">
-  <div class="kicker">Type ⑤ · 2 points</div>
-  <h1><em>SWAP</em>, ROL, ROR</h1>
-  <p class="lead">Consigne type : « Avec SWAP, ROR, ROL uniquement, passer de $12345678 à $67581234 en ≤ 3 lignes. »</p>
-
-  <h2>Ce que fait chaque instruction (en chiffres hexa)</h2>
-  <div class="tw"><table>
-    <tr><th>Instruction</th><th>Effet</th><th>$12345678 devient</th></tr>
-    <tr><td><code>swap d1</code></td><td>échange les 2 moitiés (4 chiffres ↔ 4 chiffres)</td><td><code>$56781234</code></td></tr>
-    <tr><td><code>rol.l #4,d1</code></td><td>tous les chiffres d'un cran à gauche (en boucle)</td><td><code>$23456781</code></td></tr>
-    <tr><td><code>ror.l #4,d1</code></td><td>tous d'un cran à droite</td><td><code>$81234567</code></td></tr>
-    <tr><td><code>rol.l #8,d1</code></td><td>2 crans à gauche</td><td><code>$34567812</code></td></tr>
-    <tr><td><code>rol.w #4,d1</code></td><td>seulement les 4 chiffres de droite tournent</td><td><code>$1234</code><b>6785</b></td></tr>
-    <tr><td><code>rol.w #8,d1</code></td><td>échange les 2 octets du bas</td><td><code>$1234</code><b>7856</b></td></tr>
-    <tr><td><code>rol.b #4,d1</code></td><td>échange les 2 derniers chiffres (= ror.b #4)</td><td><code>$123456</code><b>87</b></td></tr>
-  </table></div>
-  <div class="tip">
-    <p>#4 = 1 chiffre hexa. #8 = 2 chiffres. #16 n'existe pas (max #8) → c'est SWAP.</p>
-    <p>.B touche 2 chiffres, .W touche 4 chiffres, .L touche les 8.</p>
-  </div>
-
-  <h2>La méthode</h2>
-  <ol class="steps">
-    <li>Écris départ et arrivée en séparant en 2 moitiés<small><code>1234 5678</code> → <code>6758 1234</code></small></li>
-    <li>Les moitiés ont changé de place ? → un SWAP (souvent à la fin)<small>Ici 1234 passe à droite : SWAP final. Avant le SWAP il faut donc <code>1234 6758</code>.</small></li>
-    <li>Transforme la moitié basse avec .W / .B<small>5678 → rol.w #4 → 6785 → rol.b #4 → 6758 ✓</small></li>
-  </ol>
-<pre><span class="mn">rol.w</span>  <span class="nb">#4</span>,<span class="rg">d1</span>   <span class="cm">; $12346785</span>
-<span class="mn">rol.b</span>  <span class="nb">#4</span>,<span class="rg">d1</span>   <span class="cm">; $12346758</span>
-<span class="mn">swap</span>   <span class="rg">d1</span>      <span class="cm">; $67581234</span></pre>
-
-  <h3>Partiel 24/25 : $AABBCCDD → $DACDABBC</h3>
-  <ol class="steps">
-    <li>Moitiés : <code>AABB CCDD</code> → <code>DACD ABBC</code><small>Pas une simple permutation de moitiés : les chiffres ont glissé. Essaie rol.l #4 : <code>ABBC CDDA</code>.</small></li>
-    <li>On voit <code>ABBC</code> qui doit finir à droite → SWAP final<small>Avant le SWAP il faut <code>ABBC DACD</code>.</small></li>
-    <li>Moitié basse <code>CDDA</code> → <code>DACD</code> : échange des 2 octets = rol.w #8</li>
-  </ol>
-<pre><span class="mn">rol.l</span>  <span class="nb">#4</span>,<span class="rg">d1</span>   <span class="cm">; $ABBCCDDA</span>
-<span class="mn">rol.w</span>  <span class="nb">#8</span>,<span class="rg">d1</span>   <span class="cm">; $ABBCDACD   (ou ror.w #8)</span>
-<span class="mn">swap</span>   <span class="rg">d1</span>      <span class="cm">; $DACDABBC</span></pre>
-  <div class="tip"><p>Si les chiffres d'une moitié ne sont pas « entiers » dans l'autre moitié, commence par un <code>rol.l</code>/<code>ror.l</code> #4 ou #8 sur tout le registre.</p></div>
-
-  <h2>Défi : clique les instructions</h2>
-  <div class="card">
-    <div>Départ : <span class="nib" id="rStart"></span></div>
-    <div style="margin-top:8px">Objectif : <span class="nib" id="rGoal"></span></div>
-    <div style="margin-top:8px">Actuel : <span class="nib" id="rCur"></span></div>
-    <div class="row opb" id="rOps"></div>
-    <pre id="rSeq" style="min-height:40px"></pre>
-    <div class="row"><button class="btn g" id="rUndo">Annuler</button><button class="btn g" id="rSol">Solution</button><button class="btn" id="rNew">Nouveau défi</button></div>
-    <div class="res" id="rRes"></div>
-  </div>
-</section>
-
-<!-- ================= ⑥ CODE ================= -->
-<section id="code">
-  <div class="kicker">Type ⑥ · 9 points sur 20</div>
-  <h1>Écrire <em>un sous-programme</em></h1>
-  <p class="lead">C'est presque la moitié de la note. Bonne nouvelle : c'est toujours le même squelette.</p>
-
-  <h2>Le squelette (à recracher à chaque fois)</h2>
-<pre><span class="lb">NomSP</span>   <span class="mn">movem.l</span> <span class="rg">d0/a1/a2</span>,-(<span class="rg">a7</span>)  <span class="cm">; 1. sauvegarde TOUT ce que je vais modifier</span>
-
-<span class="lb">\loop</span>   <span class="cm">; ...                   ; 2. le travail</span>
-        <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bne</span>     \loop
-
-        <span class="mn">movem.l</span> (<span class="rg">a7</span>)+,<span class="rg">d0/a1/a2</span>  <span class="cm">; 3. restaure (même liste)</span>
-        <span class="mn">rts</span>                     <span class="cm">; 4. retour</span></pre>
-  <ul class="l">
-    <li>« Aucun registre modifié en sortie » = sauvegarder chaque registre que tu touches.</li>
-    <li>Ça compte aussi les entrées que tu fais avancer (A1, A2 avec <code>(An)+</code>) et le compteur D0.</li>
-    <li>Un seul registre ? <code>move.l d0,-(a7)</code> … <code>move.l (a7)+,d0</code> (pareil que movem, pour un seul registre).</li>
-    <li>Sauf le registre de <b>sortie</b> (le résultat), lui on ne le restaure pas !</li>
-    <li>Étiquettes locales <code>\loop</code>, <code>\quit</code> : propres au sous-programme, réutilisables ailleurs.</li>
-    <li>Compte tes lignes : la limite (9, 11…) inclut le RTS mais pas les étiquettes seules.</li>
-  </ul>
-
-  <h2>Les 4 briques à connaître</h2>
-  <h3>Brique 1 — Répéter D0 fois (D0 ≠ 0)</h3>
-<pre><span class="lb">\loop</span>   <span class="cm">; corps</span>
-        <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bne</span>     \loop</pre>
-  <div class="trap"><p>D0.L est sur 32 bits → <b>pas de DBRA</b> (il ne compte que sur 16 bits).</p></div>
-
-  <h3>Brique 2 — Si D0 peut être nul : tester avant</h3>
-<pre>        <span class="mn">tst.l</span>   <span class="rg">d0</span>
-        <span class="mn">beq</span>     \quit       <span class="cm">; rien à faire</span></pre>
-
-  <h3>Brique 3 — Parcourir de la fin vers le début</h3>
-<pre>        <span class="mn">adda.l</span>  <span class="rg">d0</span>,<span class="rg">a1</span>       <span class="cm">; a1 pointe juste APRÈS le dernier octet</span>
-<span class="lb">\loop</span>   <span class="mn">move.b</span>  -(<span class="rg">a1</span>),...    <span class="cm">; -(a1) recule puis lit : 1er tour = dernier octet</span></pre>
-
-  <h3>Brique 4 — Choisir selon une comparaison d'adresses</h3>
-<pre>        <span class="mn">cmpa.l</span>  <span class="rg">a1</span>,<span class="rg">a2</span>       <span class="cm">; compare a2 à a1</span>
-        <span class="mn">beq</span>     \quit       <span class="cm">; a2 = a1</span>
-        <span class="mn">blo</span>     \inc        <span class="cm">; a2 &lt; a1 (non signé, ce sont des adresses)</span>
-        <span class="cm">; sinon a2 &gt; a1</span></pre>
-
-  <h2>L'annale du partiel — CopyInc / CopyDec / Copy</h2>
-  <p>Entrées : A1 = source, A2 = destination, D0.L = nombre d'octets.</p>
-
-  <h3>CopyInc (≤ 9 lignes)</h3>
-<pre><span class="lb">CopyInc</span> <span class="mn">movem.l</span> <span class="rg">d0/a1/a2</span>,-(<span class="rg">a7</span>)  <span class="cm">; je vais modifier d0, a1, a2</span>
-<span class="lb">\loop</span>   <span class="mn">move.b</span>  (<span class="rg">a1</span>)+,(<span class="rg">a2</span>)+     <span class="cm">; copie 1 octet et avance les 2</span>
-        <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>           <span class="cm">; un de moins</span>
-        <span class="mn">bne</span>     \loop            <span class="cm">; tant qu'il en reste</span>
-        <span class="mn">movem.l</span> (<span class="rg">a7</span>)+,<span class="rg">d0/a1/a2</span>
-        <span class="mn">rts</span></pre>
-
-  <h3>CopyDec (≤ 11 lignes)</h3>
-<pre><span class="lb">CopyDec</span> <span class="mn">move.l</span>  <span class="rg">d0</span>,-(<span class="rg">a7</span>)        <span class="cm">; sauvegarde d0 (a1/a2 reviendront tout seuls)</span>
-        <span class="mn">adda.l</span>  <span class="rg">d0</span>,<span class="rg">a1</span>           <span class="cm">; fin de la source</span>
-        <span class="mn">adda.l</span>  <span class="rg">d0</span>,<span class="rg">a2</span>           <span class="cm">; fin de la destination</span>
-<span class="lb">\loop</span>   <span class="mn">move.b</span>  -(<span class="rg">a1</span>),-(<span class="rg">a2</span>)     <span class="cm">; recule et copie</span>
-        <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bne</span>     \loop
-        <span class="mn">move.l</span>  (<span class="rg">a7</span>)+,<span class="rg">d0</span>
-        <span class="mn">rts</span></pre>
-  <div class="tip"><p>Astuce du corrigé : A1 et A2 avancent de +D0 puis reculent de −D0 → ils retrouvent leur valeur. Pas besoin de les sauvegarder.</p>
-  <p>Si tu as un doute : <code>movem.l d0/a1/a2</code> comme dans CopyInc, c'est juste aussi.</p></div>
-
-  <h3>Copy (≤ 11 lignes)</h3>
-<pre><span class="lb">Copy</span>    <span class="mn">tst.l</span>   <span class="rg">d0</span>               <span class="cm">; D0 = 0 ?</span>
-        <span class="mn">beq</span>     \quit            <span class="cm">; → rien à copier</span>
-        <span class="mn">cmpa.l</span>  <span class="rg">a1</span>,<span class="rg">a2</span>           <span class="cm">; compare dest (a2) à source (a1)</span>
-        <span class="mn">beq</span>     \quit            <span class="cm">; égales → rien</span>
-        <span class="mn">blo</span>     \inc             <span class="cm">; dest &lt; source → CopyInc</span>
-<span class="lb">\dec</span>    <span class="mn">jsr</span>     CopyDec          <span class="cm">; dest &gt; source → CopyDec</span>
-        <span class="mn">rts</span>
-<span class="lb">\inc</span>    <span class="mn">jsr</span>     CopyInc
-<span class="lb">\quit</span>   <span class="mn">rts</span></pre>
-  <div class="why"><p>Pourquoi 2 sens ? Si les zones se chevauchent et que la destination est après la source, copier depuis le début écraserait des octets pas encore lus. En partant de la fin, plus de problème.</p></div>
-
-  <h2>Texte à trous — CopyInc / CopyDec / Copy</h2>
-  <p class="lead">Remplis, puis « Vérifier ». Refais-le jusqu'à 100 %.</p>
-<pre id="holes"></pre>
-  <div class="row"><button class="btn" id="hChk">Vérifier</button><button class="btn g" id="hRst">Vider</button><button class="btn g" id="hSol">Afficher les réponses</button> <span id="hScore" class="mono"></span></div>
-
-  <h2>L'annale du partiel 24/25 — IsLower / ToUpperChar / ToUpperString</h2>
-  <p>Chaînes terminées par 0. Seul le registre de <b>sortie</b> peut être modifié.</p>
-  <div class="tip">
-    <p>Un caractère entre guillemets = son code ASCII : <code>#'a'</code> = $61, <code>#'z'</code> = $7A, <code>#'A'</code> = $41.</p>
-    <p>Minuscule → majuscule : on retire 32 → <code>addi.b #'A'-'a',d1</code> (ou <code>subi.b #32,d1</code>).</p>
-  </div>
-
-  <h3>IsLower (≤ 12 lignes) — D1.B minuscule ? → D0.L = 1 ou 0</h3>
-<pre><span class="lb">IsLower</span> <span class="mn">cmp.b</span>   <span class="nb">#'a'</span>,<span class="rg">d1</span>         <span class="cm">; d1 &lt; 'a' ?</span>
-        <span class="mn">blo</span>     \false
-        <span class="mn">cmp.b</span>   <span class="nb">#'z'</span>,<span class="rg">d1</span>         <span class="cm">; d1 &gt; 'z' ?</span>
-        <span class="mn">bhi</span>     \false
-<span class="lb">\true</span>   <span class="mn">moveq.l</span> <span class="nb">#1</span>,<span class="rg">d0</span>           <span class="cm">; entre 'a' et 'z'</span>
-        <span class="mn">rts</span>
-<span class="lb">\false</span>  <span class="mn">moveq.l</span> <span class="nb">#0</span>,<span class="rg">d0</span>
-        <span class="mn">rts</span></pre>
-  <ul class="l"><li>Modèle « est dans l'intervalle [a ; b] » : 2 cmp, 2 sauts vers \false.</li><li>Codes ASCII = non signés → BLO / BHI.</li><li>D0 = sortie → pas sauvegardé.</li></ul>
-
-  <h3>ToUpperChar (≤ 11 lignes) — utilise IsLower</h3>
-<pre><span class="lb">ToUpperChar</span> <span class="mn">move.l</span> <span class="rg">d0</span>,-(<span class="rg">a7</span>)     <span class="cm">; IsLower va écraser d0 → sauvegarde</span>
-        <span class="mn">jsr</span>     IsLower
-        <span class="mn">tst.l</span>   <span class="rg">d0</span>               <span class="cm">; minuscule ?</span>
-        <span class="mn">beq</span>     \quit            <span class="cm">; non → on ne touche pas</span>
-        <span class="mn">addi.b</span>  <span class="nb">#'A'-'a'</span>,<span class="rg">d1</span>     <span class="cm">; oui → majuscule</span>
-<span class="lb">\quit</span>   <span class="mn">move.l</span>  (<span class="rg">a7</span>)+,<span class="rg">d0</span>
-        <span class="mn">rts</span></pre>
-  <div class="trap"><p>Appeler un sous-programme qui renvoie dans D0 = <b>D0 modifié</b>. Si D0 n'est pas ta sortie, sauvegarde-le avant le <code>jsr</code>.</p></div>
-
-  <h3>ToUpperString (≤ 11 lignes) — utilise ToUpperChar</h3>
-<pre><span class="lb">ToUpperString</span> <span class="mn">movem.l</span> <span class="rg">d1/a0</span>,-(<span class="rg">a7</span>)
-<span class="lb">\loop</span>   <span class="mn">move.b</span>  (<span class="rg">a0</span>),<span class="rg">d1</span>          <span class="cm">; lit le caractère</span>
-        <span class="mn">jsr</span>     ToUpperChar      <span class="cm">; le convertit (dans d1)</span>
-        <span class="mn">move.b</span>  <span class="rg">d1</span>,(<span class="rg">a0</span>)+         <span class="cm">; le réécrit et avance — met Z à 1 si d1 = 0</span>
-        <span class="mn">bne</span>     \loop            <span class="cm">; tant que ce n'était pas le 0 final</span>
-<span class="lb">\quit</span>   <span class="mn">movem.l</span> (<span class="rg">a7</span>)+,<span class="rg">d1/a0</span>
-        <span class="mn">rts</span></pre>
-  <div class="why"><p>Astuce : <code>move</code> vers Dn ou mémoire met à jour N et Z. Donc <code>move.b d1,(a0)+</code> suivi de <code>bne</code> teste directement si on vient d'écrire le 0 final. Pas besoin de <code>tst</code>.</p>
-  <p>Version sans astuce (plus longue mais sûre) : <code>tst.b (a0)</code> / <code>beq \quit</code> en début de boucle.</p></div>
-
-  <h2>Texte à trous — IsLower / ToUpperChar / ToUpperString</h2>
-<pre id="holes2"></pre>
-  <div class="row"><button class="btn" id="hChk2">Vérifier</button><button class="btn g" id="hRst2">Vider</button><button class="btn g" id="hSol2">Afficher les réponses</button> <span id="hScore2" class="mono"></span></div>
-
-  <h2>Autres sous-programmes classiques (même squelette)</h2>
-  <details><summary>StrLen — longueur d'une chaîne terminée par 0 (A0 → D0)</summary>
-<pre><span class="lb">StrLen</span>  <span class="mn">move.l</span>  <span class="rg">a0</span>,-(<span class="rg">a7</span>)        <span class="cm">; a0 va avancer → sauvegarde</span>
-        <span class="mn">clr.l</span>   <span class="rg">d0</span>               <span class="cm">; d0 = résultat → PAS sauvegardé</span>
-<span class="lb">\loop</span>   <span class="mn">tst.b</span>   (<span class="rg">a0</span>)+            <span class="cm">; octet nul ? (et avance)</span>
-        <span class="mn">beq</span>     \quit
-        <span class="mn">addq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bra</span>     \loop
-<span class="lb">\quit</span>   <span class="mn">movea.l</span> (<span class="rg">a7</span>)+,<span class="rg">a0</span>
-        <span class="mn">rts</span></pre></details>
-  <details><summary>CharCount — compter un caractère D1.B dans la chaîne A0 (→ D0)</summary>
-<pre><span class="lb">CharCount</span> <span class="mn">move.l</span> <span class="rg">a0</span>,-(<span class="rg">a7</span>)
-        <span class="mn">clr.l</span>   <span class="rg">d0</span>
-<span class="lb">\loop</span>   <span class="mn">tst.b</span>   (<span class="rg">a0</span>)             <span class="cm">; fin de chaîne ?</span>
-        <span class="mn">beq</span>     \quit
-        <span class="mn">cmp.b</span>   (<span class="rg">a0</span>)+,<span class="rg">d1</span>         <span class="cm">; caractère = d1 ? (et avance)</span>
-        <span class="mn">bne</span>     \loop
-        <span class="mn">addq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bra</span>     \loop
-<span class="lb">\quit</span>   <span class="mn">movea.l</span> (<span class="rg">a7</span>)+,<span class="rg">a0</span>
-        <span class="mn">rts</span></pre></details>
-  <details><summary>Fill — remplir D0 octets à partir de A0 avec D1.B (D0 ≠ 0)</summary>
-<pre><span class="lb">Fill</span>    <span class="mn">movem.l</span> <span class="rg">d0/a0</span>,-(<span class="rg">a7</span>)
-<span class="lb">\loop</span>   <span class="mn">move.b</span>  <span class="rg">d1</span>,(<span class="rg">a0</span>)+
-        <span class="mn">subq.l</span>  <span class="nb">#1</span>,<span class="rg">d0</span>
-        <span class="mn">bne</span>     \loop
-        <span class="mn">movem.l</span> (<span class="rg">a7</span>)+,<span class="rg">d0/a0</span>
-        <span class="mn">rts</span></pre></details>
-  <details><summary>GetMin — plus petite valeur signée entre D1 et D2 (→ D0), du cours</summary>
-<pre><span class="lb">GetMin</span>  <span class="mn">cmp.l</span>   <span class="rg">d1</span>,<span class="rg">d2</span>           <span class="cm">; compare d2 à d1</span>
-        <span class="mn">ble</span>     \d2min           <span class="cm">; d2 ≤ d1 (signé)</span>
-        <span class="mn">move.l</span>  <span class="rg">d1</span>,<span class="rg">d0</span>
-        <span class="mn">rts</span>
-<span class="lb">\d2min</span>  <span class="mn">move.l</span>  <span class="rg">d2</span>,<span class="rg">d0</span>
-        <span class="mn">rts</span></pre></details>
-
-  <h2>Checklist avant de rendre ton code</h2>
-  <ul class="l">
-    <li>Chaque registre modifié (sauf la sortie) est sauvegardé puis restauré ?</li>
-    <li>Même liste dans le movem du début et de la fin ?</li>
-    <li>La boucle s'arrête (compteur qui descend, ou test du 0) ?</li>
-    <li>Si D0 peut être nul : <code>tst</code> + <code>beq</code> avant la boucle ?</li>
-    <li>Comparaison d'adresses → BLO/BHI, pas BLT/BGT ?</li>
-    <li>Chaque chemin finit par un <code>rts</code> ?</li>
-    <li>Nombre de lignes ≤ limite ?</li>
-  </ul>
-</section>
-
-<!-- ================= ANNALES ================= -->
-<section id="ann">
-  <div class="kicker">Annales corrigées</div>
-  <h1>Les 5 sujets, <em>toutes les réponses</em></h1>
-  <p class="lead">Contrôle 26/27 · Partiel 25/26 · Contrôle 25/26 · Contrôle 24/25 · Partiel 24/25.</p>
-  <p class="lead">Fais le sujet au brouillon, puis ouvre chaque correction.</p>
-
-  <h2>Contrôle S3 2026/2027 (1 h) — corrigé</h2>
-  <div class="state" id="ctrlState2"></div>
-  <details><summary>Ex1 (6 pts) — tableau MOVE</summary>
-    <div class="tw"><table>
-      <tr><th>Instruction</th><th>Mémoire</th><th>Registre</th></tr>
-      <tr><td><code>MOVE.W $500C,(A2)+</code></td><td><code>$005010 D4 36 01 80 42 1A 2D 49</code></td><td>A2 = $00005012</td></tr>
-      <tr><td><code>MOVE.W #$5000,2(A1)</code></td><td><code>$005008 C9 10 50 00 D4 36 1F 88</code></td><td>Aucun changement</td></tr>
-      <tr><td><code>MOVE.B 5(A0),9(A1,D2.W)</code></td><td><code>$005008 C9 10 11 C8 D4 36 1F 21</code></td><td>Aucun changement</td></tr>
-      <tr><td><code>MOVE.L -8(A2),-8(A1,D1.L)</code></td><td><code>$005008 C9 10 C9 10 11 C8 1F 88</code></td><td>Aucun changement</td></tr>
-    </table></div>
-    <p>Détail des calculs : onglet ①.</p>
-  </details>
-  <details><summary>Ex2 (4 pts) — additions</summary>
-    <div class="tw"><table>
-      <tr><th></th><th>D0</th><th>N</th><th>Z</th><th>V</th><th>C</th></tr>
-      <tr><td><code>move.l #$60,d0 / add.b #$AA,d0</code></td><td><code>$0000000A</code></td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
-      <tr><td><code>move.l #$F000,d0 / add.w #$ABCD,d0</code></td><td><code>$00009BCD</code></td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
-      <tr><td><code>move.l #$F000,d0 / add.l #$ABCD,d0</code></td><td><code>$00019BCD</code></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-      <tr><td><code>move.l #$11223344,d0 / add.l #$77665544,d0</code></td><td><code>$88888888</code></td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
-    </table></div>
-  </details>
-  <details><summary>Ex3 (4 pts) — valide ?</summary>
-    <ul class="l">
-      <li><code>MOVEA.B #5,A0</code> → <b>Non</b> : MOVEA = WL (pas de .B).</li>
-      <li><code>ADDQ.L D0,D1</code> → <b>Non</b> : ADDQ veut <code>#1..#8</code> en source.</li>
-      <li><code>ADDA.L #8,D1</code> → <b>Non</b> : ADDA écrit dans un An, pas Dn.</li>
-      <li><code>TST.L (A0)-</code> → <b>Non</b> : le mode <code>(A0)-</code> n'existe pas.</li>
-    </ul>
-  </details>
-  <details><summary>Ex4 (6 pts) — programme</summary>
-    <ul class="l">
-      <li>D1 = 18 → <code>$00000789</code></li>
-      <li>D1 = −5 → <code>$00000ABC</code></li>
-      <li>D1 = 0 → <code>$00000132</code></li>
-      <li>D1 = 96 → <code>$00000789</code></li>
-    </ul>
-    <p>Chemins détaillés : onglet ④.</p>
-  </details>
-
-  <h2>Partiel S3 2025/2026 (1 h 30) — corrigé</h2>
-  <div class="state" id="partState"></div>
-  <details><summary>Ex1 (3 pts) — tableau MOVE</summary>
-    <div class="card"><p class="mono"><b>MOVE.L $5006,-(A2)</b></p>
-      <ul class="l"><li>Source $5006 (adresse) → <code>48 C0 C9 10</code>.</li><li>-(A2) : A2 = $5010 − 4 = $500C.</li><li><code>$005008 C9 10 11 C8 48 C0 C9 10</code> · A2 = $0000500C</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.W #5001,3(A1,D0.L)</b></p>
-      <ul class="l"><li>5001 décimal = <code>$1389</code>.</li><li>Dest : $5008 + 3 + (−1) = $500A.</li><li><code>$005008 C9 10 13 89 D4 36 1F 88</code> · Aucun changement</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.B -8(A2),9(A2,D1.W)</b></p>
-      <ul class="l"><li>Source $5010 − 8 = $5008 → <code>C9</code>.</li><li>D1.W = $FFF0 = −16. Dest : $5010 + 9 − 16 = $5009.</li><li><code>$005008 C9 C9 11 C8 D4 36 1F 88</code> · Aucun changement</li></ul></div>
-  </details>
-  <details><summary>Ex2 (3 pts) — additions</summary>
-    <ul class="l">
-      <li><code>$7A + $49</code> (8) → <code>$C3</code> · N=1 Z=0 V=1 C=0</li>
-      <li><code>$7AAA + $9444</code> (16) → <code>$0EEE</code> · N=0 Z=0 V=0 C=1</li>
-      <li><code>$A0A0A0A0 + $A0A0A0A0</code> (32) → <code>$41414140</code> · N=0 Z=0 V=1 C=1</li>
-    </ul>
-  </details>
-  <details><summary>Ex3 (3 pts) — programme</summary>
-    <p>D1 = <code>$00000001</code> · D2 = <code>$00000014</code> · D3 = <code>$00000090</code></p>
-    <p>Détail : onglet ④.</p>
-  </details>
-  <details><summary>Ex4 (2 pts) — SWAP/ROL</summary>
-<pre><span class="mn">rol.w</span>  <span class="nb">#4</span>,<span class="rg">d1</span>
-<span class="mn">rol.b</span>  <span class="nb">#4</span>,<span class="rg">d1</span>   <span class="cm">; ou ror.b #4,d1</span>
-<span class="mn">swap</span>   <span class="rg">d1</span></pre>
-  </details>
-  <details><summary>Ex5 (9 pts) — CopyInc, CopyDec, Copy</summary>
-    <p>Codes commentés ligne par ligne : onglet ⑥.</p>
-  </details>
-
-  <h2>Contrôle S3 2025/2026 (1 h) — corrigé</h2>
-  <div class="state" id="c25State"></div>
-  <details><summary>Ex1 (6 pts) — tableau MOVE</summary>
-    <div class="card"><p class="mono"><b>MOVE.L #$5006,-(A1)</b></p><ul class="l"><li># → valeur $00005006.</li><li>A1 = $5008 − 4 = $5004.</li><li><code>$005000 54 AF 18 B9 00 00 50 06</code> · A1 = $00005004</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.L $5006,2(A0)</b></p><ul class="l"><li>Sans # → lire en $5006 : <code>48 C0 C9 10</code>.</li><li>Dest $5000 + 2 = $5002.</li><li><code>$005000 54 AF 48 C0 C9 10 48 C0</code> · Aucun changement</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.W #52,(A0)+</b></p><ul class="l"><li>52 décimal = $0034.</li><li><code>$005000 00 34 18 B9 E7 21 48 C0</code> · A0 = $00005002</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.B -7(A1),2(A1,D0.L)</b></p><ul class="l"><li>Source $5008 − 7 = $5001 → <code>AF</code>.</li><li>D0.L = −5. Dest $5008 + 2 − 5 = $5005.</li><li><code>$005000 54 AF 18 B9 E7 AF 48 C0</code> · Aucun changement</li></ul></div>
-  </details>
-  <details><summary>Ex2 (4 pts) — additions</summary>
-    <ul class="l">
-      <li><code>$7F + $7F</code> (8) → <code>$FE</code> · N=1 Z=0 V=1 C=0</li>
-      <li><code>$7F + $80</code> (8) → <code>$FF</code> · N=1 Z=0 V=0 C=0</li>
-      <li><code>$007F + $0080</code> (16) → <code>$00FF</code> · N=0 Z=0 V=0 C=0</li>
-      <li><code>$A0101010 + $A0909090</code> (32) → <code>$40A0A0A0</code> · N=0 Z=0 V=1 C=1</li>
-    </ul>
-  </details>
-  <details><summary>Ex3 (4 pts) — questions de cours</summary>
-    <ul class="l">
-      <li>Empiler D0 sur 32 bits → <code>MOVE.L D0,-(A7)</code></li>
-      <li>Dépiler A1 à A4 → <code>MOVEM.L (A7)+,A1-A4</code></li>
-      <li>Appeler un sous-programme → <code>BSR</code> (ou <code>JSR</code>)</li>
-      <li>Adresse de la prochaine instruction → <code>PC</code></li>
-    </ul>
-  </details>
-  <details><summary>Ex4 (6 pts) — programme</summary>
-<pre id="pC25"></pre>
-    <ul class="l">
-      <li>D7.W = $9382 → négatif → pas &gt; $7000 → bgt non pris → <b>D1 = $00000002</b>.</li>
-      <li>260 = $104, subq.<b>b</b> → seul $04 compte → 4 tours → <b>D2 = $00000004</b>.</li>
-      <li>dbra sur D0.W = $9999 → $9999 + 1 tours → <b>D3 = $0000999A</b>.</li>
-      <li>Rotations (voir onglet ④) → <b>D4 = $21348567</b>.</li>
-    </ul>
-  </details>
-
-  <h2>Contrôle S3 2024/2025 (1 h) — corrigé</h2>
-  <div class="state" id="c24State"></div>
-  <details><summary>Ex1 (6 pts) — tableau MOVE</summary>
-    <div class="card"><p class="mono"><b>MOVE.W #22,-(A2)</b></p><ul class="l"><li>22 = $0016. A2 = $5010 − 2 = $500E.</li><li><code>$005008 C9 10 11 C8 D4 36 00 16</code> · A2 = $0000500E</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.L $5008,(A2)+</b></p><ul class="l"><li>Lire en $5008 : <code>C9 10 11 C8</code>. Écrire en $5010, puis A2 + 4.</li><li><code>$005010 C9 10 11 C8 42 1A 2D 49</code> · A2 = $00005014</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.W #$5008,2(A1)</b></p><ul class="l"><li>Dest $500A.</li><li><code>$005008 C9 10 50 08 D4 36 1F 88</code> · Aucun changement</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.B -5(A2),7(A1,D2.W)</b></p><ul class="l"><li>Source $5010 − 5 = $500B → <code>C8</code>.</li><li>D2.W = $FFFE = −2. Dest $5008 + 7 − 2 = $500D.</li><li><code>$005008 C9 10 11 C8 D4 C8 1F 88</code> · Aucun changement</li></ul></div>
-  </details>
-  <details><summary>Ex2 (4 pts) — additions</summary>
-    <ul class="l">
-      <li><code>$A7 + $A7</code> (8) → <code>$4E</code> · N=0 Z=0 V=1 C=1</li>
-      <li><code>$FFFF + $0003</code> (16) → <code>$0002</code> · N=0 Z=0 V=0 C=1</li>
-      <li><code>$8000 + $8000</code> (16) → <code>$0000</code> · N=0 Z=1 V=1 C=1</li>
-      <li><code>$00008000 + $00008000</code> (32) → <code>$00010000</code> · N=0 Z=0 V=0 C=0</li>
-    </ul>
-  </details>
-  <details><summary>Ex3 (2 pts) — questions de cours</summary>
-    <ul class="l"><li>Taille d'une opération .W → 16 bits</li><li>Les cinq flags du CCR → X, N, Z, V, C</li></ul>
-  </details>
-  <details><summary>Ex4 (2 pts) — trouve les 2 erreurs</summary>
-    <ul class="l"><li>Ligne 6 → <code>jsr Eleven</code> (ou <code>bsr Eleven</code>)</li><li>Ligne 9 → <code>cmp.l #11,d1</code></li></ul>
-    <p>Explication : onglet ③.</p>
-  </details>
-  <details><summary>Ex5 (6 pts) — programme</summary>
-<pre id="pC24"></pre>
-    <ul class="l">
-      <li>tst.b d7 : $88 négatif → bmi pris → <b>D1 = $00000001</b>.</li>
-      <li>subq.<b>w</b> #2 sur $4422 → $4422 / 2 tours → <b>D2 = $00002211</b>.</li>
-      <li>dbra sur $4422 → $4422 + 1 → <b>D3 = $00004423</b>.</li>
-      <li>Rotations (onglet ④) → <b>D4 = $88421142</b>.</li>
-    </ul>
-  </details>
-
-  <h2>Partiel S3 2024/2025 (1 h 30) — corrigé</h2>
-  <div class="state" id="p24State"></div>
-  <details><summary>Ex1 (3 pts) — tableau MOVE</summary>
-    <div class="card"><p class="mono"><b>MOVE.W $500E,-(A1)</b></p><ul class="l"><li>Lire en $500E : <code>1F 88</code>. A1 = $5008 − 2 = $5006.</li><li><code>$005000 54 AF 18 B9 E7 21 1F 88</code> · A1 = $00005006</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.L #5012,-8(A0,D2.L)</b></p><ul class="l"><li>5012 décimal = $00001394.</li><li>Dest $5000 − 8 + 10 = $5002.</li><li><code>$005000 54 AF 00 00 13 94 48 C0</code> · Aucun changement</li></ul></div>
-    <div class="card"><p class="mono"><b>MOVE.B -5(A1),8(A2,D1.W)</b></p><ul class="l"><li>Source $5008 − 5 = $5003 → <code>B9</code>.</li><li>D1.W = $FFF9 = −7. Dest $5010 + 8 − 7 = $5011.</li><li><code>$005010 13 B9 01 80 42 1A 2D 49</code> · Aucun changement</li></ul></div>
-  </details>
-  <details><summary>Ex2 (3 pts) — additions</summary>
-    <ul class="l">
-      <li><code>$AB + $CD</code> (8) → <code>$78</code> · N=0 Z=0 V=1 C=1</li>
-      <li><code>$AAAA + $5556</code> (16) → <code>$0000</code> · N=0 Z=1 V=0 C=1</li>
-      <li><code>$00ABCDEF + $00FEDCBA</code> (32) → <code>$01AAAAA9</code> · N=0 Z=0 V=0 C=0</li>
-    </ul>
-  </details>
-  <details><summary>Ex3 (3 pts) — programme</summary>
-<pre id="pP24"></pre>
-    <ul class="l">
-      <li>D7.W = $AF &gt; 4 → bgt pris → <b>D1 = $00000001</b>.</li>
-      <li>128 = $80, on retire $10 → 8 tours → <b>D2 = $00000008</b>.</li>
-      <li>dbra sur $AF → $AF + 1 → <b>D3 = $000000B0</b>.</li>
-    </ul>
-  </details>
-  <details><summary>Ex4 (2 pts) — SWAP/ROL : $AABBCCDD → $DACDABBC</summary>
-<pre><span class="mn">rol.l</span>  <span class="nb">#4</span>,<span class="rg">d1</span>
-<span class="mn">rol.w</span>  <span class="nb">#8</span>,<span class="rg">d1</span>   <span class="cm">; ou ror.w #8,d1</span>
-<span class="mn">swap</span>   <span class="rg">d1</span></pre>
-  </details>
-  <details><summary>Ex5 (9 pts) — IsLower, ToUpperChar, ToUpperString</summary>
-    <p>Codes commentés ligne par ligne + texte à trous : onglet ⑥.</p>
-  </details>
-</section>
-
-<!-- ================= FICHE ================= -->
-<section id="fiche">
-  <div class="kicker">À relire 10 min avant</div>
-  <h1>Fiche <em>flash</em></h1>
-  <div class="grid2">
-    <div class="card"><b>Tailles</b><ul class="l">
-      <li>.B = 1 octet = 2 chiffres hexa</li><li>.W = 2 octets = 4 chiffres</li><li>.L = 4 octets = 8 chiffres</li>
-      <li>.W et .L : adresse paire obligatoire</li></ul></div>
-    <div class="card"><b>Nombres</b><ul class="l">
-      <li><code>$</code> hexa · <code>%</code> binaire · rien = décimal</li>
-      <li><code>#</code> = valeur · sans <code>#</code> = adresse</li>
-      <li>1er chiffre hexa ≥ 8 → négatif</li></ul></div>
-    <div class="card"><b>Modes</b><ul class="l">
-      <li><code>(An)+</code> : utilise, puis avance</li><li><code>-(An)</code> : recule, puis utilise</li>
-      <li><code>d(An,Dn.W)</code> : An + d + Dn.W signé</li><li>MOVE.x vers Dn : seule la partie basse change</li></ul></div>
-    <div class="card"><b>Flags (addition)</b><ul class="l">
-      <li>N = 1er chiffre ≥ 8</li><li>Z = résultat nul</li><li>C = un chiffre en trop</li><li>V = ++ → − ou −− → +</li></ul></div>
-    <div class="card"><b>Branchements</b><ul class="l">
-      <li><code>cmp X,Y</code> : « Y comparé à X »</li><li>Signé : GT GE LT LE</li><li>Non signé (adresses) : HI HS LO LS</li>
-      <li>BRA, Bcc ne changent pas les flags</li></ul></div>
-    <div class="card"><b>Boucles</b><ul class="l">
-      <li>subq #1 + bne : n tours, fin = 0</li><li>dbra : n + 1 tours, fin Dn.W = $FFFF</li><li>dbra = 16 bits seulement</li>
-      <li>subq<b>.b</b> : seul l'octet du bas compte (260 → 4 tours)</li><li>subq #2 : tours = valeur / 2</li></ul></div>
-    <div class="card"><b>Chaînes ASCII</b><ul class="l">
-      <li><code>#'a'</code> = $61 · <code>#'A'</code> = $41 · écart 32</li><li>fin de chaîne = octet 0</li><li>intervalle [a;z] : 2 cmp + blo/bhi</li><li>sauvegarde D0 avant un jsr qui renvoie dans D0</li></ul></div>
-    <div class="card"><b>Rotations</b><ul class="l">
-      <li>#4 = 1 chiffre, #8 = 2 chiffres, max #8</li><li>SWAP = échange les 2 moitiés</li><li>rol.b #4 = échange les 2 derniers chiffres</li></ul></div>
-    <div class="card"><b>Sous-programme</b><ul class="l">
-      <li><code>movem.l liste,-(a7)</code> au début</li><li><code>movem.l (a7)+,liste</code> à la fin</li><li>Pas la sortie dans la liste</li><li><code>rts</code> sur chaque chemin</li></ul></div>
-    <div class="card"><b>Valide ? (carte)</b><ul class="l">
-      <li>…A : pas de .B, dest An</li><li>…Q : #1 à #8 · MOVEQ : .L, Dn</li><li>Jamais # en destination</li><li><code>(An)-</code> n'existe pas</li></ul></div>
-  </div>
-</section>
-
-</main>
-
-<script>
-/* ---------- utils ---------- */
-const $=s=>document.querySelector(s);
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const hx=(v,d)=>(v>>>0).toString(16).toUpperCase().padStart(d,'0');
-const norm=s=>s.trim().toUpperCase().replace(/^\$|^0X/,'').replace(/^0+(?=.)/,'');
-
-/* tabs */
-function go(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  try{history.replaceState(null,'','#'+t)}catch(e){} window.scrollTo(0,0);const ob=document.querySelector('#tabs button.on');if(ob)ob.scrollIntoView({inline:'center',block:'nearest'})}
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-if(location.hash&&document.getElementById(location.hash.slice(1)))go(location.hash.slice(1));
-
-/* coloration asm */
-function hl(src){
-  return src.split('\n').map(line=>{
-    let com='',i=line.indexOf(';'); if(i>=0){com=line.slice(i);line=line.slice(0,i)}
-    const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-    let m=line.match(/^(\S*)(\s+)(\S+)?(.*)$/),out;
-    if(!m)out=esc(line);else{
-      const lab=m[1]?'<span class="lb">'+esc(m[1])+'</span>':'';
-      const mn=m[3]?'<span class="mn">'+esc(m[3])+'</span>':'';
-      const ops=esc(m[4]).replace(/\b([da][0-7]|pc|sp)\b|(#?[$%][0-9A-Fa-f]+\b|#-?\d+\b|-?\b\d+\b)/gi,(x,r)=>r?'<span class="rg">'+x+'</span>':'<span class="nb">'+x+'</span>');
-      out=lab+m[2]+mn+ops}
-    return out+(com?'<span class="cm">'+esc(com)+'</span>':'')}).join('\n')}
-
-/* ---------- états des annales ---------- */
-const MEM0=[0x54,0xAF,0x18,0xB9,0xE7,0x21,0x48,0xC0,0xC9,0x10,0x11,0xC8,0xD4,0x36,0x1F,0x88,0x13,0x79,0x01,0x80,0x42,0x1A,0x2D,0x49];
-function stateTxt(D,A,mem){let s='';
-  for(let i=0;i<3;i++)s+=`D${i} = $${hx(D[i],8)}    A${i} = $${hx(A[i],8)}\n`;
-  for(let l=0;l<3;l++)s+=`$${hx(0x5000+8*l,6)}  `+mem.slice(8*l,8*l+8).map(b=>hx(b,2)).join(' ')+'\n';
-  return s.trimEnd()}
-const ctrlS=stateTxt([0xFFFFFFFB,0x0000000A,0x8888FFFE],[0x5000,0x5008,0x5010],MEM0);
-$('#ctrlState').textContent=ctrlS;$('#ctrlState2').textContent=ctrlS;
-$('#partState').textContent=stateTxt([0xFFFFFFFF,0x0000FFF0,0x0000000A],[0x5000,0x5008,0x5010],MEM0);
-$('#c25State').textContent=stateTxt([0xFFFFFFFB,0x00000008,0x4444FFFE],[0x5000,0x5008,0x5010],MEM0);
-$('#c24State').textContent=stateTxt([0xFFFF0005,0x00000008,0x4444FFFE],[0x5000,0x5008,0x5010],MEM0);
-$('#p24State').textContent=stateTxt([0xFFFF0005,0x1111FFF9,0x0000000A],[0x5000,0x5008,0x5010],MEM0);
-
-/* ---------- ① générateur MOVE ---------- */
-const DPOOL=[0xFFFFFFFB,0xFFFFFFFF,0x0000000A,0x0000FFF0,0x8888FFFE,0x00000004,0xFFFFFFFE,0x00000003,0x0000FFFC,0x00000008,0x1234FFF8,0x00000002];
-let AS=null;
-function sx16(v){v&=0xFFFF;return v&0x8000?v-0x10000:v}
-function sx32(v){return v|0}
-function sdec(v){return v<0?'−'+(-v):''+v}
-function newAdrSet(){
-  const D=[0,1,2].map(()=>pick(DPOOL)),A=[0x5000,0x5008,0x5010],mem=[];
-  for(let i=0;i<24;i++)mem.push(rnd(0,255));
-  const list=[];let tries=0;
-  while(list.length<4&&tries<4000){tries++;const r=genIns(D,A,mem);if(r&&!list.some(x=>x.txt===r.txt))list.push(r)}
-  AS={D,A,mem,list};
-  $('#adrState').textContent=stateTxt(D,A,mem);
-  const box=$('#adrList');box.innerHTML='';
-  list.forEach((r,k)=>{const d=document.createElement('div');d.className='ins';
-    d.innerHTML=`<span class="mono"><b>${r.txt}</b></span><button class="btn g">Correction</button><div class="sol hide"></div>`;
-    const sol=d.querySelector('.sol');
-    sol.innerHTML='<ol>'+r.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
-      '<div><b>Réponse :</b></div>'+r.lines.map(L=>'<div class="mem">'+L+'</div>').join('<br>')+
-      '<div>Registre : <b>'+(r.regs.length?r.regs.join(' · '):'Aucun changement')+'</b></div>';
-    d.querySelector('button').onclick=()=>sol.classList.toggle('hide');box.appendChild(d)})}
-function genIns(D0,A0,mem0){
-  const D=D0.slice(),A=A0.slice(),mem=mem0.slice();
-  const sz=pick(['B','W','W','L','L']),n={B:1,W:2,L:4}[sz];
-  const steps=[`Taille .${sz} → ${n} octet${n>1?'s':''}.`];
-  const regs=[];
-  function ea(kind,isDst){
-    const a=rnd(0,2);let txt,addr,expl;
-    switch(kind){
-      case'Dn':{const r=rnd(0,2);return{txt:'D'+r,reg:r,expl:`D${r} (registre)`}}
-      case'imm':{let v,t;if(Math.random()<.3){v=n==1?rnd(10,255):n==2?rnd(1000,9999):rnd(1000,99999);t='#'+v;
-            return{txt:t,imm:v,expl:`#${v} = valeur immédiate en <b>décimal</b> = $${hx(v,n*2)}`}}
-          v=n==1?rnd(0,255):n==2?rnd(0,0xFFFF):(rnd(0,0xFFFF)*0x10000+rnd(0,0xFFFF));
-          t='#$'+(v>>>0).toString(16).toUpperCase();return{txt:t,imm:v>>>0,expl:`${t} = valeur immédiate`}}
-      case'abs':{addr=0x5000+rnd(0,23);txt='$'+hx(addr,4);expl=`${txt} sans # → c'est une adresse : $${hx(addr,4)}`;break}
-      case'ind':{addr=A[a];txt=`(A${a})`;expl=`(A${a}) = $${hx(addr,4)}`;break}
-      case'post':{addr=A[a];txt=`(A${a})+`;A[a]+=n;regs.push(a);expl=`(A${a})+ : on utilise $${hx(addr,4)}, puis A${a} = $${hx(A[a],4)}`;break}
-      case'pre':{A[a]-=n;addr=A[a];txt=`-(A${a})`;regs.push(a);expl=`-(A${a}) : A${a} recule de ${n} → $${hx(addr,4)}, on utilise cette adresse`;break}
-      case'disp':{const d=rnd(-16,16);addr=A[a]+d;txt=`${d}(A${a})`;expl=`${txt} = $${hx(A[a],4)} ${d<0?'−':'+'} ${Math.abs(d)} = $${hx(addr,4)}`;break}
-      case'idx':{const d=rnd(-12,12),r=rnd(0,2),w=Math.random()<.6;const iv=w?sx16(D[r]):sx32(D[r]);
-          addr=A[a]+d+iv;txt=`${d}(A${a},D${r}.${w?'W':'L'})`;
-          expl=`${txt} = $${hx(A[a],4)} ${d<0?'−':'+'} ${Math.abs(d)} + D${r}.${w?'W':'L'} ($${hx(w?D[r]&0xFFFF:D[r],w?4:8)} = ${sdec(iv)}) = $${hx(addr,4)}`;break}
-    }
-    return{txt,addr,expl}}
-  const sk=pick(['abs','ind','post','pre','disp','disp','idx','idx','imm','imm','Dn']);
-  const dk=pick(['ind','post','pre','disp','disp','idx','idx','abs']);
-  const okA=x=>x>=0x5000&&x+n<=0x5018&&(n==1||x%2==0);
-  const S=ea(sk,false);if(S.addr!==undefined&&!okA(S.addr))return null;
-  let val;
-  if(S.reg!==undefined){val=n==4?D[S.reg]>>>0:D[S.reg]&(n==1?0xFF:0xFFFF);
-    steps.push(`Source : ${S.expl} → on prend ${n==4?'tout':'les '+(n*2)+' derniers chiffres'} : $${hx(val,n*2)}`)}
-  else if(S.imm!==undefined){val=S.imm;steps.push('Source : '+S.expl)}
-  else{let v=0,bs=[];for(let i=0;i<n;i++){v=v*256+mem[S.addr-0x5000+i];bs.push(hx(mem[S.addr-0x5000+i],2))}val=v>>>0;
-    steps.push(`Source : ${S.expl} → on lit ${n} octet${n>1?'s':''} : ${bs.join(' ')}`)}
-  const T=ea(dk,true);if(!okA(T.addr))return null;
-  const line=Math.floor((T.addr-0x5000)/8);if(Math.floor((T.addr+n-1-0x5000)/8)!==line)return null;
-  steps.push('Destination : '+T.expl);
-  const bytes=[];for(let i=n-1,v=val;i>=0;i--){bytes[i]=v%256;v=Math.floor(v/256)}
-  const changed=[];bytes.forEach((b,i)=>{mem[T.addr-0x5000+i]=b;changed.push(T.addr-0x5000+i)});
-  steps.push(`On écrit ${bytes.map(b=>hx(b,2)).join(' ')} à partir de $${hx(T.addr,4)} (octet n°${(T.addr-0x5000)%8} de la ligne $${hx(0x5000+8*line,6)}).`);
-  const L=`$${hx(0x5000+8*line,6)} `+mem.slice(8*line,8*line+8).map((b,i)=>changed.includes(8*line+i)?'<b>'+hx(b,2)+'</b>':hx(b,2)).join(' ');
-  const rr=[...new Set(regs)].map(a=>`A${a} = $${hx(A[a],8)}`);
-  return{txt:`MOVE.${sz} ${S.txt},${T.txt}`,steps,lines:[L],regs:rr}}
-$('#genAdr').onclick=newAdrSet;newAdrSet();
-
-/* ---------- ② flags ---------- */
-let FL=null;
-function addFlags(x,y,n){const bits=8*n,M=2**bits;const a=(x>>>0)%M,b=(y>>>0)%M,s=a+b;
-  const C=s>=M?1:0,r=s%M,top=v=>Math.floor(v/2**(bits-1))&1;
-  const N=top(r),Z=r===0?1:0,V=(top(a)===top(b)&&top(r)!==top(a))?1:0;return{r,N,Z,V,C}}
-function genFl(){
-  const n=pick([1,2,4]),bits=8*n,M=2**bits,want=pick(['V','C','VC','none','Z','N']);let x,y,R,t=0;
-  do{t++;const rv=()=>Math.floor(Math.random()*M);
-    x=rv();y=want==='Z'&&t%3===0?(M-x)%M:rv();R=addFlags(x,y,n);
-    const ok={V:R.V&&!R.C,C:R.C&&!R.V,VC:R.V&&R.C,none:!R.V&&!R.C,Z:R.Z,N:R.N&&!R.V}[want];if(ok)break}while(t<500);
-  const ctrl=Math.random()<.5;let pre=x,d0;
-  if(ctrl&&n<4&&Math.random()<.7){pre=x+M*rnd(1,0xFF)*(n==1?rnd(1,0xFF):1);pre=pre%2**32}
-  if(ctrl)d0=n==4?R.r:(pre-(pre%M))+R.r;
-  FL={n,x,y,R,ctrl,pre,d0,flags:[0,0,0,0]};
-  const sz={1:'B',2:'W',4:'L'}[n],box=$('#flBox');
-  const q=ctrl?`<pre>${hl(`move.l  #$${hx(pre,1)},d0\nadd.${sz.toLowerCase()}   #$${hx(y,n*2)},d0`)}</pre>Valeur de <b>D0 sur 32 bits</b> + N Z V C ?`
-    :`<p class="mono" style="font-size:17px"><b>$${hx(x,n*2)} + $${hx(y,n*2)}</b> &nbsp;sur ${bits} bits</p>Résultat sur ${bits} bits + N Z V C ?`;
-  box.innerHTML=q+`<div class="row">$ <input class="hx" id="flIn" placeholder="${ctrl?'00000000':'0'.repeat(n*2)}"> <span class="fl">${['N','Z','V','C'].map((f,i)=>`<button data-i="${i}">${f}=0</button>`).join('')}</span></div>
-  <div class="row"><button class="btn" id="flChk">Vérifier</button><button class="btn g" id="flSee">Voir la correction</button></div><div class="res" id="flRes"></div>`;
-  box.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;FL.flags[i]^=1;b.classList.toggle('on',!!FL.flags[i]);b.textContent=['N','Z','V','C'][i]+'='+FL.flags[i]});
-  $('#flChk').onclick=()=>{const want=FL.ctrl?FL.d0:FL.R.r,okv=norm($('#flIn').value)===norm(hx(want,1));
-    const exp=[FL.R.N,FL.R.Z,FL.R.V,FL.R.C],okf=exp.every((v,i)=>v===FL.flags[i]);
-    $('#flRes').innerHTML=(okv?'<span class="ok">✓ valeur</span>':'<span class="ko">✗ valeur</span>')+' · '+(okf?'<span class="ok">✓ flags</span>':'<span class="ko">✗ flags</span>')+(okv&&okf?' — parfait !':'')};
-  $('#flSee').onclick=()=>{const R=FL.R,n=FL.n,M=2**(8*n),a=FL.x%M,b=FL.y%M,s=a+b,sg=v=>(Math.floor(v/2**(8*n-1))&1)?'négatif':'positif';
-    $('#flRes').innerHTML=`<ol>
-    ${FL.ctrl&&n<4?`<li>On ne garde que les ${n*2} derniers chiffres de D0 : $${hx(a,n*2)}</li>`:''}
-    <li>$${hx(a,n*2)} + $${hx(b,n*2)} = $${hx(s,1)}</li>
-    <li>C = ${R.C} ${R.C?'(un chiffre en trop, on le coupe)':'(ça tient)'} → résultat $${hx(R.r,n*2)}</li>
-    <li>N = ${R.N} (1er chiffre ${hx(R.r,n*2)[0]})</li><li>Z = ${R.Z}</li>
-    <li>V = ${R.V} : ${sg(a)} + ${sg(b)} → ${sg(R.r)}</li>
-    ${FL.ctrl?`<li>D0 = <b>$${hx(FL.d0,8)}</b>${n<4?' (le haut de D0 ne bouge pas)':''}</li>`:`<li>Résultat : <b>$${hx(R.r,n*2)}</b></li>`}</ol>`}}
-$('#genFl').onclick=genFl;genFl();
-
-/* ---------- ③ valide ---------- */
-const VQ=[
- ['MOVEA.B #5,A0',0,'MOVEA = WL : pas de .B.'],
- ['ADDQ.L D0,D1',0,'ADDQ veut une source #1 à #8.'],
- ['ADDA.L #8,D1',0,'ADDA écrit dans un An, pas dans Dn.'],
- ['TST.L (A0)-',0,'(A0)- n\'existe pas (seulement (A0)+ et -(A0)).'],
- ['MOVE.L D0,A1',0,'MOVE n\'écrit pas dans An → MOVEA.L D0,A1.'],
- ['MOVEA.W D0,A1',1,'MOVEA en .W : autorisé (WL).'],
- ['MOVE.B #$12,(A0)+',1,'Immédiat vers mémoire : ok.'],
- ['MOVE.W D0,#4',0,'Une valeur immédiate n\'est jamais destination.'],
- ['ADDQ.B #8,D0',1,'#8 est dans 1..8, taille B ok.'],
- ['ADDQ.L #9,D0',0,'ADDQ : #1 à #8 seulement.'],
- ['SUBQ.L #1,A0',1,'SUBQ accepte An en W/L (colonne An = d).'],
- ['MOVEQ.L #200,D0',0,'MOVEQ : de −128 à 127.'],
- ['MOVEQ.L #5,(A0)',0,'MOVEQ : destination Dn uniquement.'],
- ['ADDA.W D1,A2',1,'ADDA en .W vers An : ok.'],
- ['MOVE.L -(A7),(A0)+',1,'Mémoire vers mémoire avec MOVE : ok.'],
- ['MOVE.W D0,4(PC)',0,'d(PC) interdit en destination.'],
- ['LEA (A0),D0',0,'LEA : destination An.'],
- ['LEA 4(A0),A1',1,'LEA calcule A0+4 → A1 : ok.'],
- ['SWAP A0',0,'SWAP : Dn uniquement.'],
- ['DBRA D7,LOOP',1,'DBRA sur un Dn : ok.'],
- ['CLR.L A0',0,'CLR : colonne An = « - ».'],
- ['ROL.L #9,D0',0,'Rotation immédiate : #1 à #8.'],
- ['ADD.B (A0),(A1)',0,'ADD : un des deux opérandes doit être Dn.'],
- ['CMP.L D0,#5',0,'CMP : destination Dn (on compare un Dn à quelque chose).'],
- ['EXT.B D0',0,'EXT : .W ou .L seulement.'],
- ['MULU.W D0,D1',1,'MULU .W vers Dn : ok.'],
- ['ROL.W D1,D0',1,'Rotation d\'un nombre de crans dans D1 : ok.'],
- ['TST.B D0',1,'TST BWL sur Dn : ok.']];
-function buildV(){const box=$('#vList');box.innerHTML='';let good=0,done=0;
-  const L=VQ.slice().sort(()=>Math.random()-.5).slice(0,25);
-  L.forEach(([ins,ans,why])=>{const d=document.createElement('div');d.className='q';
-    d.innerHTML=`<span class="mono"><b>${ins}</b></span><div class="row"><button class="btn g" data-a="1">Oui</button><button class="btn g" data-a="0">Non</button></div><div class="ex hide"></div>`;
-    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
-      const ok=+b.dataset.a===ans;if(ok)good++;const ex=d.querySelector('.ex');ex.classList.remove('hide');
-      ex.innerHTML=(ok?'<span class="ok">✓</span> ':'<span class="ko">✗ Réponse : '+(ans?'Oui':'Non')+'</span> ')+why;
-      $('#vScore').textContent=good+' / '+done});box.appendChild(d)});
-  $('#vScore').textContent=''}
-$('#rstV').onclick=buildV;buildV();
-
-/* ---------- ④ programme ---------- */
-$('#pCtrl').innerHTML=hl(`        tst.b   d1
-        bne     next1       ; D1.B ≠ 0 ?
-        move.l  #$123,d0
-        rol.b   #4,d0
-        bra     quit
-next1   bmi     next3       ; D1.B < 0 ?
-        cmp.b   #$61,d1
-        blt     next2       ; D1 < $61 (97) ?
-        move.l  #$456,d0
-loop    subq.l  #1,d0
-        bne     loop
-        bra     quit
-next2   move.l  #$789,d0
-        bra     quit
-next3   move.l  #$ABC,d0
-quit    illegal`);
-$('#pPart').innerHTML=hl(`Main    move.l  #127,d7
-next1   moveq.l #1,d1
-        cmpi.l  #128,d7
-        blt     next2
-        moveq.l #2,d1
-next2   clr.l   d2
-        move.b  #20,d0
-loop2   addq.l  #1,d2
-        subi.b  #1,d0
-        bne     loop2
-next3   addi.w  #$10,d7
-        clr.l   d3
-loop3   addq.l  #1,d3
-        dbra    d7,loop3`);
-(function(){const src=`        org     $4
-        dc.l    Main
-
-        org     $500
-Main    moveq.l #50,d1
-        jmp     Eleven      ; ✗ erreur 1
-        illegal
-
-Eleven  cmp.l   11,d1       ; ✗ erreur 2
-        blo     \\lower
-        moveq.l #2,d0
+<nav><div class="w">
+  <a href="../#b6">← labo-S3</a>
+  <a href="#move">① MOVE</a><a href="#flags">② Flags</a><a href="#valid">③ Valide/Cours</a>
+  <a href="#prog">④ Programme</a><a href="#rot">⑤ SWAP/ROL</a><a href="#code">⑥ Code</a><a href="#ann">Annales</a>
+</div></nav>
+<main class="w">
+
+<h1>Archi 68000 — <b>l'essentiel</b></h1>
+<p class="sub">Toujours les mêmes 6 exos. Une méthode par exo.</p>
+
+<div class="tw"><table>
+  <tr><th></th><th>Contrôle (1 h)</th><th>Partiel (1 h 30)</th></tr>
+  <tr><td>Ex1</td><td>MOVE · 6 pts</td><td>MOVE · 3 pts</td></tr>
+  <tr><td>Ex2</td><td>Flags · 4 pts</td><td>Flags · 3 pts</td></tr>
+  <tr><td>Ex3</td><td>Cours / valide ? · 2–4 pts</td><td>Programme · 3 pts</td></tr>
+  <tr><td>Ex4–5</td><td>Programme / erreurs · 2–6 pts</td><td>SWAP/ROL · 2 pts<br><b>Code · 9 pts</b></td></tr>
+</table></div>
+<div class="k"><p>La carte EASy68K est donnée en annexe : tailles + modes autorisés + table des Bcc.</p></div>
+
+<!-- ① -->
+<h2 id="move">① Tableau MOVE <small>3–6 pts</small></h2>
+<ul>
+  <li><b>1.</b> Taille : .B = 1 octet · .W = 2 · .L = 4</li>
+  <li><b>2.</b> Calcule l'adresse source → lis les octets</li>
+  <li><b>3.</b> Calcule l'adresse destination → écris les octets</li>
+  <li><b>4.</b> Recopie toute la ligne (8 octets) + registre modifié ou « Aucun changement »</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Mode</th><th>Adresse</th><th>Registre</th></tr>
+  <tr><td><code>#$12</code> / <code>#18</code></td><td>pas d'adresse : c'est la valeur</td><td>—</td></tr>
+  <tr><td><code>$500C</code></td><td>adresse $500C (on lit la mémoire)</td><td>—</td></tr>
+  <tr><td><code>(A1)</code></td><td>A1</td><td>—</td></tr>
+  <tr><td><code>(A1)+</code></td><td>A1, puis A1 + taille</td><td>A1 modifié</td></tr>
+  <tr><td><code>-(A1)</code></td><td>A1 − taille, puis on utilise</td><td>A1 modifié</td></tr>
+  <tr><td><code>d(A1)</code></td><td>A1 + d</td><td>—</td></tr>
+  <tr><td><code>d(A1,D2.W)</code></td><td>A1 + d + D2.W signé</td><td>—</td></tr>
+  <tr><td><code>d(A1,D2.L)</code></td><td>A1 + d + D2 entier</td><td>—</td></tr>
+</table></div>
+<div class="t">
+  <p>Index .W : 4 derniers chiffres, ≥ 8 au début = négatif.</p>
+  <p><code>$4444FFFE</code> → −2 · <code>$0000FFF0</code> → −16 · <code>$1111FFF9</code> → −7 · <code>$FFFFFFFB</code> (.L) → −5</p>
+</div>
+<div class="t">
+  <p>Pas de $ = décimal : <code>#52</code> = $34 · <code>#22</code> = $16 · <code>#5001</code> = $1389 · <code>#5012</code> = $1394</p>
+  <p>En .L on complète à 8 chiffres : <code>#5012</code> → <code>00 00 13 94</code></p>
+  <p><code>#$5006</code> = valeur · <code>$5006</code> = lire la mémoire</p>
+</div>
+
+<!-- ② -->
+<h2 id="flags">② Additions + N Z V C <small>3–4 pts</small></h2>
+<ul>
+  <li>Garde la taille : .B = 2 chiffres · .W = 4 · .L = 8</li>
+  <li><b>C</b> = 1 si un chiffre en trop (on le coupe)</li>
+  <li><b>N</b> = 1 si le 1er chiffre du résultat ≥ 8</li>
+  <li><b>Z</b> = 1 si le résultat coupé = 0</li>
+  <li><b>V</b> = 1 si pos + pos → neg, ou neg + neg → pos (signes ≠ → toujours 0)</li>
+</ul>
+<div class="t">
+  <p>D0 sur 32 bits après <code>add.b</code>/<code>add.w</code> : le haut de D0 ne bouge pas.</p>
+  <p><code>move.l #$F000,d0</code> + <code>add.w #$ABCD,d0</code> → <code>$00009BCD</code>, C = 1</p>
+  <p>Même calcul en .L → <code>$00019BCD</code>, C = 0</p>
+</div>
+<div class="tw"><table>
+  <tr><th>Addition</th><th>Résultat</th><th>N Z V C</th></tr>
+  <tr><td>$7A + $49 (.B)</td><td>$C3</td><td>1 0 1 0</td></tr>
+  <tr><td>$7F + $80 (.B)</td><td>$FF</td><td>1 0 0 0</td></tr>
+  <tr><td>$007F + $0080 (.W)</td><td>$00FF</td><td>0 0 0 0</td></tr>
+  <tr><td>$AB + $CD (.B)</td><td>$78</td><td>0 0 1 1</td></tr>
+  <tr><td>$8000 + $8000 (.W)</td><td>$0000</td><td>0 1 1 1</td></tr>
+  <tr><td>$AAAA + $5556 (.W)</td><td>$0000</td><td>0 1 0 1</td></tr>
+  <tr><td>$FFFF + $0003 (.W)</td><td>$0002</td><td>0 0 0 1</td></tr>
+  <tr><td>$11223344 + $77665544</td><td>$88888888</td><td>1 0 1 0</td></tr>
+</table></div>
+
+<!-- ③ -->
+<h2 id="valid">③ Valide ? · Cours · Erreurs <small>2–4 pts</small></h2>
+<p>Sur la carte : ligne de l'instruction → colonne <b>Size</b> → colonnes des modes (<code>s</code> source, <code>d</code> dest, <code>-</code> interdit).</p>
+<ul>
+  <li>MOVEA / ADDA / SUBA / CMPA : pas de .B, destination An → <code>MOVEA.B #5,A0</code> ✗ · <code>ADDA.L #8,D1</code> ✗</li>
+  <li>MOVE n'écrit pas dans An → <code>MOVE.L D0,A1</code> ✗</li>
+  <li>ADDQ / SUBQ : source <code>#1</code> à <code>#8</code> → <code>ADDQ.L D0,D1</code> ✗</li>
+  <li>MOVEQ : .L, #−128..127, vers Dn</li>
+  <li>Jamais de <code>#</code> en destination</li>
+  <li><code>(An)-</code> n'existe pas → <code>TST.L (A0)-</code> ✗</li>
+  <li>ADD / SUB / CMP : un des deux est Dn</li>
+  <li>CLR / TST pas sur An · SWAP / EXT / DBRA sur Dn · rotations #1 à #8</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Question de cours</th><th>Réponse</th></tr>
+  <tr><td>Empiler D0 sur 32 bits</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
+  <tr><td>Dépiler A1 à A4</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
+  <tr><td>Appeler un sous-programme</td><td><code>BSR</code> / <code>JSR</code></td></tr>
+  <tr><td>Adresse de la prochaine instruction</td><td><code>PC</code></td></tr>
+  <tr><td>Taille d'un .W</td><td>16 bits</td></tr>
+  <tr><td>Les 5 flags du CCR</td><td>X N Z V C</td></tr>
+  <tr><td>Pointeur de pile</td><td>A7</td></tr>
+</table></div>
+<div class="k">
+  <p>« Trouve l'erreur » : un <code>#</code> oublié (<code>cmp.l 11,d1</code> → <code>#11</code>)</p>
+  <p>ou <code>jmp</code> au lieu de <code>jsr</code> avant un <code>rts</code>.</p>
+</div>
+
+<!-- ④ -->
+<h2 id="prog">④ Suivre un programme <small>3–6 pts</small></h2>
+<ul>
+  <li>Tableau au brouillon : une colonne par registre</li>
+  <li>Un Bcc lit les flags de la dernière instruction qui les a changés (BRA/Bcc ne les changent pas)</li>
+  <li><code>cmp X,Y</code> se lit « Y comparé à X »</li>
+  <li>Signé : GT GE LT LE · Non signé (adresses, ASCII) : HI HS LO LS</li>
+  <li>Réponse en 32 bits : <code>$00000789</code></li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Boucle</th><th>Tours</th></tr>
+  <tr><td><code>subq #1</code> + <code>bne</code></td><td>n (fin : 0)</td></tr>
+  <tr><td><code>dbra</code></td><td>n + 1 (fin : Dn.W = $FFFF)</td></tr>
+</table></div>
+<div class="t">
+  <p>Seule la taille de l'instruction compte :</p>
+  <p><code>#260</code> + <code>subq.b #1</code> → $104 → octet $04 → <b>4 tours</b></p>
+  <p><code>#128</code> + <code>subi.b #$10</code> → $80/$10 → <b>8 tours</b></p>
+  <p><code>#$88664422</code> + <code>subq.w #2</code> → $4422/2 → <b>$2211 tours</b></p>
+  <p><code>#$99999999</code> + <code>dbra</code> → $9999+1 → <b>$999A tours</b></p>
+  <p><code>cmp.w</code> / <code>tst.b</code> : seulement la partie basse, en signé ($9382 est négatif)</p>
+</div>
+
+<!-- ⑤ -->
+<h2 id="rot">⑤ SWAP / ROL / ROR <small>2 pts</small></h2>
+<div class="tw"><table>
+  <tr><th>Instr.</th><th>$12345678 →</th></tr>
+  <tr><td><code>swap</code></td><td>$56781234</td></tr>
+  <tr><td><code>rol.l #4</code></td><td>$23456781</td></tr>
+  <tr><td><code>rol.l #8</code></td><td>$34567812</td></tr>
+  <tr><td><code>rol.w #4</code></td><td>$12346785</td></tr>
+  <tr><td><code>rol.w #8</code></td><td>$12347856</td></tr>
+  <tr><td><code>rol.b #4</code></td><td>$12345687</td></tr>
+</table></div>
+<ul>
+  <li>#4 = 1 chiffre · #8 = 2 chiffres · .B = 2 derniers chiffres · .W = 4 · .L = 8</li>
+  <li>Méthode : une moitié change de côté ? → <code>swap</code> à la fin, et on prépare la moitié basse avant</li>
+</ul>
+<pre>$12345678 → $67581234        $AABBCCDD → $DACDABBC
+rol.w #4,d1  <i>; $12346785</i>     rol.l #4,d1  <i>; $ABBCCDDA</i>
+rol.b #4,d1  <i>; $12346758</i>     rol.w #8,d1  <i>; $ABBCDACD</i>
+swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
+
+<!-- ⑥ -->
+<h2 id="code">⑥ Écrire un sous-programme <small>9 pts</small></h2>
+<pre>Nom     movem.l d0/a1/a2,-(a7)  <i>; sauvegarde ce que je modifie</i>
+\loop   ...                     <i>; travail</i>
+        subq.l  #1,d0
+        bne     \loop
+        movem.l (a7)+,d0/a1/a2  <i>; même liste</i>
+        rts</pre>
+<ul>
+  <li>Sauvegarde tous les registres que tu modifies, <b>sauf la sortie</b></li>
+  <li>D0 peut être nul ? → <code>tst.l d0</code> / <code>beq \quit</code> avant</li>
+  <li>D0.L sur 32 bits → pas de <code>dbra</code></li>
+  <li>Adresses / ASCII → <code>blo</code> / <code>bhi</code></li>
+  <li>Tu appelles un SP qui renvoie dans D0 ? → sauvegarde D0 avant</li>
+  <li><code>#'a'</code> = $61 · <code>#'A'</code> = $41 · majuscule = −32</li>
+</ul>
+
+<details open><summary>Partiel 25/26 — CopyInc / CopyDec / Copy</summary>
+<pre>CopyInc movem.l d0/a1/a2,-(a7)
+\loop   move.b  (a1)+,(a2)+
+        subq.l  #1,d0
+        bne     \loop
+        movem.l (a7)+,d0/a1/a2
         rts
-\\lower  moveq.l #1,d0
-        rts`;
-  $('#pErr').innerHTML=hl(src).split('\n').map((l,i)=>`<span class="cm">${String(i+1).padStart(2)}</span>  `+l).join('\n')})();
-$('#pC25').innerHTML=hl(`Main    move.l  #$52A59382,d7
-part1   moveq.l #1,d1
-        cmp.w   #$7000,d7
-        bgt     part2
-        moveq.l #2,d1
-part2   clr.l   d2
-        move.l  #260,d0
-loop2   addq.l  #1,d2
-        subq.b  #1,d0
-        bne     loop2
-part3   clr.l   d3
-        move.l  #$99999999,d0
-loop3   addq.l  #1,d3
-        dbra    d0,loop3
-part4   move.l  #$12345678,d4
-        ror.w   #4,d4
-        ror.l   #8,d4
-        swap    d4
-        rol.b   #4,d4
-        ror.l   #8,d4`);
-$('#pC24').innerHTML=hl(`Main    move.l  #$11224488,d7
-part1   moveq.l #1,d1
-        tst.b   d7
-        bmi     part2
-        moveq.l #2,d1
-part2   clr.l   d2
-        move.l  #$88664422,d0
-loop2   addq.l  #1,d2
-        subq.w  #2,d0
-        bne     loop2
-part3   clr.l   d3
-        move.l  #$4422,d0
-loop3   addq.l  #1,d3
-        dbra    d0,loop3
-part4   move.l  d7,d4
-        ror.l   #8,d4
-        ror.w   #4,d4
-        rol.l   #8,d4
-        ror.w   #8,d4
-        rol.b   #4,d4
-        swap    d4`);
-$('#pP24').innerHTML=hl(`Main    move.w  #$AF,d7
-next1   moveq.l #1,d1
-        cmpi.w  #$4,d7
-        bgt     next2
-        moveq.l #2,d1
-next2   clr.l   d2
-        move.l  #128,d0
-loop2   addq.l  #1,d2
-        subi.b  #$10,d0
-        bne     loop2
-next3   clr.l   d3
-loop3   addq.l  #1,d3
-        dbra    d7,loop3`);
-let tv=0;
-function ctrlD0(v){if(v===0)return 0x132;if(v<0)return 0xABC;if(v<97)return 0x789;return 0}
-function newT(){tv=pick([rnd(-128,127),rnd(90,100),pick([0,97,96,-1,127,-128,1])]);$('#tD1').textContent=tv;$('#tIn').value='';$('#tRes').textContent=''}
-$('#tNew').onclick=newT;newT();
-$('#tChk').onclick=()=>{const w=ctrlD0(tv),ok=norm($('#tIn').value)===norm(hx(w,1));
-  const why=tv===0?'D1.B = 0 → pas de saut, $123 puis rol.b #4 → $132':tv<0?'D1.B négatif → bmi → next3':tv<97?`${tv} < 97 → blt → next2`:`${tv} ≥ 97 → $456 puis la boucle vide D0 jusqu'à 0`;
-  $('#tRes').innerHTML=(ok?'<span class="ok">✓ </span>':'<span class="ko">✗ </span>')+`D0 = $${hx(w,8)} — ${why}`};
-function pVar(){const d7=rnd(110,150),c=rnd(5,40),box=$('#pVar');
-  const D1=d7<128?1:2,D2=c,D3=d7+16+1;
-  box.innerHTML=`<b>Variante :</b> remplace <code>#127</code> par <code>#${d7}</code> et <code>#20</code> par <code>#${c}</code>.
-  <div class="row">D1 = $<input class="hx" data-w="${D1}" style="width:110px"> D2 = $<input class="hx" data-w="${D2}" style="width:110px"> D3 = $<input class="hx" data-w="${D3}" style="width:110px"></div>
-  <div class="row"><button class="btn" id="pvC">Vérifier</button><button class="btn g" id="pvN">Autre variante</button></div><div class="res" id="pvR"></div>`;
-  $('#pvN').onclick=pVar;
-  $('#pvC').onclick=()=>{let all=true;box.querySelectorAll('input').forEach(i=>{const ok=norm(i.value)===norm(hx(+i.dataset.w,1));all=all&&ok;i.style.borderColor=ok?'var(--ok)':'var(--ko)'});
-    $('#pvR').innerHTML=(all?'<span class="ok">✓ Tout bon !</span>':'<span class="ko">Pas encore.</span>')+
-    ` D1 = $${hx(D1,8)} (${d7} ${d7<128?'<':'≥'} 128) · D2 = $${hx(D2,8)} (${c} tours) · D3 = $${hx(D3,8)} (${d7}+16 = ${d7+16}, +1 tour avec dbra)`}}
-pVar();
-
-/* ---------- ⑤ rotations ---------- */
-const NCOL=['#ff5d8f','#ffb627','#2de2c5','#6c8bff','#c77dff','#7DE3C8','#F5B86B','#ff8a5c','#9be15d','#5ce1e6','#e15dc5','#ffd95c','#8c9dbe','#a3ff8f','#ff9ec7','#c2b8ff'];
-function rotN(v,bits,k,left){const M=2**bits,lo=v%M,hi=v-lo;k%=bits;
-  const r=left?((lo*2**k)%M+Math.floor(lo/2**(bits-k))):(Math.floor(lo/2**k)+(lo%2**k)*2**(bits-k));return hi+r}
-const OPS={
- 'swap':v=>(v%65536)*65536+Math.floor(v/65536),
- 'rol.l #4':v=>rotN(v,32,4,1),'ror.l #4':v=>rotN(v,32,4,0),'rol.l #8':v=>rotN(v,32,8,1),'ror.l #8':v=>rotN(v,32,8,0),
- 'rol.w #4':v=>rotN(v,16,4,1),'ror.w #4':v=>rotN(v,16,4,0),'rol.w #8':v=>rotN(v,16,8,1),'rol.b #4':v=>rotN(v,8,4,1)};
-let RS={};
-function nib(el,v){el.innerHTML=hx(v,8).split('').map(c=>`<span style="background:${NCOL[parseInt(c,16)]}">${c}</span>`).join('')}
-function newRot(){const dg='0123456789ABCDEF'.split('').sort(()=>Math.random()-.5).slice(0,8).join('');const s=parseInt(dg,16);
-  let g,seq;do{seq=[];g=s;const k=rnd(2,3);for(let i=0;i<k;i++){const o=pick(Object.keys(OPS));seq.push(o);g=OPS[o](g)}}while(g===s);
-  RS={s,g,seq,cur:s,mine:[]};nib($('#rStart'),s);nib($('#rGoal'),g);drawRot();$('#rRes').textContent=''}
-function drawRot(){nib($('#rCur'),RS.cur);$('#rSeq').innerHTML=RS.mine.length?hl(RS.mine.map(o=>'        '+o.replace(/^(\S+)( #\d)?$/,(m,a,b)=>a.padEnd(7)+(b?b.trim()+',d1':'d1'))).join('\n')):'<span class="cm">; tes instructions ici (max 3)</span>';
-  if(RS.cur===RS.g)$('#rRes').innerHTML=`<span class="ok">✓ Gagné en ${RS.mine.length} ligne${RS.mine.length>1?'s':''} !</span>`;
-  else if(RS.mine.length>=3)$('#rRes').innerHTML='<span class="ko">3 lignes utilisées : annule et réessaie.</span>';else $('#rRes').textContent=''}
-$('#rOps').innerHTML=Object.keys(OPS).map(o=>`<button class="btn g" data-o="${o}">${o}</button>`).join('');
-$('#rOps').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(RS.mine.length>=3||RS.cur===RS.g)return;RS.mine.push(b.dataset.o);RS.cur=OPS[b.dataset.o](RS.cur);drawRot()});
-$('#rUndo').onclick=()=>{RS.mine.pop();RS.cur=RS.mine.reduce((v,o)=>OPS[o](v),RS.s);drawRot()};
-$('#rSol').onclick=()=>{let v=RS.s;$('#rRes').innerHTML='Une solution : '+RS.seq.map(o=>{v=OPS[o](v);return`<code>${o}${o==='swap'?' d1':',d1'}</code> → $${hx(v,8)}`}).join(' · ')};
-$('#rNew').onclick=newRot;newRot();
-
-/* ---------- ⑥ trous ---------- */
-const H=s=>`\u0001${s}\u0002`;
-const holeSrc=`CopyInc movem.l ${H('d0/a1/a2')},-(a7)
-\\loop   move.b  ${H('(a1)+')},${H('(a2)+')}
-        ${H('subq.l')}  #1,d0
-        ${H('bne')}     \\loop
-        movem.l (a7)+,${H('d0/a1/a2')}
-        ${H('rts')}
 
 CopyDec move.l  d0,-(a7)
-        ${H('adda.l')}  d0,${H('a1')}
-        adda.l  d0,a2
-\\loop   move.b  ${H('-(a1)')},${H('-(a2)')}
+        adda.l  d0,a1          <i>; fin de la source</i>
+        adda.l  d0,a2          <i>; fin de la destination</i>
+\loop   move.b  -(a1),-(a2)
         subq.l  #1,d0
-        bne     \\loop
-        move.l  ${H('(a7)+')},d0
+        bne     \loop
+        move.l  (a7)+,d0       <i>; a1/a2 sont revenus tout seuls</i>
         rts
 
-Copy    ${H('tst.l')}   d0
-        ${H('beq')}     \\quit
-        ${H('cmpa.l')}  a1,a2
-        beq     \\quit
-        ${H('blo')}     \\inc
-\\dec    jsr     ${H('CopyDec')}
+Copy    tst.l   d0
+        beq     \quit          <i>; D0 = 0</i>
+        cmpa.l  a1,a2
+        beq     \quit          <i>; a2 = a1</i>
+        blo     \inc           <i>; a2 &lt; a1</i>
+\dec    jsr     CopyDec
         rts
-\\inc    jsr     CopyInc
-\\quit   ${H('rts')}`;
-const holeSrc2=`IsLower cmp.b   ${H("#'a'")},d1
-        ${H('blo')}     \\false
+\inc    jsr     CopyInc
+\quit   rts</pre>
+</details>
+
+<details open><summary>Partiel 24/25 — IsLower / ToUpperChar / ToUpperString</summary>
+<pre>IsLower cmp.b   #'a',d1
+        blo     \false
         cmp.b   #'z',d1
-        ${H('bhi')}     \\false
-\\true   moveq.l ${H('#1')},d0
+        bhi     \false
+\true   moveq.l #1,d0
         rts
-\\false  moveq.l #0,d0
-        ${H('rts')}
+\false  moveq.l #0,d0
+        rts
 
-ToUpperChar move.l ${H('d0')},-(a7)
-        ${H('jsr')}     IsLower
+ToUpperChar move.l d0,-(a7)    <i>; IsLower écrase d0</i>
+        jsr     IsLower
         tst.l   d0
-        ${H('beq')}     \\quit
-        addi.b  ${H("#'A'-'a'")},d1
-\\quit   move.l  (a7)+,d0
+        beq     \quit
+        addi.b  #'A'-'a',d1    <i>; −32</i>
+\quit   move.l  (a7)+,d0
         rts
 
-ToUpperString movem.l ${H('d1/a0')},-(a7)
-\\loop   move.b  ${H('(a0)')},d1
+ToUpperString movem.l d1/a0,-(a7)
+\loop   move.b  (a0),d1
         jsr     ToUpperChar
-        move.b  d1,${H('(a0)+')}
-        ${H('bne')}     \\loop
+        move.b  d1,(a0)+       <i>; Z = 1 si on a écrit le 0 final</i>
+        bne     \loop
         movem.l (a7)+,d1/a0
-        rts`;
-const ALT={'subq.l':['subq.l','subi.l','sub.l'],'bne':['bne','bne.s'],'blo':['blo','bcs','blo.s'],'bhi':['bhi','bhi.s'],'beq':['beq','beq.s'],
-  'cmpa.l':['cmpa.l','cmpa'],'tst.l':['tst.l'],'jsr':['jsr','bsr'],"#'a'":["#'a'",'#$61','#97'],'#1':['#1','#$1'],
-  "#'A'-'a'":["#'A'-'a'",'#-32','#-$20',"#$E0","#224"],'d0/a1/a2':['d0/a1/a2','d0/a1-a2']};
-const hn=s=>{s=s.replace(/\s+/g,'');if(!/'/.test(s))s=s.toLowerCase();if(s.includes('/')&&!s.includes('('))s=s.split('/').sort().join('/');return s};
-function holes(pre,src,chk,rst,sol,score){
-  const out=hl(src).replace(/\u0001([^\u0002]*)\u0002/g,(m,a)=>{const ans=a.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
-    return `<input class="hole" data-a="${ans.replace(/"/g,'&quot;')}" size="${Math.max(ans.length,3)}" autocomplete="off" autocapitalize="off" spellcheck="false">`});
-  $(pre).innerHTML=out;const all=()=>document.querySelectorAll(pre+' .hole');
-  $(chk).onclick=()=>{let g=0,t=0;all().forEach(h=>{t++;const a=h.dataset.a,acc=(ALT[a]||[a]).map(hn);
-    const ok=acc.includes(hn(h.value));if(ok)g++;h.classList.toggle('good',ok);h.classList.toggle('bad',!ok)});
-    $(score).innerHTML=(g===t?'<span class="ok">':'<span>')+g+' / '+t+'</span>'};
-  $(rst).onclick=()=>{all().forEach(h=>{h.value='';h.className='hole'});$(score).textContent=''};
-  $(sol).onclick=()=>{all().forEach(h=>{h.value=h.dataset.a;h.className='hole good'})}}
-holes('#holes',holeSrc,'#hChk','#hRst','#hSol','#hScore');
-holes('#holes2',holeSrc2,'#hChk2','#hRst2','#hSol2','#hScore2');
+        rts</pre>
+</details>
 
-/* chaîne de rotations */
-function newChain(){const dg='0123456789ABCDEF'.split('').sort(()=>Math.random()-.5).slice(0,8).join(''),s=parseInt(dg,16);
-  const ks=Object.keys(OPS),seq=[];let v=s;const steps=[];for(let i=0;i<rnd(4,6);i++){const o=pick(ks);seq.push(o);v=OPS[o](v);steps.push(v)}
-  const box=$('#chainBox');
-  box.innerHTML=`<b>Entraîne-toi :</b> valeur finale de D4 ?<pre>${hl(`move.l  #$${hx(s,8)},d4\n`+seq.map(o=>o==='swap'?'swap    d4':o.split(' ')[0].padEnd(8)+o.split(' ')[1]+',d4').join('\n'))}</pre>
-  <div class="row">$ <input class="hx" id="chIn" placeholder="00000000"><button class="btn" id="chC">Vérifier</button><button class="btn g" id="chN">Autre</button></div><div class="res" id="chR"></div>`;
-  $('#chN').onclick=newChain;
-  $('#chC').onclick=()=>{const ok=norm($('#chIn').value)===norm(hx(v,1));
-    $('#chR').innerHTML=(ok?'<span class="ok">✓ Bravo !</span>':'<span class="ko">✗</span>')+'<br>'+seq.map((o,i)=>`<code>${o}</code> → $${hx(steps[i],8)}`).join('<br>')}}
-newChain();
-</script>
+<!-- ANNALES -->
+<h2 id="ann">Annales — réponses</h2>
+<p class="sub">Mémoire de départ (la même à chaque fois) :<br><code>$005000 54 AF 18 B9 E7 21 48 C0</code><br><code>$005008 C9 10 11 C8 D4 36 1F 88</code><br><code>$005010 13 79 01 80 42 1A 2D 49</code><br>A0 = $5000 · A1 = $5008 · A2 = $5010</p>
+
+<details><summary>Contrôle 26/27 · D0=$FFFFFFFB D1=$0000000A D2=$8888FFFE</summary>
+<ul>
+  <li><code>MOVE.W $500C,(A2)+</code> → $005010 D4 36 01 80 42 1A 2D 49 · A2 = $00005012</li>
+  <li><code>MOVE.W #$5000,2(A1)</code> → $005008 C9 10 50 00 D4 36 1F 88</li>
+  <li><code>MOVE.B 5(A0),9(A1,D2.W)</code> → $005008 C9 10 11 C8 D4 36 1F 21</li>
+  <li><code>MOVE.L -8(A2),-8(A1,D1.L)</code> → $005008 C9 10 C9 10 11 C8 1F 88</li>
+  <li>Add : $0000000A 0001 · $00009BCD 1001 · $00019BCD 0000 · $88888888 1010</li>
+  <li>Valide : MOVEA.B ✗ · ADDQ.L D0,D1 ✗ · ADDA.L #8,D1 ✗ · TST.L (A0)- ✗</li>
+  <li>Programme D1 → D0 : 18 → $789 · −5 → $ABC · 0 → $132 · 96 → $789</li>
+</ul></details>
+
+<details><summary>Partiel 25/26 · D0=$FFFFFFFF D1=$0000FFF0 D2=$0000000A</summary>
+<ul>
+  <li><code>MOVE.L $5006,-(A2)</code> → $005008 C9 10 11 C8 48 C0 C9 10 · A2 = $0000500C</li>
+  <li><code>MOVE.W #5001,3(A1,D0.L)</code> → $005008 C9 10 13 89 D4 36 1F 88</li>
+  <li><code>MOVE.B -8(A2),9(A2,D1.W)</code> → $005008 C9 C9 11 C8 D4 36 1F 88</li>
+  <li>Add : $C3 1010 · $0EEE 0001 · $41414140 0011</li>
+  <li>Programme : D1 = $00000001 · D2 = $00000014 · D3 = $00000090</li>
+  <li>SWAP/ROL + code : voir ⑤ et ⑥</li>
+</ul></details>
+
+<details><summary>Contrôle 25/26 · D0=$FFFFFFFB D1=$00000008 D2=$4444FFFE</summary>
+<ul>
+  <li><code>MOVE.L #$5006,-(A1)</code> → $005000 54 AF 18 B9 00 00 50 06 · A1 = $00005004</li>
+  <li><code>MOVE.L $5006,2(A0)</code> → $005000 54 AF 48 C0 C9 10 48 C0</li>
+  <li><code>MOVE.W #52,(A0)+</code> → $005000 00 34 18 B9 E7 21 48 C0 · A0 = $00005002</li>
+  <li><code>MOVE.B -7(A1),2(A1,D0.L)</code> → $005000 54 AF 18 B9 E7 AF 48 C0</li>
+  <li>Add : $FE 1010 · $FF 1000 · $00FF 0000 · $40A0A0A0 0011</li>
+  <li>Programme : D1 = $00000002 · D2 = $00000004 · D3 = $0000999A · D4 = $21348567</li>
+</ul></details>
+
+<details><summary>Contrôle 24/25 · D0=$FFFF0005 D1=$00000008 D2=$4444FFFE</summary>
+<ul>
+  <li><code>MOVE.W #22,-(A2)</code> → $005008 C9 10 11 C8 D4 36 00 16 · A2 = $0000500E</li>
+  <li><code>MOVE.L $5008,(A2)+</code> → $005010 C9 10 11 C8 42 1A 2D 49 · A2 = $00005014</li>
+  <li><code>MOVE.W #$5008,2(A1)</code> → $005008 C9 10 50 08 D4 36 1F 88</li>
+  <li><code>MOVE.B -5(A2),7(A1,D2.W)</code> → $005008 C9 10 11 C8 D4 C8 1F 88</li>
+  <li>Add : $4E 0011 · $0002 0001 · $0000 0111 · $00010000 0000</li>
+  <li>Erreurs : ligne 6 → <code>jsr Eleven</code> · ligne 9 → <code>cmp.l #11,d1</code></li>
+  <li>Programme : D1 = $00000001 · D2 = $00002211 · D3 = $00004423 · D4 = $88421142</li>
+</ul></details>
+
+<details><summary>Partiel 24/25 · D0=$FFFF0005 D1=$1111FFF9 D2=$0000000A</summary>
+<ul>
+  <li><code>MOVE.W $500E,-(A1)</code> → $005000 54 AF 18 B9 E7 21 1F 88 · A1 = $00005006</li>
+  <li><code>MOVE.L #5012,-8(A0,D2.L)</code> → $005000 54 AF 00 00 13 94 48 C0</li>
+  <li><code>MOVE.B -5(A1),8(A2,D1.W)</code> → $005010 13 B9 01 80 42 1A 2D 49</li>
+  <li>Add : $78 0011 · $0000 0101 · $01AAAAA9 0000</li>
+  <li>Programme : D1 = $00000001 · D2 = $00000008 · D3 = $000000B0</li>
+  <li>SWAP/ROL + code : voir ⑤ et ⑥</li>
+</ul></details>
+
+<p class="sub" style="margin-top:20px">Flags notés N Z V C. Pour t'entraîner avec simulateur : <a href="../68k">Labo-68K</a>.</p>
+</main>
 </body>
 </html>
