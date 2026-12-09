@@ -4,44 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archi 68000 — L'essentiel pour l'exam</title>
-<style>
-:root{--bg:#070b14;--card:#0f1828;--line:#1f2d48;--fg:#e6ecf8;--mut:#8c9bba;--acc:#5b9bff;--ok:#3bd69c;--ko:#ff6b82;--rg:#f5b86b;--nb:#7de3c8;--cm:#62749a}
+<style>:root{--bg:#0a0b16;--card:#12142a;--card2:#171a35;--line:#262a4d;--fg:#eef0ff;--mut:#9a9fc6;--acc:#8b7bff;--acc2:#ff6fae;--ok:#3ee0a8;--ko:#ff6b8a;--nb:#9fe8d6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-.w{max-width:760px;margin:0 auto;padding:0 16px 60px}
-nav{position:sticky;top:0;background:rgba(7,11,20,.95);border-bottom:1px solid var(--line);z-index:5}
-nav .w{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;white-space:nowrap}
-nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:4px 9px;border:1px solid var(--line);border-radius:7px}
-nav a:first-child{color:var(--fg)}
-h1{font-size:30px;margin:26px 0 4px}
-h1 b{color:var(--acc)}
-h2{font-size:21px;margin:38px 0 8px;padding-top:10px;scroll-margin-top:56px}
-h2 small{color:var(--acc);font-size:14px;font-weight:600;margin-left:6px}
-.sub{color:var(--mut);margin:0}
-ul{padding-left:20px;margin:6px 0}
-li{margin:4px 0}
-code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
-code{color:var(--nb);background:#0a1220;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.92em}
-pre{background:#0a1220;border:1px solid var(--line);border-radius:9px;padding:10px 12px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:8px 0}
-pre i{color:var(--cm);font-style:normal}
-.t{background:rgba(255,107,130,.1);border-left:3px solid var(--ko);border-radius:6px;padding:8px 12px;margin:10px 0}
-.t::before{content:"⚠ Piège";display:block;color:var(--ko);font-size:13px;font-weight:700}
-.k{background:rgba(59,214,156,.09);border-left:3px solid var(--ok);border-radius:6px;padding:8px 12px;margin:10px 0}
-.k::before{content:"✓ À savoir";display:block;color:var(--ok);font-size:13px;font-weight:700}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(900px 500px at 10% -5%,rgba(139,123,255,.18),transparent 60%),radial-gradient(800px 500px at 100% 20%,rgba(255,111,174,.10),transparent 60%),var(--bg);background-attachment:fixed}
+.w{max-width:780px;margin:0 auto;padding:0 16px}
+main.w{padding-bottom:70px}
+nav{position:sticky;top:0;z-index:5;background:rgba(10,11,22,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;white-space:nowrap;scrollbar-width:none}
+nav .w::-webkit-scrollbar{display:none}
+nav a{color:var(--mut);text-decoration:none;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);transition:.15s}
+nav a:hover{color:var(--fg);border-color:var(--acc)}
+nav a:first-child{background:none}
+.hero{padding:40px 0 10px;text-align:center}
+.hero .tag{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);border:1px solid rgba(139,123,255,.4);border-radius:999px;padding:4px 12px}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:14px 0 8px;letter-spacing:-.02em}
+h1 b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:4px 0}
+.bar5{display:flex;gap:4px;margin:22px 0 6px;border-radius:12px;overflow:hidden}
+.bar5 a{color:#0a0b16;text-decoration:none;font-weight:700;font-size:12.5px;padding:10px 6px;text-align:center;line-height:1.25}
+.bar5 a span{display:block;font-size:18px}
+.leg{font-size:13px;color:var(--mut);text-align:center}
+.sec{--c:var(--acc);background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:20px 20px 16px;margin:22px 0;scroll-margin-top:60px;position:relative;overflow:hidden}
+.sec::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.num{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#0a0b16;background:var(--c)}
+h2{font-size:21px;margin:0;flex:1;line-height:1.2}
+.pts{flex:none;font-size:13px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:3px 10px}
+h3{font-size:16px;margin:18px 0 6px}
+ul{padding-left:0;margin:8px 0;list-style:none}
+li{margin:6px 0;padding-left:20px;position:relative}
+li::before{content:"";position:absolute;left:4px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--c,var(--acc))}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{color:var(--nb);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.9em}
+pre{background:#0b0c1c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.65;margin:10px 0;color:#dfe3ff}
+pre i{color:#6f76a8;font-style:normal}
+.t,.k{border-radius:12px;padding:10px 14px;margin:12px 0;font-size:15px}
+.t{background:rgba(255,107,138,.08);border:1px solid rgba(255,107,138,.28)}
+.k{background:rgba(62,224,168,.07);border:1px solid rgba(62,224,168,.25)}
+.t::before,.k::before{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.t::before{content:"⚠ Piège";color:var(--ko)}.k::before{content:"✓ À savoir";color:var(--ok)}
 .t p,.k p{margin:3px 0}
-table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
-.tw{overflow-x:auto}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-th{background:var(--card)}
-details{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin:8px 0}
-summary{cursor:pointer;font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:rgba(255,255,255,.04);font-size:13px;color:var(--mut);font-weight:700}
+details{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"›";display:inline-block;margin-right:8px;color:var(--c,var(--acc));transition:.15s;font-weight:800}
+details[open] summary::before{transform:rotate(90deg)}
 a{color:var(--acc)}
-
-.paper{background:#fff;color:#000;border-radius:6px;padding:14px 12px;margin:10px 0;font:14px/1.45 Arial,Helvetica,sans-serif;overflow-x:auto}
+.foot{text-align:center;color:var(--mut);font-size:14px;margin-top:26px}
+.paper{background:#fff;color:#000;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:14px 12px;margin:10px 0;font:14px/1.45 Arial,Helvetica,sans-serif;overflow-x:auto}
 .paper h4{margin:0 0 6px;font-size:15px}
 .paper .hd{font-size:12px;text-align:center;margin-bottom:8px}
 .paper table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px;margin:6px 0}
 .paper th,.paper td{border:1px solid #000;padding:4px 6px;background:#fff;color:#000;text-align:center}
+.paper th{font-size:13.5px}
+.paper tr:last-child td{border-bottom:1px solid #000}
+.paper li::before{display:none}
 .paper td.l{text-align:left;white-space:nowrap}
 .paper .vi{font-family:"Courier New",monospace;white-space:pre;font-size:13.5px;margin:6px 0 10px}
 .paper input{font:13.5px "Courier New",monospace;border:0;border-bottom:1px dotted #777;background:#f6f8ff;width:100%;padding:2px 3px;color:#000}
@@ -49,41 +73,42 @@ a{color:var(--acc)}
 .paper input.ok{background:#d9f7e6}.paper input.ko{background:#ffe0e5}
 .paper .cr{font:12px Arial;color:#c00;text-align:left;margin-top:2px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.bar select,.bar button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
-.bar button.p{background:var(--acc);color:#04122b;border-color:var(--acc);font-weight:600}
+.bar select,.bar button{font:inherit;font-size:14.5px;background:#0b0c1c;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.bar button.p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#0a0b16;border:0;font-weight:800}
+#score{font-weight:700;color:var(--ok)}
+#exam::before,#exam .num{background:linear-gradient(90deg,#8b7bff,#ff6fae)}
 </style>
 </head>
 <body>
 <nav><div class="w">
   <a href="../#b6">← labo-S3</a>
-  <a href="#exam">🎯 Comme à l'exam</a><a href="#move">① MOVE</a><a href="#flags">② Flags</a>
+  <a href="#exam">🎯 Entraînement</a><a href="#move">① MOVE</a><a href="#flags">② Flags</a>
   <a href="#prog">③ Programme</a><a href="#rot">④ SWAP/ROL</a><a href="#code">⑤ Code</a><a href="#ann">Annales</a><a href="#valid">Bonus midterm</a>
 </div></nav>
 <main class="w">
 
-<h1>Archi 68000 — <b>l'essentiel</b></h1>
-<p class="sub">Spécial final : toujours les mêmes 5 exos. Une méthode par exo.</p>
-
-<div class="tw"><table>
-  <tr><th>Partiel (final, 1 h 30)</th><th>Points</th></tr>
-  <tr><td>Ex1 · MOVE</td><td>3</td></tr>
-  <tr><td>Ex2 · Flags</td><td>3</td></tr>
-  <tr><td>Ex3 · Programme (boucles, dbra)</td><td>3</td></tr>
-  <tr><td>Ex4 · SWAP/ROL</td><td>2</td></tr>
-  <tr><td>Ex5 · <b>Code</b></td><td><b>9</b></td></tr>
-</table></div>
-<div class="k"><p>La carte EASy68K est donnée en annexe : tailles + modes autorisés + table des Bcc.</p></div>
-
-
-<!-- EXAM -->
-<h2 id="exam">🎯 Ex1 & Ex2 comme au partiel</h2>
+<div class="hero">
+  <span class="tag">EPITA · S3 · Architecture</span>
+  <h1>Archi 68000<br><b>spécial final</b></h1>
+  <p class="sub">5 exos, toujours les mêmes. Une méthode pour chacun.</p>
+  <div class="bar5">
+    <a href="#move" style="flex:3;background:#8b7bff"><span>①</span>MOVE · 3</a>
+    <a href="#flags" style="flex:3;background:#5fb4ff"><span>②</span>Flags · 3</a>
+    <a href="#prog" style="flex:3;background:#3ee0a8"><span>③</span>Prog · 3</a>
+    <a href="#rot" style="flex:2;background:#ffc36b"><span>④</span>ROL · 2</a>
+    <a href="#code" style="flex:9;background:#ff6fae"><span>⑤</span>Code · 9 pts</a>
+  </div>
+  <p class="leg">Partiel 1 h 30 · /20 · la carte EASy68K est donnée en annexe</p>
+</div>
+<section class="sec" id="exam" style="--c:#8b7bff">
+<div class="sh"><span class="num">🎯</span><h2>Ex1 & Ex2 comme au partiel</h2></div>
 <p class="sub">Même feuille que le document réponse du partiel (3 MOVE + 3 additions).<br>Les 2 vrais partiels + 3 sujets refaits au format partiel avec les données des contrôles.</p>
 <div class="bar"><select id="suj"></select><button class="p" id="corr">Corriger</button><button id="vide">Effacer</button><button id="sol">Voir le corrigé</button><span id="score"></span></div>
 <div class="paper" id="ex1"></div>
 <div class="paper" id="ex2"></div>
-
-<!-- ① -->
-<h2 id="move">① Tableau MOVE <small>3 pts</small></h2>
+</section>
+<section class="sec" id="move" style="--c:#8b7bff">
+<div class="sh"><span class="num">1</span><h2>Tableau MOVE</h2><span class="pts">3 pts</span></div>
 <ul>
   <li><b>1.</b> Taille : .B = 1 octet · .W = 2 · .L = 4</li>
   <li><b>2.</b> Calcule l'adresse source → lis les octets</li>
@@ -110,9 +135,9 @@ a{color:var(--acc)}
   <p>En .L on complète à 8 chiffres : <code>#5012</code> → <code>00 00 13 94</code></p>
   <p><code>#$5006</code> = valeur · <code>$5006</code> = lire la mémoire</p>
 </div>
-
-<!-- ② -->
-<h2 id="flags">② Additions + N Z V C <small>3 pts</small></h2>
+</section>
+<section class="sec" id="flags" style="--c:#5fb4ff">
+<div class="sh"><span class="num">2</span><h2>Additions + N Z V C</h2><span class="pts">3 pts</span></div>
 <ul>
   <li>Garde la taille : .B = 2 chiffres · .W = 4 · .L = 8</li>
   <li><b>C</b> = 1 si un chiffre en trop (on le coupe)</li>
@@ -136,9 +161,9 @@ a{color:var(--acc)}
   <tr><td>$FFFF + $0003 (.W)</td><td>$0002</td><td>0 0 0 1</td></tr>
   <tr><td>$11223344 + $77665544</td><td>$88888888</td><td>1 0 1 0</td></tr>
 </table></div>
-
-<!-- ④ -->
-<h2 id="prog">③ Suivre un programme <small>3 pts</small></h2>
+</section>
+<section class="sec" id="prog" style="--c:#3ee0a8">
+<div class="sh"><span class="num">3</span><h2>Suivre un programme</h2><span class="pts">3 pts</span></div>
 <ul>
   <li>Tableau au brouillon : une colonne par registre</li>
   <li>Un Bcc lit les flags de la dernière instruction qui les a changés (BRA/Bcc ne les changent pas)</li>
@@ -159,9 +184,9 @@ a{color:var(--acc)}
   <p><code>#$99999999</code> + <code>dbra</code> → $9999+1 → <b>$999A tours</b></p>
   <p><code>cmp.w</code> / <code>tst.b</code> : seulement la partie basse, en signé ($9382 est négatif)</p>
 </div>
-
-<!-- ⑤ -->
-<h2 id="rot">④ SWAP / ROL / ROR <small>2 pts</small></h2>
+</section>
+<section class="sec" id="rot" style="--c:#ffc36b">
+<div class="sh"><span class="num">4</span><h2>SWAP / ROL / ROR</h2><span class="pts">2 pts</span></div>
 <div class="tw"><table>
   <tr><th>Instr.</th><th>$12345678 →</th></tr>
   <tr><td><code>swap</code></td><td>$56781234</td></tr>
@@ -179,9 +204,9 @@ a{color:var(--acc)}
 rol.w #4,d1  <i>; $12346785</i>     rol.l #4,d1  <i>; $ABBCCDDA</i>
 rol.b #4,d1  <i>; $12346758</i>     rol.w #8,d1  <i>; $ABBCDACD</i>
 swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
-
-<!-- ⑥ -->
-<h2 id="code">⑤ Écrire un sous-programme <small>9 pts</small></h2>
+</section>
+<section class="sec" id="code" style="--c:#ff6fae">
+<div class="sh"><span class="num">5</span><h2>Écrire un sous-programme</h2><span class="pts">9 pts</span></div>
 <pre>Nom     movem.l d0/a1/a2,-(a7)  <i>; sauvegarde ce que je modifie</i>
 \loop   ...                     <i>; travail</i>
         subq.l  #1,d0
@@ -251,37 +276,9 @@ ToUpperString movem.l d1/a0,-(a7)
         movem.l (a7)+,d1/a0
         rts</pre>
 </details>
-
-<!-- ③ -->
-<h2 id="valid">Bonus midterm — Valide ? · Cours · Erreurs <small>contrôle seulement</small></h2>
-<p>Sur la carte : ligne de l'instruction → colonne <b>Size</b> → colonnes des modes (<code>s</code> source, <code>d</code> dest, <code>-</code> interdit).</p>
-<ul>
-  <li>MOVEA / ADDA / SUBA / CMPA : pas de .B, destination An → <code>MOVEA.B #5,A0</code> ✗ · <code>ADDA.L #8,D1</code> ✗</li>
-  <li>MOVE n'écrit pas dans An → <code>MOVE.L D0,A1</code> ✗</li>
-  <li>ADDQ / SUBQ : source <code>#1</code> à <code>#8</code> → <code>ADDQ.L D0,D1</code> ✗</li>
-  <li>MOVEQ : .L, #−128..127, vers Dn</li>
-  <li>Jamais de <code>#</code> en destination</li>
-  <li><code>(An)-</code> n'existe pas → <code>TST.L (A0)-</code> ✗</li>
-  <li>ADD / SUB / CMP : un des deux est Dn</li>
-  <li>CLR / TST pas sur An · SWAP / EXT / DBRA sur Dn · rotations #1 à #8</li>
-</ul>
-<div class="tw"><table>
-  <tr><th>Question de cours</th><th>Réponse</th></tr>
-  <tr><td>Empiler D0 sur 32 bits</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
-  <tr><td>Dépiler A1 à A4</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
-  <tr><td>Appeler un sous-programme</td><td><code>BSR</code> / <code>JSR</code></td></tr>
-  <tr><td>Adresse de la prochaine instruction</td><td><code>PC</code></td></tr>
-  <tr><td>Taille d'un .W</td><td>16 bits</td></tr>
-  <tr><td>Les 5 flags du CCR</td><td>X N Z V C</td></tr>
-  <tr><td>Pointeur de pile</td><td>A7</td></tr>
-</table></div>
-<div class="k">
-  <p>« Trouve l'erreur » : un <code>#</code> oublié (<code>cmp.l 11,d1</code> → <code>#11</code>)</p>
-  <p>ou <code>jmp</code> au lieu de <code>jsr</code> avant un <code>rts</code>.</p>
-</div>
-
-<!-- ANNALES -->
-<h2 id="ann">Annales — réponses</h2>
+</section>
+<section class="sec" id="ann" style="--c:#b9a8ff">
+<div class="sh"><span class="num">📚</span><h2>Annales — réponses</h2></div>
 <p class="sub">Mémoire de départ (la même à chaque fois) :<br><code>$005000 54 AF 18 B9 E7 21 48 C0</code><br><code>$005008 C9 10 11 C8 D4 36 1F 88</code><br><code>$005010 13 79 01 80 42 1A 2D 49</code><br>A0 = $5000 · A1 = $5008 · A2 = $5010</p>
 
 <details><summary>Partiel 25/26 · D0=$FFFFFFFF D1=$0000FFF0 D2=$0000000A</summary>
@@ -334,10 +331,36 @@ ToUpperString movem.l d1/a0,-(a7)
   <li>Erreurs : ligne 6 → <code>jsr Eleven</code> · ligne 9 → <code>cmp.l #11,d1</code></li>
   <li>Programme : D1 = $00000001 · D2 = $00002211 · D3 = $00004423 · D4 = $88421142</li>
 </ul></details>
-
-
-
-<p class="sub" style="margin-top:20px">Flags notés N Z V C. Pour t'entraîner avec simulateur : <a href="../68k">Labo-68K</a>.</p>
+</section>
+<section class="sec" id="valid" style="--c:#9a9fc6">
+<div class="sh"><span class="num">＋</span><h2>Bonus midterm · Valide ? · Cours · Erreurs</h2><span class="pts">contrôle seulement</span></div>
+<p>Sur la carte : ligne de l'instruction → colonne <b>Size</b> → colonnes des modes (<code>s</code> source, <code>d</code> dest, <code>-</code> interdit).</p>
+<ul>
+  <li>MOVEA / ADDA / SUBA / CMPA : pas de .B, destination An → <code>MOVEA.B #5,A0</code> ✗ · <code>ADDA.L #8,D1</code> ✗</li>
+  <li>MOVE n'écrit pas dans An → <code>MOVE.L D0,A1</code> ✗</li>
+  <li>ADDQ / SUBQ : source <code>#1</code> à <code>#8</code> → <code>ADDQ.L D0,D1</code> ✗</li>
+  <li>MOVEQ : .L, #−128..127, vers Dn</li>
+  <li>Jamais de <code>#</code> en destination</li>
+  <li><code>(An)-</code> n'existe pas → <code>TST.L (A0)-</code> ✗</li>
+  <li>ADD / SUB / CMP : un des deux est Dn</li>
+  <li>CLR / TST pas sur An · SWAP / EXT / DBRA sur Dn · rotations #1 à #8</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Question de cours</th><th>Réponse</th></tr>
+  <tr><td>Empiler D0 sur 32 bits</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
+  <tr><td>Dépiler A1 à A4</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
+  <tr><td>Appeler un sous-programme</td><td><code>BSR</code> / <code>JSR</code></td></tr>
+  <tr><td>Adresse de la prochaine instruction</td><td><code>PC</code></td></tr>
+  <tr><td>Taille d'un .W</td><td>16 bits</td></tr>
+  <tr><td>Les 5 flags du CCR</td><td>X N Z V C</td></tr>
+  <tr><td>Pointeur de pile</td><td>A7</td></tr>
+</table></div>
+<div class="k">
+  <p>« Trouve l'erreur » : un <code>#</code> oublié (<code>cmp.l 11,d1</code> → <code>#11</code>)</p>
+  <p>ou <code>jmp</code> au lieu de <code>jsr</code> avant un <code>rts</code>.</p>
+</div>
+</section>
+<p class="foot">Flags notés N Z V C · simulateur : <a href="../68k">Labo-68K</a></p>
 </main>
 <script>
 const MEM=['$005000 54 AF 18 B9 E7 21 48 C0','$005008 C9 10 11 C8 D4 36 1F 88','$005010 13 79 01 80 42 1A 2D 49'];
