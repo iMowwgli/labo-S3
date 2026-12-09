@@ -248,6 +248,23 @@ swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
 </section>
 <section class="sec" id="code" style="--c:#ff6fae">
 <div class="sh"><span class="num">5</span><h2>Écrire un sous-programme</h2><span class="pts">9 pts</span></div>
+<h3>La pile en 30 secondes</h3>
+<div class="k">
+<p>La pile = une pile d'assiettes. <b>A7</b> montre l'assiette du dessus.</p>
+<p>Sur le 68000, la pile grandit vers les <b>petites adresses</b>.</p>
+</div>
+<div class="tw"><table>
+<tr><th></th><th>Sauvegarder (empiler)</th><th>Remettre (dépiler)</th></tr>
+<tr><td>Gestes</td><td>1. A7 recule de 4<br>2. on écrit</td><td>1. on lit<br>2. A7 avance de 4</td></tr>
+<tr><td>Mode</td><td><code>-(a7)</code> → le − est <b>devant</b></td><td><code>(a7)+</code> → le + est <b>derrière</b></td></tr>
+<tr><td>Place</td><td>à <b>droite</b> (destination)</td><td>à <b>gauche</b> (source)</td></tr>
+<tr><td>1 registre</td><td><code>move.l d0,-(a7)</code></td><td><code>move.l (a7)+,d0</code></td></tr>
+<tr><td>Plusieurs</td><td><code>movem.l d0/a1,-(a7)</code></td><td><code>movem.l (a7)+,d0/a1</code></td></tr>
+</table></div>
+<div class="t">
+<p>Toujours en <b>.l</b> : en .w tu perds les 16 bits du haut.</p>
+<p>Chaque sauvegarde doit avoir sa remise avant le <code>rts</code>, sinon le rts repart à une mauvaise adresse.</p>
+</div>
 <h3>Coder = traduire du français</h3>
 <div class="tw"><table>
 <tr><th>Tu penses…</th><th>Tu écris</th></tr>
@@ -347,10 +364,10 @@ ToUpperString movem.l d1/a0,-(a7)
 <script>
 (function(){
 const Q=[
-["Sauvegarder d0, a1, a2 au début",["movem.l d0/a1/a2,-(a7)","movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,(a7)+","movem.l d0/a1/a2,(a7)"],"Sauvegarder = <b>-(a7)</b> à droite."],
-["Remettre d0, a1, a2 à la fin",["movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,-(a7)","movem.l -(a7),d0/a1/a2","move.l (a7)+,d0"],"Remettre = <b>(a7)+</b> à gauche, même liste."],
-["Sauvegarder seulement d0",["move.l d0,-(a7)","move.l d0,(a7)+","move.l -(a7),d0","move.w d0,-(a7)"],"Sauvegarder = <b>-(a7)</b> à droite, en <b>.l</b>."],
-["Remettre seulement d0",["move.l (a7)+,d0","move.l -(a7),d0","move.l d0,(a7)+","move.l (a7),d0"],"Remettre = <b>(a7)+</b> à gauche."],
+["Sauvegarder d0, a1, a2 au début",["movem.l d0/a1/a2,-(a7)","movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,(a7)+","movem.l d0/a1/a2,(a7)"],"Sauvegarder = A7 recule, puis on écrit → <b>-(a7)</b> à droite.<br>(a7)+ ou (a7) à droite : on écrase ce qui est déjà sur la pile."],
+["Remettre d0, a1, a2 à la fin",["movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,-(a7)","movem.l -(a7),d0/a1/a2","move.l (a7)+,d0"],"Remettre = on lit, puis A7 avance → <b>(a7)+</b> à gauche.<br>Même liste qu'au début, sinon un registre n'est pas remis."],
+["Sauvegarder seulement d0",["move.l d0,-(a7)","move.l d0,(a7)+","move.l -(a7),d0","move.w d0,-(a7)"],"Sauvegarder = A7 recule, puis on écrit → <b>-(a7)</b> à droite.<br>d0,(a7)+ écrase la pile · -(a7),d0 est à l'envers (ça lit) · .w ne garde que 16 bits."],
+["Remettre seulement d0",["move.l (a7)+,d0","move.l -(a7),d0","move.l d0,(a7)+","move.l (a7),d0"],"Remettre = on lit, puis A7 avance → <b>(a7)+</b> à gauche.<br>-(a7) lit la mauvaise case · (a7) seul ne fait pas avancer A7 → le rts plante."],
 ["Copier 1 octet de a1 vers a2 et avancer les deux",["move.b (a1)+,(a2)+","move.b a1,a2","move.l (a1)+,(a2)+","move.b -(a1),-(a2)"],"Octet = .b · avancer après = (An)+."],
 ["Reculer puis copier 1 octet (copie depuis la fin)",["move.b -(a1),-(a2)","move.b (a1)-,(a2)-","move.b (a1)+,(a2)+","move.w -(a1),-(a2)"],"Reculer avant = -(An). (An)- n'existe pas."],
 ["Un de moins dans le compteur d0 (32 bits)",["subq.l #1,d0","subq.b #1,d0","addq.l #1,d0","sub.l d0,#1"],"D0.L est sur 32 bits → .l. Un # n'est jamais destination."],
