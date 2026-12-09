@@ -347,10 +347,10 @@ ToUpperString movem.l d1/a0,-(a7)
 <script>
 (function(){
 const Q=[
-["Sauvegarder d0, a1, a2 au début",["movem.l d0/a1/a2,-(a7)","movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,(a7)+","movem.l d0/a1/a2,(a7)"],"Empiler = A7 recule PUIS on écrit → -(a7) à droite.<br>✗ -(a7) seul ou (a7)+ à droite : écrase ce qui est déjà sur la pile.<br>✗ (a7)+ à gauche : ça c'est pour remettre."],
-["Remettre d0, a1, a2 à la fin",["movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,-(a7)","movem.l -(a7),d0/a1/a2","move.l (a7)+,d0"],"Dépiler = on lit PUIS A7 avance → (a7)+ à gauche, même liste qu'au début.<br>✗ -(a7) à gauche : lit à côté de la pile.<br>✗ move.l (a7)+,d0 : ne remet que d0."],
-["Sauvegarder seulement d0",["move.l d0,-(a7)","move.l d0,(a7)+","move.l -(a7),d0","move.w d0,-(a7)"],"Sauvegarder = A7 recule puis on écrit → -(a7) en destination (à droite).<br>✗ d0,(a7)+ : écrit par-dessus la donnée du dessus (ex. l'adresse de retour) → le rts plante.<br>✗ -(a7),d0 : inversé, ça LIT la pile dans d0.<br>✗ move.w : ne garde que 16 bits sur 32."],
-["Remettre seulement d0",["move.l (a7)+,d0","move.l -(a7),d0","move.l d0,(a7)+","move.l (a7),d0"],"Remettre = on lit le dessus PUIS A7 avance → (a7)+ en source (à gauche).<br>✗ -(a7),d0 : recule d'abord → lit la mauvaise case.<br>✗ d0,(a7)+ : inversé, ça écrit d0.<br>✗ (a7),d0 : lit bien, mais A7 n'avance pas → la pile reste décalée, le rts plante."],
+["Sauvegarder d0, a1, a2 au début",["movem.l d0/a1/a2,-(a7)","movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,(a7)+","movem.l d0/a1/a2,(a7)"],"Sauvegarder = <b>-(a7)</b> à droite."],
+["Remettre d0, a1, a2 à la fin",["movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,-(a7)","movem.l -(a7),d0/a1/a2","move.l (a7)+,d0"],"Remettre = <b>(a7)+</b> à gauche, même liste."],
+["Sauvegarder seulement d0",["move.l d0,-(a7)","move.l d0,(a7)+","move.l -(a7),d0","move.w d0,-(a7)"],"Sauvegarder = <b>-(a7)</b> à droite, en <b>.l</b>."],
+["Remettre seulement d0",["move.l (a7)+,d0","move.l -(a7),d0","move.l d0,(a7)+","move.l (a7),d0"],"Remettre = <b>(a7)+</b> à gauche."],
 ["Copier 1 octet de a1 vers a2 et avancer les deux",["move.b (a1)+,(a2)+","move.b a1,a2","move.l (a1)+,(a2)+","move.b -(a1),-(a2)"],"Octet = .b · avancer après = (An)+."],
 ["Reculer puis copier 1 octet (copie depuis la fin)",["move.b -(a1),-(a2)","move.b (a1)-,(a2)-","move.b (a1)+,(a2)+","move.w -(a1),-(a2)"],"Reculer avant = -(An). (An)- n'existe pas."],
 ["Un de moins dans le compteur d0 (32 bits)",["subq.l #1,d0","subq.b #1,d0","addq.l #1,d0","sub.l d0,#1"],"D0.L est sur 32 bits → .l. Un # n'est jamais destination."],
