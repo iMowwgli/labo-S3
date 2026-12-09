@@ -309,8 +309,8 @@ details.stp>div{padding-bottom:.5rem}
 <!-- ============ COURS ============ -->
 <section class="tab" id="cours">
   <h2>Le cours</h2>
-  <div class="sub" id="coursSub"><button data-c="det" class="on">Déterminants</button><button data-c="inv">Inverse</button><button data-c="base">Changement de base</button><button data-c="diag">Diagonalisation</button><button data-c="app">Applications</button><button data-c="proj">Projecteurs</button><button data-c="trap">Pièges</button></div>
-  <div class="cpanel grid2 on" data-c="det">
+  <div class="sub" id="coursSub"><button data-c="exam" class="on">⚡ Avant l'exam</button><button data-c="det">Déterminants</button><button data-c="inv">Inverse</button><button data-c="base">Changement de base</button><button data-c="lin">Applis linéaires</button><button data-c="diag">Diagonalisation</button><button data-c="app">Applications</button><button data-c="proj">Projecteurs</button><button data-c="trap">Pièges</button></div>
+  <div class="cpanel grid2" data-c="det">
     <div class="card kc"><h3>Déterminant 2×2</h3><div class="key">$$\begin{vmatrix} a & b \\ c & d\end{vmatrix} = ad - bc$$</div><p class="one">Diagonale ↘ moins diagonale ↙.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Exemple : $\begin{vmatrix} 2 & 1 \\ 3 & 4\end{vmatrix} = 8 - 3 = 5$.</p></div></details></div>
     <div class="card kc wide"><h3>Déterminant 3×3</h3><div class="key">$$\begin{vmatrix} a & b & c\\ d & e & f \\ g & h & i\end{vmatrix} = a\begin{vmatrix} e & f\\ h & i\end{vmatrix} - b\begin{vmatrix} d & f\\ g & i\end{vmatrix} + c\begin{vmatrix} d & e\\ g & h\end{vmatrix}$$</div><p class="one">Développe selon la ligne ou colonne qui a le plus de 0.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Signes : $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$</p><p>Sarrus (3×3 seulement) : 3 diagonales ↘ − 3 diagonales ↙.</p></div></details></div>
     <div class="card kc wide"><h3>Développer selon une colonne</h3><div class="key">$$\det = \sum_i a_{i,j}\,(-1)^{i+j}\,M_{i,j}$$</div><p class="one">Coefficient × signe × mineur (on barre sa ligne et sa colonne). Choisis la colonne avec le plus de 0.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Signe de la case $(i,j)$ : $(-1)^{i+j}$, soit le damier $\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}$.</p><p>Si la colonne vaut $(1,0,0)$ : un seul terme, $1\times(-1)^{1+j}\times M_{1,j}$.</p><p>On barre la ligne <b>du coefficient non nul</b>, pas celle d'un 0.</p></div></details></div>
@@ -375,6 +375,59 @@ $$\begin{aligned}P_{A_3}(X) &= \begin{vmatrix}1-X&2&-2\\2&1-X&-2\\2&2&-3-X\end{v
     <div class="card kc"><h3>Matrice $A'$ dans la base concaténée</h3><div class="key">$$A' = \begin{pmatrix}0&0&0\\0&0&0\\0&0&1\end{pmatrix}$$</div><p class="one">Vecteurs de $F$ → colonne nulle ; vecteurs de $G$ → colonne de $I$.</p><details class="more"><summary>Rédaction type</summary><div class="lines"><p>$\mathcal{B}' = (\varepsilon_1,\varepsilon_2,\varepsilon_3)$, $\varepsilon_1,\varepsilon_2\in F$, $\varepsilon_3\in G$.</p><p>« D'après (a), $p(\varepsilon_1) = p(\varepsilon_2) = 0_E$ ; d'après (b), $p(\varepsilon_3) = \varepsilon_3$. »</p><p>L'ordre des 0 et des 1 suit l'ordre des vecteurs dans $\mathcal{B}'$.</p></div></details></div>
     <div class="card kc"><h3>Revenir à la base canonique</h3><div class="key">$$A = PA'P^{-1}$$</div><p class="one">$P$ = vecteurs de $\mathcal{B}'$ en colonnes. On ne demande pas de calculer.</p><details class="more"><summary>Détails</summary><div class="lines"><p>Vient de $A' = P^{-1}AP$.</p><p>✘ Pas $A = P^{-1}A'P$.</p></div></details></div>
     <div class="card kc wide"><h3>Pièges qui coûtent des points</h3><div class="lines"><p>✘ Oublier « par unicité » en 2023 (a) et (b).</p><p>✘ Oublier « car $p\circ p = p$ » pour $u\in\mathrm{Im}(p)$.</p><p>✘ Donner un $\mathrm{Vect}$ sans dire « libre, donc base » ni la dimension.</p><p>✘ $G$ défini par 2 équations dans $\mathbb{R}^3$ : c'est une droite, <b>un seul</b> vecteur.</p><p>✘ Résoudre un système pour décomposer $u$ alors que $w = p(u)$.</p><p>✘ Vérifier chaque vecteur de base dans <b>toutes</b> les équations.</p></div></div>
+  </div>
+  <div class="cpanel grid2 on" data-c="exam">
+    <div class="card kc wide"><h3>⚡ À lire 10 min avant l'exam</h3><p class="one">Que l'essentiel : ce qui tombe, et ce qui fait perdre des points.</p></div>
+    <div class="card kc wide"><h3>Diagonalisable ? À vue d'œil</h3><div class="lines">
+      <p>✔ Symétrique réelle → diagonalisable.</p>
+      <p>✔ $n$ valeurs propres distinctes → diagonalisable.</p>
+      <p>✔ $A^2 = A$ ou $A^2 = I_n$ → diagonalisable.</p>
+      <p>Triangulaire : les valeurs propres sont sur la diagonale.</p>
+      <p>Une seule valeur propre $\lambda$ : diagonalisable $\iff A = \lambda I_n$.</p>
+      <p>✘ $A^k = 0$ avec $A \neq 0$ → jamais diagonalisable.</p>
+      <p>Sinon : $\dim(E_\lambda) = n - \mathrm{rg}(A - \lambda I_n)$, à comparer à $m(\lambda)$ pour la valeur propre double.</p>
+    </div></div>
+    <div class="card kc wide"><h3>Réflexes de rédaction</h3><div class="lines">
+      <p>Écris chaque opération de pivot à droite : $(\mathrm{Eq}_2 - 2\,\mathrm{Eq}_1)$.</p>
+      <p>Justifie « libre » : un vecteur non nul, ou deux vecteurs non colinéaires.</p>
+      <p>Base = libre + génératrice, puis donne la dimension.</p>
+      <p>Colonnes de $P$ dans le même ordre que $D$.</p>
+      <p>Vérifie au brouillon : $AX = \lambda X$, $A^2 = A$, $AA^{-1} = I_3$.</p>
+      <p>Théorème du rang pour contrôler tes dimensions.</p>
+    </div></div>
+    <div class="card kc wide"><h3>Démo : $\mathcal{F}$ libre $\Rightarrow F\cap G = \{0_E\}$ (2024)</h3><p class="one">On part d'un <b>vecteur</b> $u$.</p><div class="lines">
+      <p>$\{0_E\}\subset F\cap G$ car $F$ et $G$ sont des sev.</p>
+      <p>Soit $u\in F\cap G$.</p>
+      <p>$u\in F = \mathrm{Vect}(\mathcal{B}_1)$ : $u = a_1e_1+\dots+a_ne_n$.</p>
+      <p>$u\in G = \mathrm{Vect}(\mathcal{B}_2)$ : $u = b_1\varepsilon_1+\dots+b_p\varepsilon_p$.</p>
+      <p>En soustrayant : $0_E = a_1e_1+\dots+a_ne_n-b_1\varepsilon_1-\dots-b_p\varepsilon_p$.</p>
+      <p>$\mathcal{F}$ libre donc $(a_1,\dots,a_n,-b_1,\dots,-b_p) = (0,\dots,0)$, donc $u = 0_E$.</p>
+    </div></div>
+    <div class="card kc wide"><h3>Démo : $F\cap G = \{0_E\}\Rightarrow\mathcal{F}$ libre (2023)</h3><p class="one">On part d'une <b>combinaison nulle</b>.</p><div class="lines">
+      <p>Soit $a_1e_1+\dots+a_ne_n+b_1\varepsilon_1+\dots+b_p\varepsilon_p = 0_E$.</p>
+      <p>Alors $a_1e_1+\dots+a_ne_n = -b_1\varepsilon_1-\dots-b_p\varepsilon_p$.</p>
+      <p>Le membre de gauche est dans $F$, celui de droite dans $G$ : ce vecteur est dans $F\cap G = \{0_E\}$.</p>
+      <p>$\mathcal{B}_1$ libre : $(a_1,\dots,a_n) = (0,\dots,0)$.</p>
+      <p>$\mathcal{B}_2$ libre : $(b_1,\dots,b_p) = (0,\dots,0)$. Donc $\mathcal{F}$ est libre.</p>
+      <p>⚠ Ici on utilise $\mathcal{B}_1$ et $\mathcal{B}_2$, pas $\mathcal{F}$.</p>
+    </div></div>
+    <div class="card kc wide"><h3>Démo : $f$ injective $\iff\mathrm{Ker}(f) = \{0_E\}$ (2025)</h3><div class="lines">
+      <p><b>⇒ :</b> $f$ linéaire donc $f(0_E) = 0_F$ : $\{0_E\}\subset\mathrm{Ker}(f)$.</p>
+      <p>Soit $u\in\mathrm{Ker}(f)$ : $f(u) = 0_F = f(0_E)$, et $f$ injective donc $u = 0_E$.</p>
+      <p><b>⇐ :</b> soient $(u,v)\in E^2$ tels que $f(u) = f(v)$.</p>
+      <p>$f$ linéaire : $f(u-v) = f(u)-f(v) = 0_F$, donc $u-v\in\mathrm{Ker}(f) = \{0_E\}$.</p>
+      <p>Donc $u = v$ : $f$ est injective.</p>
+    </div></div>
+  </div>
+  <div class="cpanel grid2" data-c="lin">
+    <div class="card kc wide"><h3>Le squelette de l'exo (annales)</h3><div class="key">$$A \ \to\ \mathrm{Ker}(f)\ \to\ \mathrm{Im}(f)\ \to\ \text{théorème du rang}\ \to\ S$$</div><p class="one">Toujours dans cet ordre : chaque question sert la suivante.</p></div>
+    <div class="card kc"><h3>Montrer que $f$ est linéaire</h3><div class="key">$$f(\lambda u + v) = \lambda f(u) + f(v)$$</div><p class="one">Pour tous $(u,v)\in E^2$ et $\lambda\in\mathbb{R}$.</p><details class="more"><summary>Rédaction type</summary><div class="lines"><p>Soient $(P,Q)\in\mathbb{R}_2[X]^2$ et $\lambda\in\mathbb{R}$.</p><p>$f(\lambda P + Q) = \dots$ (on développe ; la dérivation est linéaire : $(\lambda P+Q)' = \lambda P' + Q'$).</p><p>$= \lambda f(P) + f(Q)$, donc $f$ est linéaire.</p><p>Endomorphisme : vérifier aussi que $f(P)\in\mathbb{R}_2[X]$ (degré $\le 2$).</p></div></details></div>
+    <div class="card kc"><h3>Matrice de $f$</h3><div class="key">$$\text{colonne } j = \text{coordonnées de } f(e_j)$$</div><p class="one">Calcule $f(1)$, $f(X)$, $f(X^2)$ et range leurs coordonnées <b>en colonnes</b>.</p><details class="more"><summary>Exemple</summary><div class="lines"><p>$f(P) = (X-1)P'$ :</p><p>$f(1) = 0$, $f(X) = -1 + X$, $f(X^2) = -2X + 2X^2$.</p><p>$A = \begin{pmatrix}0 & -1 & 0\\ 0 & 1 & -2\\ 0 & 0 & 2\end{pmatrix}$</p></div></details></div>
+    <div class="card kc"><h3>Base de $\mathrm{Ker}(f)$</h3><div class="key">$$P\in\mathrm{Ker}(f) \iff A\begin{pmatrix}a\\b\\c\end{pmatrix} = 0$$</div><p class="one">Système → Vect → libre → base → dimension.</p><details class="more"><summary>Rédaction type</summary><div class="lines"><p>Soit $P = a + bX + cX^2$.</p><p>Pivot de Gauss, opérations écrites à droite.</p><p>Exemple ci-dessus : $b = c = 0$, $a$ libre.</p><p>$\mathrm{Ker}(f) = \mathrm{Vect}(1)$, $1 \neq 0$ donc libre : base, $\dim(\mathrm{Ker}(f)) = 1$.</p></div></details></div>
+    <div class="card kc"><h3>Base de $\mathrm{Im}(f)$</h3><div class="key">$$\mathrm{Im}(f) = \mathrm{Vect}\big(f(1), f(X), f(X^2)\big)$$</div><p class="one">Le rang donne combien de colonnes garder, puis prends-en autant de non colinéaires.</p><details class="more"><summary>Rédaction type</summary><div class="lines"><p>$\mathrm{rg}(f) = 3 - \dim(\mathrm{Ker}(f)) = 2$.</p><p>$f(1) = 0$ : on le retire.</p><p>$X - 1$ et $2X^2 - 2X$ ne sont pas colinéaires, donc libres : base de $\mathrm{Im}(f)$.</p></div></details></div>
+    <div class="card kc"><h3>Théorème du rang</h3><div class="key">$$\dim(E) = \dim(\mathrm{Ker}(f)) + \mathrm{rg}(f)$$</div><p class="one">Pour $f\in\mathcal{L}(E,F)$ avec $E$ de dimension finie.</p><details class="more"><summary>« Vérifier la compatibilité »</summary><div class="lines"><p>Énonce le théorème (avec l'hypothèse).</p><p>Puis : $\dim(\mathbb{R}_2[X]) = 3 = 1 + 2$ ✔</p></div></details></div>
+    <div class="card kc"><h3>Injective, surjective, bijective</h3><div class="key">$$f \text{ injective} \iff \mathrm{Ker}(f) = \{0_E\}$$</div><p class="one">$f$ surjective $\iff \mathrm{Im}(f) = F \iff \mathrm{rg}(f) = \dim(F)$.</p><details class="more"><summary>Si $\dim(E) = \dim(F)$</summary><div class="lines"><p>injective $\iff$ surjective $\iff$ bijective.</p><p>$\iff \det(A) \neq 0 \iff 0\notin\mathrm{Sp}(A)$.</p><p>Un seul des trois suffit (théorème du rang).</p></div></details></div>
+    <div class="card kc wide"><h3>Ensemble $S$ des $P$ tels que $f(P) = Q$</h3><div class="key">$$S = \{P_0 + K,\ K\in\mathrm{Ker}(f)\}$$</div><p class="one">Une solution particulière + le noyau.</p><details class="more"><summary>Rédaction type</summary><div class="lines"><p>$f(P) = Q \iff A\begin{pmatrix}a\\b\\c\end{pmatrix} = $ coordonnées de $Q$.</p><p>Pivot → une solution $P_0$.</p><p>$S = \{P_0 + \lambda P_1,\ \lambda\in\mathbb{R}\}$ avec $\mathrm{Ker}(f) = \mathrm{Vect}(P_1)$.</p><p>Si le système est impossible : $Q\notin\mathrm{Im}(f)$ et $S = \emptyset$.</p></div></details></div>
   </div>
   <div class="cpanel" data-c="trap"><div class="card lines">
     <p>✘ Développer $P_A$ en entier au lieu de le <b>factoriser</b>.</p>
