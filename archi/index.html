@@ -77,13 +77,42 @@ a{color:var(--acc)}
 .bar button.p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#0a0b16;border:0;font-weight:800}
 #score{font-weight:700;color:var(--ok)}
 #exam::before,#exam .num{background:linear-gradient(90deg,#8b7bff,#ff6fae)}
+
+nav .w{display:flex;align-items:center;gap:10px;padding:10px 16px;overflow:visible}
+nav .back{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;padding:0;font-size:16px;background:var(--card);border:1px solid var(--line);color:var(--fg)}
+nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px}
+nav .links::-webkit-scrollbar{display:none}
+nav .links a{flex:none;display:flex;align-items:center;gap:6px;background:none;border:0;border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--mut)}
+nav .links a i{font-style:normal;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0a0b16;background:var(--c)}
+nav .links a:hover{color:var(--fg)}
+nav .links a.on{background:var(--c);color:#0a0b16}
+nav .links a.on i{background:#0a0b16;color:var(--c)}
+.train{margin-top:18px;padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px dashed var(--c)}
+.trh{font-weight:800;color:var(--c);margin-bottom:6px}
+.paper .ex{text-align:left;font-size:13.5px;color:#333}
+.paper .ex ol{margin:6px 0;padding-left:20px}
+.paper pre{background:#f4f5fb;color:#000;border:1px solid #ccc}
+.paper input.f{width:26px}
+.bar.ops button{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+pre.hp input.h{background:#16183a;border:1px dashed var(--c);border-radius:5px;color:#ffd27a;font:13px ui-monospace,Menlo,monospace;padding:0 4px;height:22px}
+pre.hp input.h.ok{border:1px solid var(--ok);color:var(--ok)}pre.hp input.h.ko{border:1px solid var(--ko)}
+.sc{font-weight:700;color:var(--ok)}
+#trProg .paper table{min-width:0}#trProg .paper td{display:inline-block;border:0;padding:4px 8px}#trProg .paper tr:last-child td{border:0}
 </style>
 </head>
 <body>
 <nav><div class="w">
-  <a href="../#b6">← labo-S3</a>
-  <a href="#exam">🎯 Entraînement</a><a href="#move">① MOVE</a><a href="#flags">② Flags</a>
-  <a href="#prog">③ Programme</a><a href="#rot">④ SWAP/ROL</a><a href="#code">⑤ Code</a><a href="#ann">Annales</a><a href="#valid">Bonus midterm</a>
+  <a class="back" href="../#b6">←</a>
+  <div class="links">
+    <a href="#exam" style="--c:#b07bff">🎯 Sujet</a>
+    <a href="#move" style="--c:#8b7bff"><i>1</i>MOVE</a>
+    <a href="#flags" style="--c:#5fb4ff"><i>2</i>Flags</a>
+    <a href="#prog" style="--c:#3ee0a8"><i>3</i>Programme</a>
+    <a href="#rot" style="--c:#ffc36b"><i>4</i>SWAP/ROL</a>
+    <a href="#code" style="--c:#ff6fae"><i>5</i>Code</a>
+    <a href="#ann" style="--c:#b9a8ff">Annales</a>
+    <a href="#valid" style="--c:#9a9fc6">Midterm</a>
+  </div>
 </div></nav>
 <main class="w">
 
@@ -135,6 +164,7 @@ a{color:var(--acc)}
   <p>En .L on complète à 8 chiffres : <code>#5012</code> → <code>00 00 13 94</code></p>
   <p><code>#$5006</code> = valeur · <code>$5006</code> = lire la mémoire</p>
 </div>
+<div class="train" id="trMove"></div>
 </section>
 <section class="sec" id="flags" style="--c:#5fb4ff">
 <div class="sh"><span class="num">2</span><h2>Additions + N Z V C</h2><span class="pts">3 pts</span></div>
@@ -161,6 +191,7 @@ a{color:var(--acc)}
   <tr><td>$FFFF + $0003 (.W)</td><td>$0002</td><td>0 0 0 1</td></tr>
   <tr><td>$11223344 + $77665544</td><td>$88888888</td><td>1 0 1 0</td></tr>
 </table></div>
+<div class="train" id="trFlags"></div>
 </section>
 <section class="sec" id="prog" style="--c:#3ee0a8">
 <div class="sh"><span class="num">3</span><h2>Suivre un programme</h2><span class="pts">3 pts</span></div>
@@ -184,6 +215,7 @@ a{color:var(--acc)}
   <p><code>#$99999999</code> + <code>dbra</code> → $9999+1 → <b>$999A tours</b></p>
   <p><code>cmp.w</code> / <code>tst.b</code> : seulement la partie basse, en signé ($9382 est négatif)</p>
 </div>
+<div class="train" id="trProg"></div>
 </section>
 <section class="sec" id="rot" style="--c:#ffc36b">
 <div class="sh"><span class="num">4</span><h2>SWAP / ROL / ROR</h2><span class="pts">2 pts</span></div>
@@ -204,6 +236,7 @@ a{color:var(--acc)}
 rol.w #4,d1  <i>; $12346785</i>     rol.l #4,d1  <i>; $ABBCCDDA</i>
 rol.b #4,d1  <i>; $12346758</i>     rol.w #8,d1  <i>; $ABBCDACD</i>
 swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
+<div class="train" id="trRot"></div>
 </section>
 <section class="sec" id="code" style="--c:#ff6fae">
 <div class="sh"><span class="num">5</span><h2>Écrire un sous-programme</h2><span class="pts">9 pts</span></div>
@@ -276,6 +309,7 @@ ToUpperString movem.l d1/a0,-(a7)
         movem.l (a7)+,d1/a0
         rts</pre>
 </details>
+<div class="train" id="trCode"></div>
 </section>
 <section class="sec" id="ann" style="--c:#b9a8ff">
 <div class="sh"><span class="num">📚</span><h2>Annales — réponses</h2></div>
@@ -410,5 +444,185 @@ q('#vide').onclick=build;
 q('#sol').onclick=()=>{const o=exp();document.querySelectorAll('.paper input').forEach(inp=>{const k=inp.dataset.k;inp.value=k[0]=='r'&&!o[k]?'Aucun changement':o[k];inp.className=(inp.classList.contains('f')?'f ':'')+'ok'})};
 sel.onchange=build;build();
 </script>
+<script>
+/* ===== nav active ===== */
+(function(){const L=[...document.querySelectorAll('nav .links a')];const m={};L.forEach(a=>m[a.getAttribute('href').slice(1)]=a);
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){L.forEach(a=>a.classList.remove('on'));const a=m[e.target.id];if(a){a.classList.add('on');a.scrollIntoView({inline:'center',block:'nearest'})}}}),{rootMargin:'-45% 0px -50% 0px'});
+ document.querySelectorAll('section.sec').forEach(s=>io.observe(s))})();
+/* ===== helpers ===== */
+const $$=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[Math.floor(Math.random()*a.length)];
+const X=(v,d)=>(v>>>0).toString(16).toUpperCase().padStart(d,'0');
+const NZ=s=>s.toUpperCase().replace(/\s+/g,'').replace(/^\$|^0X/,'').replace(/^0+(?=.)/,'');
+const NR=s=>{s=s.toUpperCase().replace(/\s+/g,'');if(/^(AUCUN.*|-|RIEN|)$/.test(s))return'';const m=s.match(/^(A\d)=?\$?([0-9A-F]+)$/);return m?m[1]+'='+parseInt(m[2],16):s};
+function mark(inp,ok){inp.classList.remove('ok','ko');inp.classList.add(ok?'ok':'ko');return ok}
+function frame(id,title,html){const el=$$(id);el.innerHTML=`<div class="trh">🎯 ${title}</div>`+html;return el}
+const M0=[0x54,0xAF,0x18,0xB9,0xE7,0x21,0x48,0xC0,0xC9,0x10,0x11,0xC8,0xD4,0x36,0x1F,0x88,0x13,0x79,0x01,0x80,0x42,0x1A,0x2D,0x49];
+const DP=[0xFFFFFFFB,0xFFFFFFFF,0x0000000A,0x0000FFF0,0x8888FFFE,0x4444FFFE,0x00000008,0xFFFF0005,0x1111FFF9,0x00000004,0x0000FFFC,0x00000003];
+const s16=v=>{v&=0xFFFF;return v&0x8000?v-65536:v},sd=v=>v<0?'−'+(-v):''+v;
+
+/* ===== ① MOVE ===== */
+function genMove(){
+ for(let t=0;t<3000;t++){const D=[0,1,2].map(()=>P(DP)),A=[0x5000,0x5008,0x5010],mem=M0.slice();
+  const sz=P(['B','W','L']),n={B:1,W:2,L:4}[sz],st=[`.${sz} → ${n} octet${n>1?'s':''}`];let regs=[];
+  const ok=x=>x>=0x5000&&x+n<=0x5018&&(n==1||x%2==0);
+  function ea(k){const a=R(0,2);let txt,ad,ex;
+   if(k=='imm'){const dec=Math.random()<.35;const v=dec?(n==1?R(10,255):R(10,9999)):(n==1?R(0,255):n==2?R(0,65535):R(0,65535)*65536+R(0,65535));
+     return{txt:dec?'#'+v:'#$'+X(v,1),v:v>>>0,ex:dec?`#${v} est en décimal = $${X(v,n*2)}`:`valeur immédiate $${X(v,n*2)}`}}
+   if(k=='abs'){ad=0x5000+R(0,23);txt='$'+X(ad,4);ex=`${txt} sans # → adresse $${X(ad,4)}`}
+   if(k=='ind'){ad=A[a];txt=`(A${a})`;ex=`(A${a}) = $${X(ad,4)}`}
+   if(k=='post'){ad=A[a];A[a]+=n;regs.push(a);txt=`(A${a})+`;ex=`(A${a})+ → $${X(ad,4)}, puis A${a} = $${X(A[a],4)}`}
+   if(k=='pre'){A[a]-=n;ad=A[a];regs.push(a);txt=`-(A${a})`;ex=`-(A${a}) → A${a} = $${X(ad,4)} d'abord`}
+   if(k=='disp'){const d=R(-16,16);ad=A[a]+d;txt=`${d}(A${a})`;ex=`$${X(A[a],4)} ${d<0?'−':'+'} ${Math.abs(d)} = $${X(ad,4)}`}
+   if(k=='idx'){const d=R(-10,10),r=R(0,2),w=Math.random()<.6,iv=w?s16(D[r]):(D[r]|0);ad=A[a]+d+iv;txt=`${d}(A${a},D${r}.${w?'W':'L'})`;
+     ex=`$${X(A[a],4)} ${d<0?'−':'+'} ${Math.abs(d)} + D${r}.${w?'W':'L'} (${sd(iv)}) = $${X(ad,4)}`}
+   return{txt,ad,ex}}
+  const S=ea(P(['abs','ind','post','pre','disp','idx','idx','imm']));if(S.ad!==undefined&&!ok(S.ad))continue;
+  let v;if(S.v!==undefined){v=S.v%(2**(8*n));st.push('Source : '+S.ex)}else{v=0;const b=[];for(let i=0;i<n;i++){v=v*256+mem[S.ad-0x5000+i];b.push(X(mem[S.ad-0x5000+i],2))}st.push(`Source : ${S.ex} → on lit ${b.join(' ')}`)}
+  const T=ea(P(['ind','post','pre','disp','idx','idx','abs']));if(!ok(T.ad))continue;
+  const ln=Math.floor((T.ad-0x5000)/8);if(Math.floor((T.ad+n-1-0x5000)/8)!==ln)continue;
+  const by=[];for(let i=n-1,w=v;i>=0;i--){by[i]=w%256;w=Math.floor(w/256)}by.forEach((b,i)=>mem[T.ad-0x5000+i]=b);
+  st.push('Destination : '+T.ex);st.push(`On écrit ${by.map(b=>X(b,2)).join(' ')} en $${X(T.ad,4)}`);
+  regs=[...new Set(regs)];if(regs.length>1)continue;
+  return{D,ins:`MOVE.${sz} ${S.txt},${T.txt}`,addr:'$'+X(0x5000+8*ln,6),bytes:mem.slice(8*ln,8*ln+8).map(b=>X(b,2)).join(' '),reg:regs.length?`A${regs[0]} = $${X(A[regs[0]],8)}`:'',st}}}
+function trMove(){const g=genMove();
+ const el=frame('#trMove','Entraîne-toi — une ligne de l\'Ex1',`<div class="paper"><div class="vi">D0 = $${X(g.D[0],8)}   A0 = $00005000\nD1 = $${X(g.D[1],8)}   A1 = $00005008\nD2 = $${X(g.D[2],8)}   A2 = $00005010\n\n$005000 54 AF 18 B9 E7 21 48 C0\n$005008 C9 10 11 C8 D4 36 1F 88\n$005010 13 79 01 80 42 1A 2D 49</div>
+ <table><tr><th>Instruction</th><th colspan="2">Mémoire</th><th>Registre</th></tr><tr><td class="l">${g.ins}</td><td style="width:90px"><input class="a"></td><td style="width:220px"><input class="m"></td><td style="width:170px"><input class="r"></td></tr></table><div class="ex"></div></div>
+ <div class="bar"><button class="p">Corriger</button><button class="s">Solution</button><button class="n">Nouvelle</button><span class="sc"></span></div>`);
+ const q=c=>el.querySelector(c);
+ q('.p').onclick=()=>{const a=mark(q('.a'),NZ(q('.a').value)===NZ(g.addr)),b=mark(q('.m'),q('.m').value.toUpperCase().replace(/[^0-9A-F]/g,'')===g.bytes.replace(/ /g,'')),c=mark(q('.r'),NR(q('.r').value)===NR(g.reg));q('.sc').textContent=a&&b&&c?'✓ Parfait':'Pas encore'};
+ q('.s').onclick=()=>{q('.a').value=g.addr;q('.m').value=g.bytes;q('.r').value=g.reg||'Aucun changement';q('.ex').innerHTML='<ol>'+g.st.map(x=>'<li>'+x+'</li>').join('')+'</ol>'};
+ q('.n').onclick=trMove}
+
+/* ===== ② Flags ===== */
+function trFlags(){const b=P([8,16,32]),M=2**b,cat=P(['V','C','VC','0','Z']);let a,c,r,f;
+ for(let t=0;t<600;t++){a=Math.floor(Math.random()*M);c=cat=='Z'&&t%2?(M-a)%M:Math.floor(Math.random()*M);const s=a+c,top=v=>Math.floor(v/2**(b-1))&1;r=s%M;
+  f=[top(r),r?0:1,(top(a)==top(c)&&top(r)!=top(a))?1:0,s>=M?1:0];if({V:f[2]&&!f[3],C:f[3]&&!f[2],VC:f[2]&&f[3],'0':!f[2]&&!f[3],Z:f[1]}[cat])break}
+ const d=b/4,el=frame('#trFlags','Entraîne-toi — une ligne de l\'Ex2',`<div class="paper"><table><tr><th>Opération</th><th>Taille<br>(bits)</th><th>Résultat<br>(hexadécimal)</th><th>N</th><th>Z</th><th>V</th><th>C</th></tr>
+ <tr><td class="l">$${X(a,d)} + $${X(c,d)}</td><td>${b}</td><td style="width:150px"><input class="v"></td>${[0,1,2,3].map(i=>`<td><input class="f" data-i="${i}" maxlength="1"></td>`).join('')}</tr></table><div class="ex"></div></div>
+ <div class="bar"><button class="p">Corriger</button><button class="s">Solution</button><button class="n">Nouvelle</button><span class="sc"></span></div>`);
+ const q=c=>el.querySelector(c),sg=v=>(Math.floor(v/2**(b-1))&1)?'neg':'pos';
+ q('.p').onclick=()=>{let ok=mark(q('.v'),q('.v').value.trim()!==''&&NZ(q('.v').value)===NZ(X(r,d)));el.querySelectorAll('.f').forEach(i=>{ok=mark(i,i.value.trim()===''+f[i.dataset.i])&&ok});q('.sc').textContent=ok?'✓ Parfait':'Pas encore'};
+ q('.s').onclick=()=>{q('.v').value='$'+X(r,d);el.querySelectorAll('.f').forEach(i=>i.value=f[i.dataset.i]);
+  q('.ex').innerHTML=`<ol><li>$${X(a,d)} + $${X(c,d)} = $${X(a+c,1)}</li><li>C = ${f[3]} ${f[3]?'(chiffre en trop)':''}</li><li>N = ${f[0]} · Z = ${f[1]}</li><li>V = ${f[2]} : ${sg(a)} + ${sg(c)} → ${sg(r)}</li></ol>`};
+ q('.n').onclick=trFlags}
+
+/* ===== ③ Programme ===== */
+function trProg(){
+ const ty=P(['cmp','cmp','tst']);let d7,l1,l2,taken,why1;
+ if(ty=='cmp'){const w=P([R(0,0x7FFF),R(0x8000,0xFFFF),R(0,0x200)]);d7=P([w,R(1,0xFFFF)*65536+w])>>>0;const y=P([4,0x10,0x80,0x100,0x7000,R(1,0x400)]),br=P(['bgt','blt']);
+  l1=`cmpi.w  #$${X(y,1)},d7`;l2=`${br.padEnd(8)}next2`;const v=s16(d7);taken=br=='bgt'?v>y:v<y;why1=`D7.W = $${X(d7&0xFFFF,4)} = ${sd(v)} ${br=='bgt'?'>':'<'} ${y} ? ${taken?'oui':'non'}`}
+ else{d7=(R(0,0xFFFF)*65536+R(0,0xFFFF))>>>0;const br=P(['bmi','bpl']);l1='tst.b   d7';l2=`${br.padEnd(8)}next2`;const neg=(d7&0x80)!=0;taken=br=='bmi'?neg:!neg;why1=`D7.B = $${X(d7&0xFF,2)} ${neg?'négatif':'positif'} → ${br} ${taken?'pris':'non pris'}`}
+ const D1=taken?1:2;
+ const sz=P(['b','b','w']),stp=P(sz=='b'?[1,1,2,0x10]:[1,2]),bits=sz=='b'?8:16,k=sz=='b'?R(2,Math.floor(255/stp)):R(2,0x3000);const low=k*stp;
+ const N=(Math.random()<.5?low:low+R(1,sz=='b'?20:3)*2**bits);const ndec=Math.random()<.5;
+ const D2=k;
+ const w3=P([R(0x10,0xFF),R(0x100,0x9FFF)]),M3=(Math.random()<.5?w3:(R(1,0xFFFF)*65536+w3))>>>0,D3=w3+1;
+ const src=`Main    move.l  #$${X(d7,1)},d7
+next1   moveq.l #1,d1
+        ${l1}
+        ${l2}
+        moveq.l #2,d1
+next2   clr.l   d2
+        move.l  #${ndec?N:'$'+X(N,1)},d0
+loop2   addq.l  #1,d2
+        sub${stp>8?'i':'q'}.${sz}  #${stp>8?'$'+X(stp,1):stp},d0
+        bne     loop2
+next3   clr.l   d3
+        move.l  #$${X(M3,1)},d0
+loop3   addq.l  #1,d3
+        dbra    d0,loop3`;
+ const el=frame('#trProg','Entraîne-toi — un Ex3 du partiel',`<pre>${src}</pre><div class="paper"><table><tr><th colspan="3">Valeurs des registres après exécution du programme.<br><small>Utilisez la représentation hexadécimale sur 32 bits.</small></th></tr>
+ <tr><td>D1 = $<input class="i1" style="width:110px"></td><td>D2 = $<input class="i2" style="width:110px"></td><td>D3 = $<input class="i3" style="width:110px"></td></tr></table><div class="ex"></div></div>
+ <div class="bar"><button class="p">Corriger</button><button class="s">Solution</button><button class="n">Nouveau</button><span class="sc"></span></div>`);
+ const q=c=>el.querySelector(c),W=[D1,D2,D3];
+ q('.p').onclick=()=>{let ok=true;[1,2,3].forEach(i=>{ok=mark(q('.i'+i),q('.i'+i).value.trim()!==''&&NZ(q('.i'+i).value)===NZ(X(W[i-1],1)))&&ok});q('.sc').textContent=ok?'✓ Parfait':'Pas encore'};
+ q('.s').onclick=()=>{[1,2,3].forEach(i=>q('.i'+i).value=X(W[i-1],8));
+  q('.ex').innerHTML=`<ol><li>${why1} → D1 = ${D1}</li><li>${ndec?N+' = $'+X(N,1)+' · ':''}sub.${sz} → on garde ${sz=='b'?'l\'octet':'le mot'} $${X(low,bits/4)} ; ${low} / ${stp} = ${k} tours → D2 = $${X(k,1)}</li><li>dbra → D0.W = $${X(w3,4)}, +1 tour → D3 = $${X(D3,1)}</li></ol>`};
+ q('.n').onclick=trProg}
+
+/* ===== ④ SWAP/ROL ===== */
+function rotN(v,bits,k,l){const M=2**bits,lo=v%M,hi=v-lo,r=l?((lo*2**k)%M+Math.floor(lo/2**(bits-k))):(Math.floor(lo/2**k)+(lo%2**k)*2**(bits-k));return hi+r}
+const OPS={'swap':v=>(v%65536)*65536+Math.floor(v/65536),'rol.l #4':v=>rotN(v,32,4,1),'ror.l #4':v=>rotN(v,32,4,0),'rol.l #8':v=>rotN(v,32,8,1),'ror.l #8':v=>rotN(v,32,8,0),
+ 'rol.w #4':v=>rotN(v,16,4,1),'ror.w #4':v=>rotN(v,16,4,0),'rol.w #8':v=>rotN(v,16,8,1),'rol.b #4':v=>rotN(v,8,4,1)};
+function trRot(){const s=parseInt('0123456789ABCDEF'.split('').sort(()=>Math.random()-.5).slice(0,8).join(''),16);let g,seq;
+ do{seq=[];g=s;for(let i=0;i<3;i++){const o=P(Object.keys(OPS));seq.push(o);g=OPS[o](g)}}while(g===s||seq[0]===seq[1]);
+ let mine=[],cur=s;
+ const el=frame('#trRot','Entraîne-toi — un Ex4 du partiel',`<div class="paper"><p>Valeur initiale de D1 : <b>$${X(s,8)}</b> ; valeur finale de D1 : <b>$${X(g,8)}</b>.<br>Attention, utilisez au maximum trois lignes d'instructions.</p>
+ <pre class="pp"></pre><p>D1 actuel : <b class="cur"></b></p></div>
+ <div class="bar ops">${Object.keys(OPS).map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>
+ <div class="bar"><button class="u">Annuler</button><button class="s">Solution</button><button class="n">Nouveau</button><span class="sc"></span></div>`);
+ const q=c=>el.querySelector(c);
+ function draw(){q('.pp').textContent=mine.length?mine.map(o=>o=='swap'?'swap   d1':o.replace(' ','  ')+',d1').join('\n'):'(clique les instructions)';q('.cur').textContent='$'+X(cur,8);
+  q('.sc').textContent=cur===g?`✓ Gagné en ${mine.length} ligne(s)`:mine.length>=3?'3 lignes : annule et réessaie':''}
+ el.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(mine.length>=3||cur===g)return;mine.push(b.dataset.o);cur=OPS[b.dataset.o](cur);draw()});
+ q('.u').onclick=()=>{mine.pop();cur=mine.reduce((v,o)=>OPS[o](v),s);draw()};
+ q('.s').onclick=()=>{let v=s;q('.sc').textContent='Une solution : '+seq.map(o=>{v=OPS[o](v);return o+' → $'+X(v,8)}).join(' · ')};
+ q('.n').onclick=trRot;draw()}
+
+/* ===== ⑤ Code : trous ===== */
+const CODES={
+ copy:`CopyInc movem.l [d0/a1/a2],-(a7)
+\\loop   move.b  [(a1)+],[(a2)+]
+        [subq.l]  #1,d0
+        [bne]     \\loop
+        movem.l (a7)+,d0/a1/a2
+        [rts]
+
+CopyDec move.l  d0,-(a7)
+        [adda.l]  d0,a1
+        adda.l  d0,[a2]
+\\loop   move.b  [-(a1)],[-(a2)]
+        subq.l  #1,d0
+        bne     \\loop
+        move.l  [(a7)+],d0
+        rts
+
+Copy    [tst.l]   d0
+        [beq]     \\quit
+        [cmpa.l]  a1,a2
+        beq     \\quit
+        [blo]     \\inc
+\\dec    jsr     [CopyDec]
+        rts
+\\inc    jsr     CopyInc
+\\quit   rts`,
+ upper:`IsLower cmp.b   [#'a'],d1
+        [blo]     \\false
+        cmp.b   #'z',d1
+        [bhi]     \\false
+\\true   moveq.l [#1],d0
+        rts
+\\false  moveq.l #0,d0
+        rts
+
+ToUpperChar move.l [d0],-(a7)
+        [jsr]     IsLower
+        tst.l   d0
+        [beq]     \\quit
+        addi.b  [#'A'-'a'],d1
+\\quit   move.l  (a7)+,d0
+        rts
+
+ToUpperString movem.l [d1/a0],-(a7)
+\\loop   move.b  [(a0)],d1
+        jsr     ToUpperChar
+        move.b  d1,[(a0)+]
+        [bne]     \\loop
+        movem.l (a7)+,d1/a0
+        rts`};
+const ALT={'subq.l':['subi.l','sub.l'],'bne':['bne.s'],'blo':['bcs','blo.s'],'bhi':['bhi.s'],'beq':['beq.s'],'cmpa.l':['cmpa'],'jsr':['bsr'],"#'a'":['#$61','#97'],'#1':['#$1'],"#'A'-'a'":['#-32','#-$20','#$e0','#224'],'d0/a1/a2':['d0/a1-a2']};
+const HN=s=>{s=s.replace(/\s+/g,'');if(!/'/.test(s))s=s.toLowerCase();if(s.includes('/')&&!s.includes('('))s=s.split('/').sort().join('/');return s};
+function trCode(which){which=which||'copy';
+ const html=CODES[which].replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\[([^\]]+)\]/g,(m,a)=>`<input class="h" data-a="${a.replace(/"/g,'&quot;')}" size="${Math.max(a.length,3)}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+ const el=frame('#trCode','Entraîne-toi — textes à trous',`<div class="bar"><button class="t1 ${which=='copy'?'p':''}">Partiel 25/26 · Copy</button><button class="t2 ${which=='upper'?'p':''}">Partiel 24/25 · ToUpper</button></div>
+ <pre class="hp">${html}</pre><div class="bar"><button class="p c">Corriger</button><button class="s">Réponses</button><button class="v">Vider</button><span class="sc"></span></div>`);
+ const q=c=>el.querySelector(c),all=()=>el.querySelectorAll('input.h');
+ q('.t1').onclick=()=>trCode('copy');q('.t2').onclick=()=>trCode('upper');
+ q('.c').onclick=()=>{let g=0,t=0;all().forEach(h=>{t++;const a=h.dataset.a,acc=[a,...(ALT[a]||[])].map(HN);if(mark(h,acc.includes(HN(h.value))))g++});q('.sc').textContent=g+' / '+t};
+ q('.s').onclick=()=>all().forEach(h=>{h.value=h.dataset.a;mark(h,true)});
+ q('.v').onclick=()=>trCode(which)}
+trMove();trFlags();trProg();trRot();trCode();
+</script>
+
 </body>
 </html>
