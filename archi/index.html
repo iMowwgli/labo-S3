@@ -98,6 +98,14 @@ pre.hp input.h{background:#16183a;border:1px dashed var(--c);border-radius:5px;c
 pre.hp input.h.ok{border:1px solid var(--ok);color:var(--ok)}pre.hp input.h.ko{border:1px solid var(--ko)}
 .sc{font-weight:700;color:var(--ok)}
 #trProg .paper table{min-width:0}#trProg .paper td{display:inline-block;border:0;padding:4px 8px}#trProg .paper tr:last-child td{border:0}
+.qc{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.qp{font-weight:700;margin-bottom:6px}
+.qo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
+.qo button{font:13.5px ui-monospace,Menlo,monospace;text-align:left;background:#0b0c1c;color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer}
+.qo button:hover{border-color:var(--c)}
+.qo button.ok{border-color:var(--ok);background:rgba(62,224,168,.12)}.qo button.ko{border-color:var(--ko);background:rgba(255,107,138,.12)}
+.qe{font-size:14px;color:var(--mut);margin-top:6px}
+.qs{font-weight:800;color:var(--c)}
 </style>
 </head>
 <body>
@@ -240,6 +248,27 @@ swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
 </section>
 <section class="sec" id="code" style="--c:#ff6fae">
 <div class="sh"><span class="num">5</span><h2>Écrire un sous-programme</h2><span class="pts">9 pts</span></div>
+<h3>Coder = traduire du français</h3>
+<div class="tw"><table>
+<tr><th>Tu penses…</th><th>Tu écris</th></tr>
+<tr><td>je sauvegarde d0, a1, a2</td><td><code>movem.l d0/a1/a2,-(a7)</code></td></tr>
+<tr><td>je les remets</td><td><code>movem.l (a7)+,d0/a1/a2</code></td></tr>
+<tr><td>je copie 1 octet et j'avance</td><td><code>move.b (a1)+,(a2)+</code></td></tr>
+<tr><td>je lis le caractère</td><td><code>move.b (a0),d1</code></td></tr>
+<tr><td>un de moins</td><td><code>subq.l #1,d0</code></td></tr>
+<tr><td>recommence tant que pas 0</td><td><code>bne \loop</code></td></tr>
+<tr><td>si d0 = 0, je quitte</td><td><code>tst.l d0</code> · <code>beq \quit</code></td></tr>
+<tr><td>si d1 &lt; 'a' → faux</td><td><code>cmp.b #'a',d1</code> · <code>blo \false</code></td></tr>
+<tr><td>je renvoie 1</td><td><code>moveq.l #1,d0</code></td></tr>
+<tr><td>j'appelle Truc</td><td><code>jsr Truc</code></td></tr>
+<tr><td>fin</td><td><code>rts</code></td></tr>
+</table></div>
+<ul>
+  <li><b>1.</b> Écris en français, une phrase par ligne</li>
+  <li><b>2.</b> Traduis avec le tableau</li>
+  <li><b>3.</b> Registres modifiés → dans le movem (sauf la sortie)</li>
+  <li><b>4.</b> rts partout + nombre de lignes OK</li>
+</ul>
 <pre>Nom     movem.l d0/a1/a2,-(a7)  <i>; sauvegarde ce que je modifie</i>
 \loop   ...                     <i>; travail</i>
         subq.l  #1,d0
@@ -309,6 +338,52 @@ ToUpperString movem.l d1/a0,-(a7)
         movem.l (a7)+,d1/a0
         rts</pre>
 </details>
+<div class="train" id="qcmT">
+<div class="trh">🎯 QCM traduction — français → 68000</div>
+<p class="sub">Clique la bonne instruction. Le code, c'est juste ces phrases collées ensemble.</p>
+<div class="bar"><span class="qs"></span><button class="rs">Recommencer</button></div>
+<div class="qq"></div>
+</div>
+<script>
+(function(){
+const Q=[
+["Sauvegarder d0, a1, a2 au début",["movem.l d0/a1/a2,-(a7)","movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,(a7)+","movem.l d0/a1/a2,(a7)"],"On empile : -(a7), comme on recule le pointeur de pile."],
+["Remettre d0, a1, a2 à la fin",["movem.l (a7)+,d0/a1/a2","movem.l d0/a1/a2,-(a7)","movem.l -(a7),d0/a1/a2","move.l (a7)+,d0"],"On dépile : (a7)+, et même liste qu'au début."],
+["Sauvegarder seulement d0",["move.l d0,-(a7)","move.l d0,(a7)+","move.l -(a7),d0","move.w d0,-(a7)"],"Un seul registre : move.l suffit. En .l pour garder les 32 bits."],
+["Remettre seulement d0",["move.l (a7)+,d0","move.l -(a7),d0","move.l d0,(a7)+","move.l (a7),d0"],"(a7)+ : on lit puis on remonte la pile. (a7) seul ne dépile pas."],
+["Copier 1 octet de a1 vers a2 et avancer les deux",["move.b (a1)+,(a2)+","move.b a1,a2","move.l (a1)+,(a2)+","move.b -(a1),-(a2)"],"Octet = .b · avancer après = (An)+."],
+["Reculer puis copier 1 octet (copie depuis la fin)",["move.b -(a1),-(a2)","move.b (a1)-,(a2)-","move.b (a1)+,(a2)+","move.w -(a1),-(a2)"],"Reculer avant = -(An). (An)- n'existe pas."],
+["Un de moins dans le compteur d0 (32 bits)",["subq.l #1,d0","subq.b #1,d0","addq.l #1,d0","sub.l d0,#1"],"D0.L est sur 32 bits → .l. Un # n'est jamais destination."],
+["Recommencer la boucle tant que ce n'est pas 0",["bne \\loop","beq \\loop","bra \\loop","bmi \\loop"],"BNE = Branch if Not Equal (to zero) : Z = 0."],
+["Si d0 vaut 0, quitter",["tst.l d0 / beq \\quit","tst.l d0 / bne \\quit","cmp.l d0,#0 / beq \\quit","tst.l d0 / bra \\quit"],"tst met Z à 1 si nul → beq saute si nul."],
+["Lire le caractère pointé par a0 dans d1",["move.b (a0),d1","move.b a0,d1","move.l (a0),d1","move.b d1,(a0)"],"(a0) = le contenu à l'adresse a0. Caractère = 1 octet."],
+["Lire le caractère pointé par a0 dans d1 et avancer",["move.b (a0)+,d1","move.b -(a0),d1","move.b (a0),d1+","move.b d1,(a0)+"],"Source à gauche, destination à droite."],
+["Écrire d1 dans la chaîne (a0) et avancer",["move.b d1,(a0)+","move.b (a0)+,d1","move.l d1,(a0)+","move.b d1,a0"],"On écrit dans la mémoire : (a0)+ à droite."],
+["Si le caractère d1 < 'a', aller à \\false",["cmp.b #'a',d1 / blo \\false","cmp.b d1,#'a' / blo \\false","cmp.b #'a',d1 / bhi \\false","cmp.b #'a',d1 / bgt \\false"],"cmp X,Y = « Y comparé à X ». ASCII = non signé → BLO (Lower)."],
+["Si le caractère d1 > 'z', aller à \\false",["cmp.b #'z',d1 / bhi \\false","cmp.b #'z',d1 / blo \\false","cmp.b d1,#'z' / bhi \\false","cmp.b #'z',d1 / beq \\false"],"BHI = Higher (non signé)."],
+["Renvoyer 1 dans d0",["moveq.l #1,d0","move.l d0,#1","addq.l #1,d0","tst.l #1"],"moveq.l #1,d0 met d0 entier à 1 (rapide)."],
+["Renvoyer 0 dans d0",["moveq.l #0,d0","tst.l d0","move.l #1,d0","subq.l #1,d0"],"clr.l d0 marche aussi."],
+["Appeler le sous-programme IsLower",["jsr IsLower","jmp IsLower","bra IsLower","rts IsLower"],"jsr sauvegarde l'adresse de retour. jmp/bra non → le rts plante (erreur du Contrôle 24/25)."],
+["Sortir du sous-programme",["rts","jsr","jmp","bne"],"RTS = ReTurn from Subroutine."],
+["Mettre la minuscule d1 en majuscule",["addi.b #'A'-'a',d1","addi.b #32,d1","addi.b #'a'-'A',d1","subi.b #'A',d1"],"'A'-'a' = −32 : on retire 32."],
+["Faire pointer a1 juste après le dernier octet (d0 octets)",["adda.l d0,a1","add.l a1,d0","move.l d0,a1","adda.l a1,d0"],"On ajoute à une adresse → ADDA, destination An."],
+["Comparer l'adresse a2 à l'adresse a1",["cmpa.l a1,a2","cmpa.l a2,a1","cmp.b a1,a2","cmpa.w #a1,a2"],"cmp X,Y = « Y comparé à X » : on veut a2 comparé à a1."],
+["Après cmpa.l a1,a2 : si a2 < a1, aller à \\inc",["blo \\inc","blt \\inc","bhi \\inc","bgt \\inc"],"Adresses = non signé → BLO."],
+["Mettre le compteur d0 à 0",["clr.l d0","tst.l d0","moveq.l #1,d0","move.l d0,#0"],"CLR = clear."],
+["Ajouter 1 au compteur d0",["addq.l #1,d0","subq.l #1,d0","add.l d0,#1","adda.l #1,d0"],"ADDQ : #1 à #8, rapide."],
+["Tester si l'octet pointé par a0 est 0 (fin de chaîne)",["tst.b (a0)","tst.l (a0)","tst.b a0","cmp.b (a0),#0"],"Fin de chaîne = 1 octet nul → tst.b (a0)."]];
+const box=document.getElementById('qcmT'),qq=box.querySelector('.qq'),qs=box.querySelector('.qs');
+function run(){const L=Q.slice().sort(()=>Math.random()-.5);let g=0,d=0;qq.innerHTML='';qs.textContent='0 / '+L.length;
+ L.forEach(([ph,opts,why])=>{const el=document.createElement('div');el.className='qc';
+  const sh=opts.map((o,i)=>[o,i===0]).sort(()=>Math.random()-.5);
+  el.innerHTML=`<div class="qp">« ${ph} »</div><div class="qo">${sh.map(([o,ok])=>`<button data-ok="${ok?1:0}">${o.replace(/</g,'&lt;')}</button>`).join('')}</div><div class="qe"></div>`;
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;d++;
+   const ok=b.dataset.ok==='1';if(ok)g++;b.classList.add(ok?'ok':'ko');el.querySelector('[data-ok="1"]').classList.add('ok');
+   el.querySelector('.qe').innerHTML=(ok?'✓ ':'✗ ')+why;qs.textContent=g+' / '+L.length+(d===L.length?(g===L.length?' — parfait !':' — recommence pour le 100 %'):'')});
+  qq.appendChild(el)})}
+box.querySelector('.rs').onclick=run;run()})();
+</script>
+
 <div class="train" id="trCode"></div>
 </section>
 <section class="sec" id="ann" style="--c:#b9a8ff">
