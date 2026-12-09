@@ -56,33 +56,34 @@ a{color:var(--acc)}
 <body>
 <nav><div class="w">
   <a href="../#b6">← labo-S3</a>
-  <a href="#exam">🎯 Comme à l'exam</a><a href="#move">① MOVE</a><a href="#flags">② Flags</a><a href="#valid">③ Valide/Cours</a>
-  <a href="#prog">④ Programme</a><a href="#rot">⑤ SWAP/ROL</a><a href="#code">⑥ Code</a><a href="#ann">Annales</a>
+  <a href="#exam">🎯 Comme à l'exam</a><a href="#move">① MOVE</a><a href="#flags">② Flags</a>
+  <a href="#prog">③ Programme</a><a href="#rot">④ SWAP/ROL</a><a href="#code">⑤ Code</a><a href="#ann">Annales</a><a href="#valid">Bonus midterm</a>
 </div></nav>
 <main class="w">
 
 <h1>Archi 68000 — <b>l'essentiel</b></h1>
-<p class="sub">Toujours les mêmes 6 exos. Une méthode par exo.</p>
+<p class="sub">Spécial final : toujours les mêmes 5 exos. Une méthode par exo.</p>
 
 <div class="tw"><table>
-  <tr><th></th><th>Contrôle (1 h)</th><th>Partiel (1 h 30)</th></tr>
-  <tr><td>Ex1</td><td>MOVE · 6 pts</td><td>MOVE · 3 pts</td></tr>
-  <tr><td>Ex2</td><td>Flags · 4 pts</td><td>Flags · 3 pts</td></tr>
-  <tr><td>Ex3</td><td>Cours / valide ? · 2–4 pts</td><td>Programme · 3 pts</td></tr>
-  <tr><td>Ex4–5</td><td>Programme / erreurs · 2–6 pts</td><td>SWAP/ROL · 2 pts<br><b>Code · 9 pts</b></td></tr>
+  <tr><th>Partiel (final, 1 h 30)</th><th>Points</th></tr>
+  <tr><td>Ex1 · MOVE</td><td>3</td></tr>
+  <tr><td>Ex2 · Flags</td><td>3</td></tr>
+  <tr><td>Ex3 · Programme (boucles, dbra)</td><td>3</td></tr>
+  <tr><td>Ex4 · SWAP/ROL</td><td>2</td></tr>
+  <tr><td>Ex5 · <b>Code</b></td><td><b>9</b></td></tr>
 </table></div>
 <div class="k"><p>La carte EASy68K est donnée en annexe : tailles + modes autorisés + table des Bcc.</p></div>
 
 
 <!-- EXAM -->
-<h2 id="exam">🎯 Ex1 & Ex2 comme à l'exam</h2>
-<p class="sub">Même feuille que le document réponse. Remplis, puis « Corriger ».</p>
+<h2 id="exam">🎯 Ex1 & Ex2 comme au partiel</h2>
+<p class="sub">Même feuille que le document réponse du partiel (3 MOVE + 3 additions).<br>Les 2 vrais partiels + 3 sujets refaits au format partiel avec les données des contrôles.</p>
 <div class="bar"><select id="suj"></select><button class="p" id="corr">Corriger</button><button id="vide">Effacer</button><button id="sol">Voir le corrigé</button><span id="score"></span></div>
 <div class="paper" id="ex1"></div>
 <div class="paper" id="ex2"></div>
 
 <!-- ① -->
-<h2 id="move">① Tableau MOVE <small>3–6 pts</small></h2>
+<h2 id="move">① Tableau MOVE <small>3 pts</small></h2>
 <ul>
   <li><b>1.</b> Taille : .B = 1 octet · .W = 2 · .L = 4</li>
   <li><b>2.</b> Calcule l'adresse source → lis les octets</li>
@@ -111,7 +112,7 @@ a{color:var(--acc)}
 </div>
 
 <!-- ② -->
-<h2 id="flags">② Additions + N Z V C <small>3–4 pts</small></h2>
+<h2 id="flags">② Additions + N Z V C <small>3 pts</small></h2>
 <ul>
   <li>Garde la taille : .B = 2 chiffres · .W = 4 · .L = 8</li>
   <li><b>C</b> = 1 si un chiffre en trop (on le coupe)</li>
@@ -136,36 +137,8 @@ a{color:var(--acc)}
   <tr><td>$11223344 + $77665544</td><td>$88888888</td><td>1 0 1 0</td></tr>
 </table></div>
 
-<!-- ③ -->
-<h2 id="valid">③ Valide ? · Cours · Erreurs <small>2–4 pts</small></h2>
-<p>Sur la carte : ligne de l'instruction → colonne <b>Size</b> → colonnes des modes (<code>s</code> source, <code>d</code> dest, <code>-</code> interdit).</p>
-<ul>
-  <li>MOVEA / ADDA / SUBA / CMPA : pas de .B, destination An → <code>MOVEA.B #5,A0</code> ✗ · <code>ADDA.L #8,D1</code> ✗</li>
-  <li>MOVE n'écrit pas dans An → <code>MOVE.L D0,A1</code> ✗</li>
-  <li>ADDQ / SUBQ : source <code>#1</code> à <code>#8</code> → <code>ADDQ.L D0,D1</code> ✗</li>
-  <li>MOVEQ : .L, #−128..127, vers Dn</li>
-  <li>Jamais de <code>#</code> en destination</li>
-  <li><code>(An)-</code> n'existe pas → <code>TST.L (A0)-</code> ✗</li>
-  <li>ADD / SUB / CMP : un des deux est Dn</li>
-  <li>CLR / TST pas sur An · SWAP / EXT / DBRA sur Dn · rotations #1 à #8</li>
-</ul>
-<div class="tw"><table>
-  <tr><th>Question de cours</th><th>Réponse</th></tr>
-  <tr><td>Empiler D0 sur 32 bits</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
-  <tr><td>Dépiler A1 à A4</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
-  <tr><td>Appeler un sous-programme</td><td><code>BSR</code> / <code>JSR</code></td></tr>
-  <tr><td>Adresse de la prochaine instruction</td><td><code>PC</code></td></tr>
-  <tr><td>Taille d'un .W</td><td>16 bits</td></tr>
-  <tr><td>Les 5 flags du CCR</td><td>X N Z V C</td></tr>
-  <tr><td>Pointeur de pile</td><td>A7</td></tr>
-</table></div>
-<div class="k">
-  <p>« Trouve l'erreur » : un <code>#</code> oublié (<code>cmp.l 11,d1</code> → <code>#11</code>)</p>
-  <p>ou <code>jmp</code> au lieu de <code>jsr</code> avant un <code>rts</code>.</p>
-</div>
-
 <!-- ④ -->
-<h2 id="prog">④ Suivre un programme <small>3–6 pts</small></h2>
+<h2 id="prog">③ Suivre un programme <small>3 pts</small></h2>
 <ul>
   <li>Tableau au brouillon : une colonne par registre</li>
   <li>Un Bcc lit les flags de la dernière instruction qui les a changés (BRA/Bcc ne les changent pas)</li>
@@ -188,7 +161,7 @@ a{color:var(--acc)}
 </div>
 
 <!-- ⑤ -->
-<h2 id="rot">⑤ SWAP / ROL / ROR <small>2 pts</small></h2>
+<h2 id="rot">④ SWAP / ROL / ROR <small>2 pts</small></h2>
 <div class="tw"><table>
   <tr><th>Instr.</th><th>$12345678 →</th></tr>
   <tr><td><code>swap</code></td><td>$56781234</td></tr>
@@ -208,7 +181,7 @@ rol.b #4,d1  <i>; $12346758</i>     rol.w #8,d1  <i>; $ABBCDACD</i>
 swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
 
 <!-- ⑥ -->
-<h2 id="code">⑥ Écrire un sous-programme <small>9 pts</small></h2>
+<h2 id="code">⑤ Écrire un sous-programme <small>9 pts</small></h2>
 <pre>Nom     movem.l d0/a1/a2,-(a7)  <i>; sauvegarde ce que je modifie</i>
 \loop   ...                     <i>; travail</i>
         subq.l  #1,d0
@@ -279,10 +252,57 @@ ToUpperString movem.l d1/a0,-(a7)
         rts</pre>
 </details>
 
+<!-- ③ -->
+<h2 id="valid">Bonus midterm — Valide ? · Cours · Erreurs <small>contrôle seulement</small></h2>
+<p>Sur la carte : ligne de l'instruction → colonne <b>Size</b> → colonnes des modes (<code>s</code> source, <code>d</code> dest, <code>-</code> interdit).</p>
+<ul>
+  <li>MOVEA / ADDA / SUBA / CMPA : pas de .B, destination An → <code>MOVEA.B #5,A0</code> ✗ · <code>ADDA.L #8,D1</code> ✗</li>
+  <li>MOVE n'écrit pas dans An → <code>MOVE.L D0,A1</code> ✗</li>
+  <li>ADDQ / SUBQ : source <code>#1</code> à <code>#8</code> → <code>ADDQ.L D0,D1</code> ✗</li>
+  <li>MOVEQ : .L, #−128..127, vers Dn</li>
+  <li>Jamais de <code>#</code> en destination</li>
+  <li><code>(An)-</code> n'existe pas → <code>TST.L (A0)-</code> ✗</li>
+  <li>ADD / SUB / CMP : un des deux est Dn</li>
+  <li>CLR / TST pas sur An · SWAP / EXT / DBRA sur Dn · rotations #1 à #8</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Question de cours</th><th>Réponse</th></tr>
+  <tr><td>Empiler D0 sur 32 bits</td><td><code>MOVE.L D0,-(A7)</code></td></tr>
+  <tr><td>Dépiler A1 à A4</td><td><code>MOVEM.L (A7)+,A1-A4</code></td></tr>
+  <tr><td>Appeler un sous-programme</td><td><code>BSR</code> / <code>JSR</code></td></tr>
+  <tr><td>Adresse de la prochaine instruction</td><td><code>PC</code></td></tr>
+  <tr><td>Taille d'un .W</td><td>16 bits</td></tr>
+  <tr><td>Les 5 flags du CCR</td><td>X N Z V C</td></tr>
+  <tr><td>Pointeur de pile</td><td>A7</td></tr>
+</table></div>
+<div class="k">
+  <p>« Trouve l'erreur » : un <code>#</code> oublié (<code>cmp.l 11,d1</code> → <code>#11</code>)</p>
+  <p>ou <code>jmp</code> au lieu de <code>jsr</code> avant un <code>rts</code>.</p>
+</div>
+
 <!-- ANNALES -->
 <h2 id="ann">Annales — réponses</h2>
 <p class="sub">Mémoire de départ (la même à chaque fois) :<br><code>$005000 54 AF 18 B9 E7 21 48 C0</code><br><code>$005008 C9 10 11 C8 D4 36 1F 88</code><br><code>$005010 13 79 01 80 42 1A 2D 49</code><br>A0 = $5000 · A1 = $5008 · A2 = $5010</p>
 
+<details><summary>Partiel 25/26 · D0=$FFFFFFFF D1=$0000FFF0 D2=$0000000A</summary>
+<ul>
+  <li><code>MOVE.L $5006,-(A2)</code> → $005008 C9 10 11 C8 48 C0 C9 10 · A2 = $0000500C</li>
+  <li><code>MOVE.W #5001,3(A1,D0.L)</code> → $005008 C9 10 13 89 D4 36 1F 88</li>
+  <li><code>MOVE.B -8(A2),9(A2,D1.W)</code> → $005008 C9 C9 11 C8 D4 36 1F 88</li>
+  <li>Add : $C3 1010 · $0EEE 0001 · $41414140 0011</li>
+  <li>Programme : D1 = $00000001 · D2 = $00000014 · D3 = $00000090</li>
+  <li>SWAP/ROL + code : voir ④ et ⑤</li>
+</ul></details>
+
+<details><summary>Partiel 24/25 · D0=$FFFF0005 D1=$1111FFF9 D2=$0000000A</summary>
+<ul>
+  <li><code>MOVE.W $500E,-(A1)</code> → $005000 54 AF 18 B9 E7 21 1F 88 · A1 = $00005006</li>
+  <li><code>MOVE.L #5012,-8(A0,D2.L)</code> → $005000 54 AF 00 00 13 94 48 C0</li>
+  <li><code>MOVE.B -5(A1),8(A2,D1.W)</code> → $005010 13 B9 01 80 42 1A 2D 49</li>
+  <li>Add : $78 0011 · $0000 0101 · $01AAAAA9 0000</li>
+  <li>Programme : D1 = $00000001 · D2 = $00000008 · D3 = $000000B0</li>
+  <li>SWAP/ROL + code : voir ④ et ⑤</li>
+</ul></details><p class="sub" style="margin-top:14px">Midterms (Ex1/Ex2 réutilisables, le reste moins utile pour le final) :</p>
 <details><summary>Contrôle 26/27 · D0=$FFFFFFFB D1=$0000000A D2=$8888FFFE</summary>
 <ul>
   <li><code>MOVE.W $500C,(A2)+</code> → $005010 D4 36 01 80 42 1A 2D 49 · A2 = $00005012</li>
@@ -292,16 +312,6 @@ ToUpperString movem.l d1/a0,-(a7)
   <li>Add : $0000000A 0001 · $00009BCD 1001 · $00019BCD 0000 · $88888888 1010</li>
   <li>Valide : MOVEA.B ✗ · ADDQ.L D0,D1 ✗ · ADDA.L #8,D1 ✗ · TST.L (A0)- ✗</li>
   <li>Programme D1 → D0 : 18 → $789 · −5 → $ABC · 0 → $132 · 96 → $789</li>
-</ul></details>
-
-<details><summary>Partiel 25/26 · D0=$FFFFFFFF D1=$0000FFF0 D2=$0000000A</summary>
-<ul>
-  <li><code>MOVE.L $5006,-(A2)</code> → $005008 C9 10 11 C8 48 C0 C9 10 · A2 = $0000500C</li>
-  <li><code>MOVE.W #5001,3(A1,D0.L)</code> → $005008 C9 10 13 89 D4 36 1F 88</li>
-  <li><code>MOVE.B -8(A2),9(A2,D1.W)</code> → $005008 C9 C9 11 C8 D4 36 1F 88</li>
-  <li>Add : $C3 1010 · $0EEE 0001 · $41414140 0011</li>
-  <li>Programme : D1 = $00000001 · D2 = $00000014 · D3 = $00000090</li>
-  <li>SWAP/ROL + code : voir ⑤ et ⑥</li>
 </ul></details>
 
 <details><summary>Contrôle 25/26 · D0=$FFFFFFFB D1=$00000008 D2=$4444FFFE</summary>
@@ -325,39 +335,31 @@ ToUpperString movem.l d1/a0,-(a7)
   <li>Programme : D1 = $00000001 · D2 = $00002211 · D3 = $00004423 · D4 = $88421142</li>
 </ul></details>
 
-<details><summary>Partiel 24/25 · D0=$FFFF0005 D1=$1111FFF9 D2=$0000000A</summary>
-<ul>
-  <li><code>MOVE.W $500E,-(A1)</code> → $005000 54 AF 18 B9 E7 21 1F 88 · A1 = $00005006</li>
-  <li><code>MOVE.L #5012,-8(A0,D2.L)</code> → $005000 54 AF 00 00 13 94 48 C0</li>
-  <li><code>MOVE.B -5(A1),8(A2,D1.W)</code> → $005010 13 B9 01 80 42 1A 2D 49</li>
-  <li>Add : $78 0011 · $0000 0101 · $01AAAAA9 0000</li>
-  <li>Programme : D1 = $00000001 · D2 = $00000008 · D3 = $000000B0</li>
-  <li>SWAP/ROL + code : voir ⑤ et ⑥</li>
-</ul></details>
+
 
 <p class="sub" style="margin-top:20px">Flags notés N Z V C. Pour t'entraîner avec simulateur : <a href="../68k">Labo-68K</a>.</p>
 </main>
 <script>
 const MEM=['$005000 54 AF 18 B9 E7 21 48 C0','$005008 C9 10 11 C8 D4 36 1F 88','$005010 13 79 01 80 42 1A 2D 49'];
 const S={
-c2627:{n:'Contrôle 2026/2027',D:['$FFFFFFFB','$0000000A','$8888FFFE'],
- mv:[['MOVE.W $500C,(A2)+','$005010','D4 36 01 80 42 1A 2D 49','A2 = $00005012'],['MOVE.W #$5000,2(A1)','$005008','C9 10 50 00 D4 36 1F 88',''],['MOVE.B 5(A0),9(A1,D2.W)','$005008','C9 10 11 C8 D4 36 1F 21',''],['MOVE.L -8(A2),-8(A1,D1.L)','$005008','C9 10 C9 10 11 C8 1F 88','']],
- fd:[['move.l #$60,d0 / add.b #$AA,d0','$0000000A','0001'],['move.l #$F000,d0 / add.w #$ABCD,d0','$00009BCD','1001'],['move.l #$F000,d0 / add.l #$ABCD,d0','$00019BCD','0000'],['move.l #$11223344,d0 / add.l #$77665544,d0','$88888888','1010']]},
-p2526:{n:'Partiel 2025/2026',D:['$FFFFFFFF','$0000FFF0','$0000000A'],
+p2526:{n:'Partiel 2025/2026 — vrai sujet',D:['$FFFFFFFF','$0000FFF0','$0000000A'],
  mv:[['MOVE.L $5006,-(A2)','$005008','C9 10 11 C8 48 C0 C9 10','A2 = $0000500C'],['MOVE.W #5001,3(A1,D0.L)','$005008','C9 10 13 89 D4 36 1F 88',''],['MOVE.B -8(A2),9(A2,D1.W)','$005008','C9 C9 11 C8 D4 36 1F 88','']],
  fo:[['$7A + $49',8,'$C3','1010'],['$7AAA + $9444',16,'$0EEE','0001'],['$A0A0A0A0 + $A0A0A0A0',32,'$41414140','0011']]},
-c2526:{n:'Contrôle 2025/2026',D:['$FFFFFFFB','$00000008','$4444FFFE'],
- mv:[['MOVE.L #$5006,-(A1)','$005000','54 AF 18 B9 00 00 50 06','A1 = $00005004'],['MOVE.L $5006,2(A0)','$005000','54 AF 48 C0 C9 10 48 C0',''],['MOVE.W #52,(A0)+','$005000','00 34 18 B9 E7 21 48 C0','A0 = $00005002'],['MOVE.B -7(A1),2(A1,D0.L)','$005000','54 AF 18 B9 E7 AF 48 C0','']],
- fo:[['$7F + $7F',8,'$FE','1010'],['$7F + $80',8,'$FF','1000'],['$007F + $0080',16,'$00FF','0000'],['$A0101010 + $A0909090',32,'$40A0A0A0','0011']]},
-c2425:{n:'Contrôle 2024/2025',D:['$FFFF0005','$00000008','$4444FFFE'],
- mv:[['MOVE.W #22,-(A2)','$005008','C9 10 11 C8 D4 36 00 16','A2 = $0000500E'],['MOVE.L $5008,(A2)+','$005010','C9 10 11 C8 42 1A 2D 49','A2 = $00005014'],['MOVE.W #$5008,2(A1)','$005008','C9 10 50 08 D4 36 1F 88',''],['MOVE.B -5(A2),7(A1,D2.W)','$005008','C9 10 11 C8 D4 C8 1F 88','']],
- fo:[['$A7 + $A7',8,'$4E','0011'],['$FFFF + $0003',16,'$0002','0001'],['$8000 + $8000',16,'$0000','0111'],['$00008000 + $00008000',32,'$00010000','0000']]},
-p2425:{n:'Partiel 2024/2025',D:['$FFFF0005','$1111FFF9','$0000000A'],
+p2425:{n:'Partiel 2024/2025 — vrai sujet',D:['$FFFF0005','$1111FFF9','$0000000A'],
  mv:[['MOVE.W $500E,-(A1)','$005000','54 AF 18 B9 E7 21 1F 88','A1 = $00005006'],['MOVE.L #5012,-8(A0,D2.L)','$005000','54 AF 00 00 13 94 48 C0',''],['MOVE.B -5(A1),8(A2,D1.W)','$005010','13 B9 01 80 42 1A 2D 49','']],
  fo:[['$AB + $CD',8,'$78','0011'],['$AAAA + $5556',16,'$0000','0101'],['$00ABCDEF + $00FEDCBA',32,'$01AAAAA9','0000']]},
+c2627:{n:'Façon partiel — données Contrôle 26/27',D:['$FFFFFFFB','$0000000A','$8888FFFE'],
+ mv:[['MOVE.W $500C,(A2)+','$005010','D4 36 01 80 42 1A 2D 49','A2 = $00005012'],['MOVE.B 5(A0),9(A1,D2.W)','$005008','C9 10 11 C8 D4 36 1F 21',''],['MOVE.L -8(A2),-8(A1,D1.L)','$005008','C9 10 C9 10 11 C8 1F 88','']],
+ fo:[['$60 + $AA',8,'$0A','0001'],['$F000 + $ABCD',16,'$9BCD','1001'],['$11223344 + $77665544',32,'$88888888','1010']]},
+c2526:{n:'Façon partiel — données Contrôle 25/26',D:['$FFFFFFFB','$00000008','$4444FFFE'],
+ mv:[['MOVE.L #$5006,-(A1)','$005000','54 AF 18 B9 00 00 50 06','A1 = $00005004'],['MOVE.L $5006,2(A0)','$005000','54 AF 48 C0 C9 10 48 C0',''],['MOVE.B -7(A1),2(A1,D0.L)','$005000','54 AF 18 B9 E7 AF 48 C0','']],
+ fo:[['$7F + $7F',8,'$FE','1010'],['$007F + $0080',16,'$00FF','0000'],['$A0101010 + $A0909090',32,'$40A0A0A0','0011']]},
+c2425:{n:'Façon partiel — données Contrôle 24/25',D:['$FFFF0005','$00000008','$4444FFFE'],
+ mv:[['MOVE.W #22,-(A2)','$005008','C9 10 11 C8 D4 36 00 16','A2 = $0000500E'],['MOVE.L $5008,(A2)+','$005010','C9 10 11 C8 42 1A 2D 49','A2 = $00005014'],['MOVE.B -5(A2),7(A1,D2.W)','$005008','C9 10 11 C8 D4 C8 1F 88','']],
+ fo:[['$A7 + $A7',8,'$4E','0011'],['$8000 + $8000',16,'$0000','0111'],['$00008000 + $00008000',32,'$00010000','0000']]},
 rnd:{n:'Ex2 aléatoire (additions)'}};
 const q=s=>document.querySelector(s),H=(v,d)=>v.toString(16).toUpperCase().padStart(d,'0');
-function genFo(){const r=[];for(const b of [8,16,32,8]){const M=2**b,a=Math.floor(Math.random()*M),c=Math.random()<.15?(M-a)%M:Math.floor(Math.random()*M),s=a+c,res=s%M,t=v=>Math.floor(v/2**(b-1))&1;
+function genFo(){const r=[];for(const b of [8,16,32]){const M=2**b,a=Math.floor(Math.random()*M),c=Math.random()<.15?(M-a)%M:Math.floor(Math.random()*M),s=a+c,res=s%M,t=v=>Math.floor(v/2**(b-1))&1;
  r.push([`$${H(a,b/4)} + $${H(c,b/4)}`,b,'$'+H(res,b/4),''+t(res)+(res?0:1)+((t(a)==t(c)&&t(res)!=t(a))?1:0)+(s>=M?1:0)])}return r}
 const sel=q('#suj');for(const k in S)sel.add(new Option(S[k].n,k));
 let cur;
