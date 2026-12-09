@@ -106,6 +106,7 @@ pre.hp input.h.ok{border:1px solid var(--ok);color:var(--ok)}pre.hp input.h.ko{b
 .qo button.ok{border-color:var(--ok);background:rgba(62,224,168,.12)}.qo button.ko{border-color:var(--ko);background:rgba(255,107,138,.12)}
 .qe{font-size:14px;color:var(--mut);margin-top:6px}
 .qs{font-weight:800;color:var(--c)}
+.pilebox{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:10px 0}.pile{width:100%;background:#0b0c1c;border:1px solid var(--line);border-radius:12px}
 </style>
 </head>
 <body>
@@ -261,6 +262,33 @@ swap  d1     <i>; $67581234</i>     swap  d1     <i>; $DACDABBC</i></pre>
 <tr><td>1 registre</td><td><code>move.l d0,-(a7)</code></td><td><code>move.l (a7)+,d0</code></td></tr>
 <tr><td>Plusieurs</td><td><code>movem.l d0/a1,-(a7)</code></td><td><code>movem.l (a7)+,d0/a1</code></td></tr>
 </table></div>
+<div class="pilebox"><svg width="0" height="0" style="position:absolute"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a9fc6"/></marker></defs></svg><svg viewBox="0 0 360 250" class="pile" role="img" aria-label="Sauvegarder">
+<text x="180" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#eef0ff">Sauvegarder</text>
+<text x="180" y="35" text-anchor="middle" font-size="12" fill="#9fe8d6" font-family="ui-monospace,monospace">move.l d0,-(a7)</text>
+<text x="95" y="160" text-anchor="middle" font-size="11" fill="#9a9fc6"></text>
+<rect x="50" y="40" width="90" height="32" rx="6" fill="#2a2f63" stroke="#4a4f8f"/><text x="95" y="61" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">libre</text><rect x="50" y="76" width="90" height="32" rx="6" fill="#2a2f63" stroke="#4a4f8f"/><text x="95" y="97" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">libre</text><rect x="50" y="112" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="95" y="133" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">ancien</text><text x="42" y="133" text-anchor="end" font-size="13" font-weight="700" fill="#ffc36b" font-family="ui-monospace,monospace">A7→</text><rect x="250" y="40" width="90" height="32" rx="6" fill="#2a2f63" stroke="#4a4f8f"/><text x="295" y="61" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">libre</text><rect x="250" y="76" width="90" height="32" rx="6" fill="#ff6fae" stroke="#4a4f8f"/><text x="295" y="97" text-anchor="middle" font-size="13" fill="#0a0b16" font-family="ui-monospace,monospace">D0</text><rect x="250" y="112" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="295" y="133" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">ancien</text><text x="242" y="97" text-anchor="end" font-size="13" font-weight="700" fill="#ffc36b" font-family="ui-monospace,monospace">A7→</text>
+<text x="95" y="165" text-anchor="middle" font-size="12" fill="#9a9fc6">avant</text>
+<text x="295" y="165" text-anchor="middle" font-size="12" fill="#9a9fc6">après</text>
+<path d="M150 95 H 195" stroke="#9a9fc6" stroke-width="2" marker-end="url(#ar)"/>
+<text x="172" y="88" text-anchor="middle" font-size="11" fill="#ffc36b">A7 − 4</text>
+
+<text x="12" y="195" font-size="13" fill="#eef0ff">① A7 recule de 4 (le − devant)</text>
+<text x="12" y="217" font-size="13" fill="#eef0ff">② on écrit D0 à la nouvelle place</text>
+<text x="12" y="240" font-size="11.5" fill="#9a9fc6">haut = petites adresses · la pile grandit vers le haut</text>
+</svg><svg viewBox="0 0 360 250" class="pile" role="img" aria-label="Remettre">
+<text x="180" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="#eef0ff">Remettre</text>
+<text x="180" y="35" text-anchor="middle" font-size="12" fill="#9fe8d6" font-family="ui-monospace,monospace">move.l (a7)+,d0</text>
+<text x="95" y="160" text-anchor="middle" font-size="11" fill="#9a9fc6"></text>
+<rect x="50" y="40" width="90" height="32" rx="6" fill="#2a2f63" stroke="#4a4f8f"/><text x="95" y="61" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">libre</text><rect x="50" y="76" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="95" y="97" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">D0</text><rect x="50" y="112" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="95" y="133" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">ancien</text><text x="42" y="97" text-anchor="end" font-size="13" font-weight="700" fill="#ffc36b" font-family="ui-monospace,monospace">A7→</text><rect x="250" y="40" width="90" height="32" rx="6" fill="#2a2f63" stroke="#4a4f8f"/><text x="295" y="61" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">libre</text><rect x="250" y="76" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="295" y="97" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">D0</text><rect x="250" y="112" width="90" height="32" rx="6" fill="#3a3f7a" stroke="#4a4f8f"/><text x="295" y="133" text-anchor="middle" font-size="13" fill="#eef0ff" font-family="ui-monospace,monospace">ancien</text><text x="242" y="133" text-anchor="end" font-size="13" font-weight="700" fill="#ffc36b" font-family="ui-monospace,monospace">A7→</text>
+<text x="95" y="165" text-anchor="middle" font-size="12" fill="#9a9fc6">avant</text>
+<text x="295" y="165" text-anchor="middle" font-size="12" fill="#9a9fc6">après</text>
+<path d="M150 95 H 195" stroke="#9a9fc6" stroke-width="2" marker-end="url(#ar)"/>
+<text x="172" y="88" text-anchor="middle" font-size="11" fill="#ffc36b">A7 + 4</text>
+
+<text x="12" y="195" font-size="13" fill="#eef0ff">① on lit la case → elle va dans d0</text>
+<text x="12" y="217" font-size="13" fill="#eef0ff">② A7 avance de 4 (le + derrière)</text>
+<text x="12" y="240" font-size="11.5" fill="#9a9fc6">haut = petites adresses · la pile grandit vers le haut</text>
+</svg></div>
 <div class="t">
 <p>Toujours en <b>.l</b> : en .w tu perds les 16 bits du haut.</p>
 <p>Chaque sauvegarde doit avoir sa remise avant le <code>rts</code>, sinon le rts repart à une mauvaise adresse.</p>
