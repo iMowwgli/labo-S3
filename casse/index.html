@@ -845,6 +845,11 @@ function home(){
     <div class="bar"><i style="width:${Math.round(100*d/tot)}%"></i></div>
     <div class="small" style="margin-top:8px">Un coup est réussi quand tous ses trous sont justes et que le QCM fait au moins 80 %.${ST.best?` · Record au grand coup : <b style="color:var(--gold)">${ST.best}</b>`:''}</div>
   </div>
+  <button class="card" data-go="dossier" style="width:100%;margin-top:14px;border-color:var(--blue)">
+    <span class="ico">📁</span>
+    <span><div class="n" style="color:var(--blue)">LE DOSSIER · TOUT LE COURS</div><h3>Tout ce qu'il faut savoir</h3>
+    <div class="small">Les 8 coups sur une seule page, les pièges et les fonctions à connaître par cœur.</div></span>
+  </button>
   <div class="sec-title">Le plan</div>
   <div class="plan">
     ${COUPS.map(c => `
@@ -1521,11 +1526,49 @@ SIMS.rewrite = p => {
   };
 };
 
+
+/* ===================== le dossier (tout le cours) ===================== */
+const SIGS = [
+  ['Threads', ['int pthread_create(pthread_t *t, const pthread_attr_t *attr, void *(*f)(void *), void *arg);','int pthread_join(pthread_t t, void **ret);','int pthread_detach(pthread_t t);','void pthread_exit(void *ret);']],
+  ['Mutex', ['int pthread_mutex_init(pthread_mutex_t *m, const pthread_mutexattr_t *attr);','int pthread_mutex_lock(pthread_mutex_t *m);','int pthread_mutex_trylock(pthread_mutex_t *m);','int pthread_mutex_unlock(pthread_mutex_t *m);','int pthread_mutex_destroy(pthread_mutex_t *m);','pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;']],
+  ['Condition variable', ['int pthread_cond_init(pthread_cond_t *c, const pthread_condattr_t *attr);','int pthread_cond_wait(pthread_cond_t *c, pthread_mutex_t *m);','int pthread_cond_signal(pthread_cond_t *c);','int pthread_cond_broadcast(pthread_cond_t *c);','int pthread_cond_destroy(pthread_cond_t *c);']],
+  ['Sémaphore', ['int sem_init(sem_t *s, int pshared, unsigned value);','int sem_wait(sem_t *s);','int sem_post(sem_t *s);','int sem_destroy(sem_t *s);']],
+  ['Fichiers bas niveau', ['ssize_t read(int fd, void *buf, size_t n);','ssize_t write(int fd, const void *buf, size_t n);','int dup2(int oldfd, int newfd);','int close(int fd);']]
+];
+function dossierView(){
+  clearTimers();
+  $('#app').innerHTML = `
+  <div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">📁 Le Dossier</div></div>
+  <div class="coup-n" style="color:var(--blue)">TOUT LE COURS</div>
+  <h2 class="coup-h">Le Dossier</h2>
+  <div class="lore" style="border-color:var(--blue);background:var(--blue-d);color:#cfe6ff">Tout ce qu'il faut savoir pour l'exam, sur une seule page. Le code complet est dans l'onglet Code de chaque coup.</div>
+  <div class="chips" style="margin-bottom:6px">${COUPS.map(c=>`<button class="chip" data-a="d-${c.id}">${c.ico} ${c.name}</button>`).join('')}<button class="chip b" data-a="d-sigs">📌 Fonctions à connaître</button></div>
+  ${COUPS.map(c => `
+    <section id="d-${c.id}" style="scroll-margin-top:70px">
+      <div class="coup-n">COUP ${c.n}</div>
+      <h3 class="coup-h" style="font-size:1.8rem">${c.ico} ${c.name}</h3>
+      ${c.brief.map(b => `<div class="box"><h4>${b.h}</h4><ul class="lines">${b.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+      <div class="box trap"><h4>🚨 Pièges</h4><ul class="lines">${c.traps.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="row"><button class="btn" data-go="${c.id}/code">Voir le code →</button><button class="btn" data-go="${c.id}/train">S'entraîner →</button></div>
+    </section>`).join('<div style="height:18px"></div>')}
+  <section id="d-sigs" style="scroll-margin-top:70px">
+    <div class="coup-n" style="color:var(--blue)">ANTISÈCHE</div>
+    <h3 class="coup-h" style="font-size:1.8rem">📌 Fonctions à connaître</h3>
+    <div class="small" style="margin:6px 0">pthread_* : 0 si ça marche, sinon un code d'erreur.<br>sem_* et close : 0 si ça marche, −1 + errno sinon.<br>read / write : nombre d'octets, −1 + errno en cas d'erreur.<br>dup2 : renvoie newfd, −1 + errno en cas d'erreur.</div>
+    ${SIGS.map(([t,l]) => `<div class="codeblk"><div class="hd"><span>${t}</span></div><pre class="c">${hl(l.join('\n'))}</pre></div>`).join('')}
+  </section>`;
+  $('#back').onclick = () => location.hash = '';
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => document.getElementById(b.dataset.a).scrollIntoView({behavior:'smooth'}));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  window.scrollTo(0,0);
+}
+
 /* ===================== routeur ===================== */
 function route(){
   document.querySelectorAll('.overlay').forEach(o=>o.remove());
   const [id, tab] = location.hash.slice(1).split('/');
   if (id === 'final') return finalView();
+  if (id === 'dossier') return dossierView();
   const c = COUPS.find(x => x.id === id);
   if (c) { coupView(c, tab); window.scrollTo(0,0); } else home();
 }
