@@ -663,7 +663,7 @@ loop3   addq.l  #1,d3
 /* ===== ④ SWAP/ROL ===== */
 function rotN(v,bits,k,l){const M=2**bits,lo=v%M,hi=v-lo,r=l?((lo*2**k)%M+Math.floor(lo/2**(bits-k))):(Math.floor(lo/2**k)+(lo%2**k)*2**(bits-k));return hi+r}
 const OPS={'swap':v=>(v%65536)*65536+Math.floor(v/65536),'rol.l #4':v=>rotN(v,32,4,1),'ror.l #4':v=>rotN(v,32,4,0),'rol.l #8':v=>rotN(v,32,8,1),'ror.l #8':v=>rotN(v,32,8,0),
- 'rol.w #4':v=>rotN(v,16,4,1),'ror.w #4':v=>rotN(v,16,4,0),'rol.w #8':v=>rotN(v,16,8,1),'rol.b #4':v=>rotN(v,8,4,1)};
+ 'rol.w #4':v=>rotN(v,16,4,1),'ror.w #4':v=>rotN(v,16,4,0),'rol.w #8':v=>rotN(v,16,8,1),'ror.w #8':v=>rotN(v,16,8,0),'rol.b #4':v=>rotN(v,8,4,1),'ror.b #4':v=>rotN(v,8,4,0)};
 function trRot(){const s=parseInt('0123456789ABCDEF'.split('').sort(()=>Math.random()-.5).slice(0,8).join(''),16);let g,seq;
  do{seq=[];g=s;for(let i=0;i<3;i++){const o=P(Object.keys(OPS));seq.push(o);g=OPS[o](g)}}while(g===s||seq[0]===seq[1]);
  let mine=[],cur=s;
@@ -676,7 +676,9 @@ function trRot(){const s=parseInt('0123456789ABCDEF'.split('').sort(()=>Math.ran
   q('.sc').textContent=cur===g?`✓ Gagné en ${mine.length} ligne(s)`:mine.length>=3?'3 lignes : annule et réessaie':''}
  el.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(mine.length>=3||cur===g)return;mine.push(b.dataset.o);cur=OPS[b.dataset.o](cur);draw()});
  q('.u').onclick=()=>{mine.pop();cur=mine.reduce((v,o)=>OPS[o](v),s);draw()};
- q('.s').onclick=()=>{let v=s;q('.sc').textContent='Une solution : '+seq.map(o=>{v=OPS[o](v);return o+' → $'+X(v,8)}).join(' · ')};
+ q('.s').onclick=()=>{let best=null;const K=Object.keys(OPS);let fr=[[s,[]]];const seen=new Set([s]);
+  for(let d=0;d<3&&!best;d++){const nx=[];for(const [v,p] of fr){for(const o of K){const w=OPS[o](v);if(w===g){best=p.concat(o);break}if(!seen.has(w)){seen.add(w);nx.push([w,p.concat(o)])}}if(best)break}fr=nx}
+  let v=s;q('.sc').textContent='Solution la plus courte : '+best.map(o=>{v=OPS[o](v);return o+' → $'+X(v,8)}).join(' · ')};
  q('.n').onclick=trRot;draw()}
 
 /* ===== ⑤ Code : trous ===== */
