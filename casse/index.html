@@ -856,7 +856,7 @@ function home(){
   </div>
   <div class="row" style="margin-top:12px">
     <a class="btn gold" href="le-casse-cours-corrige.pdf" download style="text-decoration:none">📕 PDF cours + corrigés</a>
-    <a class="btn" href="le-casse-fiche-rappel.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche rappel (1 page)</a>
+    <a class="btn" href="fiche-exam-prog-b6.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche exam de demain (2 pages)</a>
   </div>
   <button class="card" data-go="dossier" style="width:100%;margin-top:14px;border-color:var(--blue)">
     <span class="ico">📁</span>
@@ -1560,7 +1560,7 @@ function dossierView(){
   <div class="coup-n" style="color:var(--blue)">TOUT LE COURS</div>
   <h2 class="coup-h">Le Dossier</h2>
   <div class="lore" style="border-color:var(--blue);background:var(--blue-d);color:#cfe6ff">Tout ce qu'il faut savoir pour l'exam, sur une seule page. Le code complet est dans l'onglet Code de chaque coup.</div>
-  <div class="row" style="margin:0 0 12px"><a class="btn gold" href="le-casse-cours-corrige.pdf" download style="text-decoration:none">📕 Télécharger en PDF (cours + corrigés)</a><a class="btn" href="le-casse-fiche-rappel.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche rappel</a></div>
+  <div class="row" style="margin:0 0 12px"><a class="btn gold" href="le-casse-cours-corrige.pdf" download style="text-decoration:none">📕 Télécharger en PDF (cours + corrigés)</a><a class="btn" href="fiche-exam-prog-b6.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche exam de demain</a></div>
   <div class="chips" style="margin-bottom:6px">${COUPS.map(c=>`<button class="chip" data-a="d-${c.id}">${c.ico} ${c.name}</button>`).join('')}<button class="chip b" data-a="d-sigs">📌 Fonctions à connaître</button></div>
   ${COUPS.map(c => `
     <section id="d-${c.id}" style="scroll-margin-top:70px">
