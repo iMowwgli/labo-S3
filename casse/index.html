@@ -190,6 +190,17 @@ textarea.paste{width:100%;min-height:260px;background:#0d1017;color:var(--ink);b
 .res .info{border-left:3px solid var(--blue)}
 .res .det{display:block;color:#ffb3bb;margin-top:2px}
 pre.err{white-space:pre-wrap;font-family:var(--mono);font-size:.75rem;background:#0d1017;border:1px solid var(--red);border-radius:10px;padding:10px;max-height:320px;overflow:auto}
+details.tpx{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+details.tpx[open]{border-color:var(--blue)}
+details.tpx summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:2px;position:relative}
+details.tpx summary::-webkit-details-marker{display:none}
+details.tpx summary::after{content:"▾";position:absolute;right:16px;top:16px;color:var(--muted);transition:transform .2s}
+details.tpx[open] summary::after{transform:rotate(180deg)}
+.tpf{font-family:var(--mono);font-size:.78rem;color:var(--blue);padding-right:24px;word-break:break-all}
+.tpt{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.tpin{padding:0 16px 16px;border-top:1px solid var(--line)}
+.mslot{margin-top:14px;border-top:2px dashed var(--green);padding-top:12px}
+.mbox h4{font-family:var(--display);font-size:1.1rem;margin:0 0 6px;color:var(--green)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -863,6 +874,11 @@ function home(){
     <span class="ico">📁</span>
     <span><div class="n" style="color:var(--blue)">LE DOSSIER · TOUT LE COURS</div><h3>Tout ce qu'il faut savoir</h3>
     <div class="small">Les 8 coups sur une seule page, les pièges et les fonctions à connaître par cœur.</div></span>
+  </button>
+  <button class="card" data-go="tp" style="width:100%;margin-top:12px;border-color:var(--blue);background:linear-gradient(135deg,#14263d,#141821 70%)">
+    <span class="ico">💻</span>
+    <span><div class="n" style="color:var(--blue)">TP CHEZ TOI</div><h3>Les sujets de TP, avec la moulinette dessous</h3>
+    <div class="small">Chaque exercice se déplie comme sur l'intranet : consigne, prototypes, exemple, puis tu colles ton fichier et tu testes.</div></span>
   </button>
   <button class="card" data-go="moulinette" style="width:100%;margin-top:12px;border-color:var(--green)">
     <span class="ico">🧪</span>
@@ -1625,12 +1641,57 @@ async function ceRun(src, asan){
 }
 const txt = a => (a || []).map(x => x.text).join('\n');
 
+function moulBox(st){
+  let saved = '';
+  try { saved = localStorage.getItem('moul_' + st.id) || ''; } catch (e) {}
+  return `<div class="mbox">
+    <h4>🧪 Moulinette · colle ton <code>${st.paste}</code> en entier</h4>
+    <div class="small">Garde tes includes, ils sont gérés. Pas de <code>main</code>. ${st.hint || ''}</div>
+    <textarea class="paste" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// colle ton ${st.paste} ici">${esc(saved)}</textarea>
+    <div class="row"><button class="btn gold" data-m="run">▶ Lancer la moulinette</button><button class="btn" data-m="cp">Copier le test complet</button><button class="btn" data-m="clr">Vider</button></div>
+    <div class="msg" data-m="st"></div>
+    <div data-m="out"></div>
+  </div>`;
+}
+function mountMoul(root, st){
+  const q = k => root.querySelector('[data-m="'+k+'"]');
+  const ta = root.querySelector('textarea.paste');
+  const ST = q('st');
+  ta.oninput = () => { try { localStorage.setItem('moul_' + st.id, ta.value); } catch (e) {} };
+  ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); ta.oninput(); } };
+  q('clr').onclick = () => { ta.value = ''; ta.oninput(); q('out').innerHTML = ''; ST.textContent = ''; };
+  q('cp').onclick = () => {
+    const src = mCompose(st, ta.value);
+    try { navigator.clipboard.writeText(src).then(() => { ST.className='msg ok'; ST.textContent = 'Test complet copié (' + src.split('\n').length + ' lignes).'; }); } catch (e) {}
+  };
+  q('run').onclick = async () => {
+    const user = ta.value;
+    if (!user.trim()) { ST.className='msg ko'; ST.textContent = 'Colle ton code d\'abord.'; return; }
+    if (/\bint\s+main\s*\(/.test(user)) { ST.className='msg ko'; ST.textContent = 'Enlève ta fonction main : la moulinette a la sienne.'; return; }
+    const warnStr = st.id === 'crew' && /#\s*include\s*<string\.h>/.test(user);
+    const btn = q('run'); btn.disabled = true;
+    q('out').innerHTML = '';
+    ST.className = 'msg'; ST.textContent = 'Compilation et exécution… (quelques secondes)';
+    const src = mCompose(st, user);
+    let res, asan = true;
+    try {
+      res = await ceRun(src, true);
+      const all = txt(res.stdout) + txt(res.stderr);
+      if (/ReserveShadowMemoryRange|Shadow memory range|failed to allocate.*shadow|ASan.*unsupported/i.test(all)) { asan = false; res = await ceRun(src, false); }
+    } catch (e) {
+      btn.disabled = false;
+      ST.className = 'msg ko';
+      ST.innerHTML = 'Impossible de joindre le compilateur en ligne (' + esc(e.message) + '). Utilise « Copier le test complet » et lance-le sur ton PC, ou le TP en .zip.';
+      return;
+    }
+    btn.disabled = false;
+    renderMoul(res, asan, warnStr, q('out'), ST);
+  };
+}
 function moulView(stepId){
   clearTimers();
   const steps = MOUL.steps;
   const st = steps.find(s => s.id === stepId) || steps[0];
-  let saved = '';
-  try { saved = localStorage.getItem('moul_' + st.id) || ''; } catch (e) {}
   const tps = [...new Set(steps.map(s => s.tp))];
   $('#app').innerHTML = `
   <div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">🧪 La moulinette</div></div>
@@ -1638,14 +1699,7 @@ function moulView(stepId){
   <h2 class="coup-h">La moulinette</h2>
   <div class="lore" style="border-color:var(--green);background:var(--green-d);color:#c9f5dc">Colle ton fichier, la moulinette le compile et le teste : résultats, fuites mémoire, malloc qui échoue, deadlocks, use-after-free.</div>
   ${tps.map(tp => `<div class="sec-title" style="margin-top:14px">${tp}</div><div class="steps">${steps.filter(s=>s.tp===tp).map(s=>`<button class="btn ${s.id===st.id?'gold':''}" data-s="${s.id}">${s.title}</button>`).join('')}</div>`).join('')}
-  <div class="box" style="margin-top:18px">
-    <h4>Colle ton <code>${st.paste}</code> en entier</h4>
-    <div class="small">Garde tes includes, ils sont gérés. Pas de <code>main</code>. ${st.hint || ''}</div>
-    <textarea class="paste" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="// colle ton ${st.paste} ici">${esc(saved)}</textarea>
-    <div class="row"><button class="btn gold" id="run">▶ Lancer la moulinette</button><button class="btn" id="cp">Copier le test complet</button><button class="btn" id="clr">Vider</button></div>
-    <div class="msg" id="st"></div>
-    <div id="out"></div>
-  </div>
+  <div class="box" style="margin-top:18px" id="mb">${moulBox(st)}</div>
   <div class="box" style="border-color:var(--green)"><h4>💻 Le TP complet chez toi</h4>
     <ul class="lines"><li>Les given files, les <code>.c</code> à trous et la moulinette en local.</li>
     <li>Décompresse, code dans <code>src/</code>, puis <code>make supplies</code>, <code>make engine</code>…</li></ul>
@@ -1655,45 +1709,14 @@ function moulView(stepId){
     <li><code>gcc -std=c99 -Wall -Wextra -pedantic -pthread -g -fsanitize=address moulinette.c && ./a.out</code></li></ul></div>`;
   $('#back').onclick = () => location.hash = '';
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { history.replaceState(null,'','#moulinette/'+b.dataset.s); moulView(b.dataset.s); });
-  const ta = $('#code');
-  ta.oninput = () => { try { localStorage.setItem('moul_' + st.id, ta.value); } catch (e) {} };
-  ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); ta.oninput(); } };
-  $('#clr').onclick = () => { ta.value = ''; ta.oninput(); $('#out').innerHTML = ''; };
-  $('#cp').onclick = () => {
-    const src = mCompose(st, ta.value);
-    try { navigator.clipboard.writeText(src).then(() => { $('#st').className='msg ok'; $('#st').textContent = 'Test complet copié (' + src.split('\n').length + ' lignes).'; }); } catch (e) {}
-  };
-  $('#run').onclick = async () => {
-    const user = ta.value;
-    if (!user.trim()) { $('#st').className='msg ko'; $('#st').textContent = 'Colle ton code d\'abord.'; return; }
-    if (/\bint\s+main\s*\(/.test(user)) { $('#st').className='msg ko'; $('#st').textContent = 'Enlève ta fonction main : la moulinette a la sienne.'; return; }
-    const warnStr = st.id === 'crew' && /#\s*include\s*<string\.h>/.test(user);
-    const btn = $('#run'); btn.disabled = true;
-    $('#out').innerHTML = '';
-    $('#st').className = 'msg'; $('#st').textContent = 'Compilation et exécution… (quelques secondes)';
-    const src = mCompose(st, user);
-    let res, asan = true;
-    try {
-      res = await ceRun(src, true);
-      const all = txt(res.stdout) + txt(res.stderr);
-      if (/ReserveShadowMemoryRange|Shadow memory range|failed to allocate.*shadow|ASan.*unsupported/i.test(all)) { asan = false; res = await ceRun(src, false); }
-    } catch (e) {
-      btn.disabled = false;
-      $('#st').className = 'msg ko';
-      $('#st').innerHTML = 'Impossible de joindre le compilateur en ligne (' + esc(e.message) + '). Utilise « Copier le test complet » et lance-le sur ton PC.';
-      return;
-    }
-    btn.disabled = false;
-    renderMoul(res, asan, warnStr);
-  };
+  mountMoul($('#mb'), st);
 }
-function renderMoul(res, asan, warnStr){
-  const O = $('#out');
+function renderMoul(res, asan, warnStr, O, ST){
   const br = res.buildResult || res;
   const cerr = txt(br.stderr);
   const mine = cerr.split('\n').filter(l => /ton_code\.c/.test(l));
   if ((br.code !== undefined && br.code !== 0) || res.didExecute === false && !txt(res.stdout)) {
-    $('#st').className = 'msg ko'; $('#st').textContent = '✗ Ne compile pas. À l\'EPITA : 0.';
+    ST.className = 'msg ko'; ST.textContent = '✗ Ne compile pas. À l\'EPITA : 0.';
     O.innerHTML = `<pre class="err">${esc((mine.length ? cerr.split('\n').filter(l => /ton_code\.c|^\s+\d+ \||^\s+\|/.test(l)) : cerr.split('\n')).slice(0, 60).join('\n'))}</pre>`;
     return;
   }
@@ -1723,9 +1746,369 @@ function renderMoul(res, asan, warnStr){
   if (!score) score = '?';
   const [a, b] = score.split('/').map(Number);
   const perfect = a === b && !am && !warns.length && !warnStr;
-  $('#st').className = 'msg ' + (perfect ? 'ok' : 'ko');
-  $('#st').innerHTML = perfect ? `✓ ${score} : tout passe. Prochaine étape !` : `Score : ${score}${am ? ' (arrêté par ASan)' : ''}`;
+  ST.className = 'msg ' + (perfect ? 'ok' : 'ko');
+  ST.innerHTML = perfect ? `✓ ${score} : tout passe. Prochaine étape !` : `Score : ${score}${am ? ' (arrêté par ASan)' : ''}`;
   O.innerHTML = `<div class="res">${html}</div>`;
+}
+
+
+/* ===================== TP chez toi ===================== */
+const TPS = [
+{ id:'efficiency', name:'The Art of Efficiency', sub:'Profiling, bit manipulation and memory optimization', ico:'🔢',
+  lore:"Jiro et Honjo construisent un avion avec peu de ressources. Il faut que les programmes aillent vite et prennent peu de place.",
+  info:["Les opérateurs à utiliser : <code>&</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code><<</code>, <code>>></code>.","Le bit 0 est le bit de droite (poids faible).","Prototypes donnés dans les headers : à respecter à la lettre."],
+  ex:[
+  { step:'bits', file:'Fundamentals/bitwise/bits.c', title:'Le tableau de bord',
+    lore:"Des dizaines de voyants pour un seul petit panneau. Pas besoin d'un mécanisme par signal.",
+    lines:["<code>set_bit</code> : renvoie <code>value</code> avec le bit <code>pos</code> mis à 1.","<code>unset_bit</code> : renvoie <code>value</code> avec le bit <code>pos</code> mis à 0.","<code>invert_bit</code> : renvoie <code>value</code> avec le bit <code>pos</code> inversé.","<code>extract_bits</code> : renvoie les <code>count</code> bits qui commencent au bit <code>start</code>, ramenés à droite.","<code>pos</code> va de 0 à 7, et <code>start + count</code> ne dépasse pas 8."],
+    protos:`uint8_t set_bit(uint8_t value, unsigned int pos);
+uint8_t unset_bit(uint8_t value, unsigned int pos);
+uint8_t invert_bit(uint8_t value, unsigned int pos);
+uint8_t extract_bits(uint8_t value, unsigned int start, unsigned int count);`,
+    ex:`printf("%u\\n", set_bit(0, 7));           // 128
+printf("%u\\n", unset_bit(255, 0));       // 254
+printf("%u\\n", invert_bit(5, 0));        // 4
+printf("%u\\n", extract_bits(0xB4, 2, 3)); // 5  (1011 0100 → 101)`,
+    warn:["Écris <code>1u << pos</code>, pas <code>1 << pos</code>."] },
+  { step:'bitset', file:'Fundamentals/bitwise/bitset.c', title:'Les inspections',
+    lore:"Honjo a couvert un mur de cases cochées. Un bit par inspection suffirait.",
+    lines:["Un bitset stocke <code>size</code> booléens avec UN bit chacun.","<code>bitset_create</code> : alloue la structure et <code>data</code>, tous les bits à 0. NULL si erreur.","<code>bitset_destroy</code> : libère tout. Ne fait rien si <code>bs</code> est NULL.","<code>bitset_set</code> : met le bit <code>index</code> à 1 si <code>value</code> est non nul, sinon à 0.","<code>bitset_get</code> : renvoie 0 ou 1.","Index hors limites : set ne fait rien, get renvoie 0."],
+    protos:`struct bitset
+{
+    size_t size;   // Number of bits stored in the bitset
+    uint8_t *data; // Pointer to the allocated buffer
+};
+
+struct bitset *bitset_create(size_t size);
+void bitset_destroy(struct bitset *bs);
+void bitset_set(struct bitset *bs, size_t index, int value);
+int bitset_get(const struct bitset *bs, size_t index);`,
+    ex:`struct bitset *bs = bitset_create(20);
+bitset_set(bs, 13, 1);
+bitset_set(bs, 7, 1);
+bitset_set(bs, 7, 0);
+printf("%d %d %d\\n", bitset_get(bs, 13), bitset_get(bs, 7), bitset_get(bs, 99));
+bitset_destroy(bs);`,
+    out:`1 0 0`,
+    warn:["Tu DOIS stocker un bit par élément : 20 bits = 3 octets, pas 20.","Le bit i est dans <code>data[i >> 3]</code>, à la position <code>i & 7</code>."] },
+  { step:'average', file:'Fundamentals/memory/average.c', title:'Les relevés de température',
+    lore:"Des milliers de mesures. Le calcul est simple, c'est la façon de ranger les données qui compte.",
+    lines:["Renvoie la moyenne des <code>temperature</code> du capteur <code>sensor_id</code>.","Aucune mesure pour ce capteur : renvoie 0.","<code>average_aos</code> : un tableau de structures (Array of Structures).","<code>average_soa</code> : une structure de tableaux (Structure of Arrays).","Même résultat, mais SoA ne charge que les tableaux utiles : meilleur pour le cache."],
+    protos:`struct measurement
+{
+    double temperature;
+    double humidity;
+    uint64_t timestamp;
+    uint32_t sensor_id;
+};
+
+struct measurements
+{
+    size_t size;
+    double *temperatures;
+    double *humidities;
+    uint64_t *timestamps;
+    uint32_t *sensor_ids;
+};
+
+double average_aos(const struct measurement *data, size_t size, uint32_t sensor_id);
+double average_soa(const struct measurements *data, uint32_t sensor_id);`,
+    warn:["Pas de division par 0 si le capteur n'apparaît pas."] },
+  { step:null, file:'Fundamentals/memory/layout.h', title:'Le rangement (pas de moulinette)',
+    lines:["Réordonne les champs de <code>struct record</code> pour supprimer le padding.","Règle : du plus gros au plus petit.","Version donnée : 40 octets. Bien rangée : 24 octets.","Vérifie avec <code>printf(\"%zu\\n\", sizeof(struct record));</code>."],
+    protos:`struct record
+{
+    char status;
+    uint64_t timestamp;
+    uint8_t priority;
+    uint32_t id;
+    uint16_t value;
+    char *category;
+};` },
+  { step:null, file:'Fundamentals/profiling/', title:'Profiling et Makefile (pas de moulinette)',
+    lines:["Compile avec <code>-pg</code>, lance le programme, puis <code>gprof ./divisors gmon.out</code>.","divisors : <code>sum_divisors</code> appelle <code>count_divisors(n)</code> n fois pour le même résultat.","analyze_data : <code>compute_threshold</code> parcourt tout le tableau à chaque case → O(n²). Calcule-le une fois.","Makefile : <code>debug</code> = <code>-O0 -g</code>, <code>fast</code> = <code>-O3</code>, <code>small</code> = <code>-Os</code>."] }
+  ]},
+{ id:'mapping', name:'Magical Mapping', sub:'Graph, threads, optimisation, bitwise operations', ico:'🗺️',
+  lore:"Nausicaä veut cartographier la Jungle Toxique. Chaque point d'intérêt a un numéro unique.",
+  info:["Autorisés : <code>assert.h</code>, <code>stddef.h</code>, <code>stdlib.h</code>, <code>stdio.h</code> (+ pthread).","Les arcs sont orientés : a → b."],
+  ex:[
+  { step:'graph', file:'Fundamentals/threads/graph.c', title:'La carte',
+    lines:["<code>graph_create</code> : graphe à <code>size</code> nœuds, toutes les listes à NULL. NULL si erreur ou <code>size == 0</code>.","<code>graph_destroy</code> : libère tout.","<code>graph_add_arc</code> : ajoute l'arc a → b EN TÊTE de la liste de a.","Ne fait rien si un argument est invalide ou si l'arc existe déjà.","<code>graph_bfs</code> : affiche les nœuds dans l'ordre du parcours en largeur depuis <code>start</code>, séparés par un espace.","Toujours finir par <code>\\n</code>. Si erreur : juste <code>\\n</code>."],
+    protos:`struct linked_list
+{
+    struct linked_list *next;
+    size_t value;
+};
+
+struct graph
+{
+    size_t size;
+    struct linked_list **adjacent;
+};
+
+struct graph *graph_create(size_t size);
+void graph_destroy(struct graph *graph);
+void graph_add_arc(struct graph *graph, size_t a, size_t b);
+void graph_bfs(struct graph *graph, size_t start);`,
+    ex:`graph_add_arc(g, 0, 1);
+graph_add_arc(g, 0, 2); // nouvelle tête : adjacent[0] = 2 -> 1 -> NULL
+graph_add_arc(g, 0, 1); // ne fait rien
+graph_add_arc(g, 2, 0);
+graph_add_arc(g, 0, 3); // ne fait rien (3 >= size)`,
+    warn:["Tu peux utiliser <code>struct linked_list</code> comme file pour le BFS."] },
+  { step:'rwlock', file:'Fundamentals/threads/rwlock.c', title:'Le verrou (Raynal)',
+    lines:["Plusieurs lecteurs OU un seul écrivain.","<code>read_nb</code> compte les lecteurs, <code>internal</code> le protège, <code>write</code> bloque l'écriture.","<code>rwlock_init</code> : alloue, initialise les deux mutex, <code>read_nb = 0</code>. NULL si erreur.","<code>rwlock_destroy</code> : 1 si un mutex est verrouillé (et tout reste utilisable) ou si rwlock est invalide, sinon libère et renvoie 0.","<code>request_read</code> / <code>end_read</code> / <code>request_write</code> / <code>end_write</code> : 0 si ok, 1 sinon.","<code>read_nb</code> ne doit PAS être incrémenté si une erreur arrive."],
+    protos:`struct rwlock
+{
+    size_t read_nb;
+    pthread_mutex_t internal;
+    pthread_mutex_t write;
+};
+
+struct rwlock *rwlock_init(void);
+int rwlock_destroy(struct rwlock *rwlock);
+int rwlock_request_read(struct rwlock *rwlock);
+int rwlock_end_read(struct rwlock *rwlock);
+int rwlock_request_write(struct rwlock *rwlock);
+int rwlock_end_write(struct rwlock *rwlock);`,
+    warn:["Regarde les valeurs de retour de <code>pthread_mutex_destroy</code> (EBUSY)."] },
+  { step:'mutex', file:'Fundamentals/threads/mutex.c', title:'La magie de la jungle',
+    lines:["Utilise UNIQUEMENT <code>g_rwlock</code> (déjà initialisé, ne pas init ni destroy).","<code>graph_indegree</code> : nombre de nœuds qui ont <code>node</code> dans leur liste. Un thread par nœud. 0 si invalide.","<code>graph_disconnect</code> : retire <code>node</code> de toutes les listes des autres nœuds, en parallèle.","Garder les arcs sortants de <code>node</code>. 1 si invalide, 0 sinon."],
+    protos:`struct rwlock g_rwlock = {
+    .internal = PTHREAD_MUTEX_INITIALIZER,
+    .read_nb = 0,
+    .write = PTHREAD_MUTEX_INITIALIZER,
+};
+
+size_t graph_indegree(struct graph *graph, size_t node);
+int graph_disconnect(struct graph *graph, size_t node);`,
+    warn:["Les fonctions de graph.c et rwlock.c sont remplacées par la correction."] },
+  { step:'binary', file:'Fundamentals/bits/binary_graph.c', title:'La carte compacte',
+    lines:["Arc a → b : le bit b (en partant de la droite) de <code>matrix[a]</code> est à 1.","<code>graph_create</code> : NULL si <code>size</code> vaut 0 ou dépasse le nombre de bits d'un <code>size_t</code>.","<code>graph_has_self_loop</code> : 1 si le nœud i existe et a un arc vers lui-même.","<code>graph_invert</code> : inverse tous les arcs sortants de i, sans créer d'arc vers un nœud inexistant.","INTERDIT : boucles, récursion, et les opérateurs non bit à bit (<code>*</code>, <code>+</code>…), sauf pour create/destroy."],
+    protos:`struct graph
+{
+    size_t *matrix;
+    size_t size;
+};
+
+struct graph *graph_create(size_t size);
+void graph_destroy(struct graph *graph);
+void graph_add_arc(struct graph *graph, size_t a, size_t b);
+int graph_has_self_loop(struct graph *graph, size_t i);
+void graph_invert(struct graph *graph, size_t i);`,
+    warn:["Avec <code>size = 64</code>, <code>1 << 64</code> est indéfini : décale en deux fois."] }
+  ]},
+{ id:'laputa', name:'The Journey to Laputa', sub:'POSIX Threads, Mutexes, Condition Variables, Semaphores, CMake', ico:'🎈',
+  lore:"Dora et son équipage préparent le Tiger Moth. Il faut un équipage, du carburant, des moteurs et des canons.",
+  info:["Flags : <code>-std=c99 -Wall -Wextra -Werror -pedantic -pthread</code>.","Les structures sont dans <code>airship.h</code> : ne pas les redéfinir.","Retour d'erreur : 42."],
+  ex:[
+  { step:'airship', file:'Fundamentals/src/airship.c', title:'Initialiser le Tiger Moth',
+    lines:["Alloue l'airship, puis <code>crew</code>, puis <code>members</code> (capacity cases à NULL).","<code>crew_count = 0</code>, <code>crew_capacity = capacity</code>.","fuel, ammunition, health = max_health, nb_cannons : les arguments. <code>engines = NULL</code>, <code>nb_engine = 0</code>.","Initialise <code>cannon_slots</code> (sem_init à nb_cannons), <code>mutex</code>, <code>engine_cond</code>.","Invalide → NULL : capacity et health > 0, fuel et ammunition ≥ 0, nb_cannons entre 1 et 4.","En cas d'échec : libérer ce qui a réussi, ne jamais détruire ce qui n'a pas été initialisé.","<code>destroy_airship</code> : noms, members, crew, destroy_engines, sem, mutex, cond, ship. NULL : rien."],
+    protos:`struct airship *init_airship(size_t capacity, int fuel, int ammunition,
+                             int health, size_t nb_cannons);
+void destroy_airship(struct airship *ship);`,
+    ex:`struct airship *ship = init_airship(5, 100, 10, 100, 4);
+printf("Crew: %zu/%zu\\n", ship->crew->crew_count, ship->crew->crew_capacity);
+printf("Fuel: %d\\n", ship->fuel);
+printf("Ammunition: %d\\n", ship->ammunition);
+destroy_airship(ship);`,
+    out:`Crew: 0/5
+Fuel: 100
+Ammunition: 10` },
+  { step:'recruit', file:'Fundamentals/src/recruit.c', title:'Recruter les pirates',
+    lines:["Un thread par pirate, identifiants de 1 à n.","Chaque thread affiche <code>Pirate &lt;ID&gt; wants to join!</code>.","Détache chaque thread avec <code>pthread_detach</code>. Pas de <code>pthread_join</code>.","Chaque thread a son propre identifiant et le libère à la fin.","0 si tout va bien, 42 si n &lt; 0 ou erreur."],
+    protos:`int recruit_pirates(int n);`,
+    ex:`if (recruit_pirates(5) != 0)
+    return 42;
+pthread_exit(NULL);`,
+    out:`Pirate 1 wants to join!
+Pirate 5 wants to join!
+Pirate 3 wants to join!
+Pirate 2 wants to join!
+Pirate 4 wants to join!` },
+  { step:'wait', file:'Fundamentals/src/wait_pirates.c', title:"Attendre l'équipage",
+    lines:["n threads, identifiants de 0 à n − 1.","Si l'identifiant est premier : <code>Pirate &lt;ID&gt; joined the crew!</code>.","Créer TOUS les threads, puis les joindre TOUS.","Ensuite : <code>All pirates have been checked!</code>, toujours en dernier.","0 si ok, 42 si n &lt; 0 ou erreur."],
+    protos:`int wait_for_pirates(int n);`,
+    ex:`return wait_for_pirates(10);`,
+    out:`Pirate 3 joined the crew!
+Pirate 2 joined the crew!
+Pirate 7 joined the crew!
+Pirate 5 joined the crew!
+All pirates have been checked!`,
+    warn:["Attention à l'adresse de la variable de boucle passée à plusieurs threads."] },
+  { step:'supplies', file:'Fundamentals/src/supplies.c', title:'Charger le carburant',
+    lines:["n threads. Chacun ajoute <code>amount</code> à <code>ship->fuel</code>, par incréments de 1.","Chaque incrément est protégé par <code>ship->mutex</code> (lock/unlock à chaque fois).","Ne revient qu'une fois tous les workers finis. 0 si ok, 42 si erreur.","ship NULL, n &lt; 0 ou amount &lt; 0 → 42 (à tester AVANT les zéros).","n == 0 ou amount == 0 → 0 sans thread.","Si un create échoue : joindre ceux déjà créés, libérer, 42."],
+    protos:`struct load_args
+{
+    struct airship *ship;
+    int amount;
+};
+
+void *load_worker(void *arg);
+int load_supplies(struct airship *ship, int n, int amount);`,
+    ex:`printf("Initial fuel: %d\\n", ship->fuel);   // 100
+load_supplies(ship, 5, 1000);
+printf("Final fuel: %d\\n", ship->fuel);     // 5100`,
+    warn:["Pas de variable globale. Pas de mutex autour de toute la boucle."] },
+  { step:'crew', file:'Fundamentals/src/update_crew.c', title:"Mettre à jour l'équipage",
+    lines:["Sans <code>string.h</code> : écris <code>crew_strlen</code>, <code>crew_strcmp</code> (en unsigned char) et <code>crew_strcpy</code>.","<code>add_pirate</code> : ajoute une COPIE du nom s'il reste de la place (plein : pas une erreur).","<code>remove_pirate</code> : libère le nom, tasse le tableau, met la case libérée à NULL.","<code>find_pirate_worker</code> : <code>found</code> = 1 si le nom est présent, sinon 0.","<code>update_crew</code> : un thread de recherche par nom, tous créés puis tous joints.","Puis, dans l'ordre des noms : présent → remove, absent → add (depuis le thread appelant).","Paramètres invalides (ship, crew, names si n > 0, un nom NULL) → 42 sans rien modifier."],
+    protos:`size_t crew_strlen(const char *str);
+int crew_strcmp(const char *s1, const char *s2);
+char *crew_strcpy(char *dest, const char *src);
+void *add_pirate(void *arg);
+void *remove_pirate(void *arg);
+void *find_pirate_worker(void *arg);
+int update_crew(struct airship *ship, const char **names, size_t n);`,
+    ex:`const char *a[] = { "Pazu", "Louis", "Charles" };
+update_crew(ship, a, 3);
+const char *b[] = { "Louis", "Henri", "Dora", "Pazu" };
+update_crew(ship, b, 4);`,
+    out:`Crew count: 3
+Charles
+Henri
+Dora` },
+  { step:'engine', file:'Fundamentals/src/engine.c', title:'La salle des machines',
+    lines:["<code>init_engines</code> : tableau de n moteurs (required_fuel, started = 0). 42 si invalide ou déjà initialisé.","<code>start_engine</code> : au plus 2 mécaniciens en même temps.","Attendre avec <code>pthread_cond_wait</code> dans un <code>while</code>, puis working++, consommer le fuel.","<code>sleep(1)</code> SANS tenir le mutex, puis started = 1, working--, <code>pthread_cond_signal</code>.","<code>start_engines</code> : vérifier fuel et moteurs avant, un thread par moteur, compteur working partagé.","<code>destroy_engines</code> : free, puis engines = NULL et nb_engine = 0."],
+    protos:`struct engine_args
+{
+    struct airship *ship;
+    struct engine *engine;
+    size_t *working;
+};
+
+int init_engines(struct airship *ship, const int *requirements, size_t n);
+void *start_engine(void *arg);
+int start_engines(struct airship *ship);
+void destroy_engines(struct airship *ship);`,
+    out:`Engines started: 4/4
+Remaining fuel: 0`,
+    warn:["Interdits : pthread_cond_broadcast, attente active, variables globales."] }
+  ]},
+{ id:'csv', name:'CSV Bookshelf', sub:'Parsing, CSV, JSON, Structured Data', ico:'📚',
+  lore:"Des fichiers d'auteurs et de livres à lire, pour afficher les livres d'un auteur.",
+  info:["Tests compilés avec <code>gcc -Wall -Wextra -g -fsanitize=address</code>.","Le <code>string_builder</code> fourni est ajouté automatiquement."],
+  ex:[
+  { step:'uint', file:'fundamentals-parse-uint/parse_uint.c', title:'Lire un nombre',
+    lines:["Convertit les chiffres décimaux au début de <code>decimal</code> en <code>unsigned</code>.","Chaque chiffre : <code>v = v * 10 + (c - '0')</code>."],
+    protos:`unsigned parse_uint(char *decimal);`,
+    ex:`printf("Value: %u\\n", parse_uint("4207"));
+printf("Value: %u\\n", parse_uint("0"));`,
+    out:`Value: 4207
+Value: 0` },
+  { step:'field', file:'fundamentals-parse-field/parse_field.c', title:'Lire un champ',
+    lines:["Un champ va jusqu'à la prochaine virgule ou le prochain <code>\\n</code>.","Renvoie une chaîne allouée avec le contenu du champ (sans délimiteur).","<code>*input</code> (le pointeur de l'appelant) doit pointer SUR le délimiteur trouvé.","L'entrée finit toujours par <code>\\n</code> puis <code>\\0</code>. Pas de guillemets à gérer."],
+    protos:`char *parse_field(char **input);`,
+    ex:`char text[] = "Harry Potter and the Philosopher's Stone,Rowling\\n";
+char *input = text;
+char *r = parse_field(&input);   // "Harry Potter…", *input == ','
+++input;
+r = parse_field(&input);         // "Rowling", *input == '\\n'`,
+    out:`Field: "Harry Potter and the Philosopher's Stone"
+Next: ','
+Field: "Rowling"
+Next: '
+'` },
+  { step:'author', file:'fundamentals-csv-parse-author-row/parse_author.c', title:'Lire un auteur',
+    lines:["Une ligne : <code>id,lastname\\n</code>.","Renvoie une <code>struct author</code> allouée.","parse_uint et parse_field sont remplacés par leur correction."],
+    protos:`struct author
+{
+    unsigned id;
+    char *lastname;
+};
+
+struct author *parse_author_row(char *row);`,
+    out:`struct author {.id=123, .lastname="Rowling"}
+struct author {.id=456, .lastname="Pratchett"}` },
+  { step:'books', file:'proficiencies-csv-books-by-author/books_by_author.c', title:'Les livres d\'un auteur',
+    lines:["Lit <code>authors.csv</code> pour trouver l'id de l'auteur.","Lit <code>books.csv</code> et affiche les titres de cet auteur.","La première ligne de chaque fichier est un en-tête.","Le format exact de l'affichage est dans ton sujet : la moulinette vérifie seulement les titres."],
+    protos:`#define BOOKS_CSV_FILENAME "books.csv"
+#define AUTHORS_CSV_FILENAME "authors.csv"
+
+void print_all_books_written_by(char *author_lastname);` }
+  ]},
+{ id:'bonus', name:'Bonus : au programme de demain', sub:'Listes chaînées et JSON selon un schéma', ico:'⭐',
+  lore:"Deux notions du mail qu'aucun TP ne fait travailler directement.",
+  info:["Les listes chaînées sont une notion fondamentale de l'exam.","La sortie JSON selon un schéma est un approfondissement."],
+  ex:[
+  { step:'list', file:'list.c', title:'Listes chaînées',
+    lines:["<code>push_front</code> : ajoute en tête.","<code>push_back</code> : ajoute en queue.","<code>remove_value</code> : supprime la 1re occurrence de v. Renvoie 1 si supprimé, 0 sinon.","<code>insert_sorted</code> : insère v dans une liste triée, en gardant l'ordre croissant.","<code>reverse</code> : inverse la liste.","<code>list_free</code> : libère tout (NULL : rien).","push / insert : 0 si ok, 1 si malloc échoue (liste intacte)."],
+    protos:`struct list
+{
+    int data;
+    struct list *next;
+};
+
+int push_front(struct list **head, int v);
+int push_back(struct list **head, int v);
+int remove_value(struct list **head, int v);
+int insert_sorted(struct list **head, int v);
+void reverse(struct list **head);
+void list_free(struct list *l);` },
+  { step:'json', file:'json.c', title:'Sortie JSON selon un schéma',
+    lines:["Affiche les livres en JSON, EXACTEMENT selon le schéma : 2 espaces par niveau.","n == 0 : la ligne devient <code>\"books\": []</code>.","<code>available</code> : <code>true</code> si non nul, sinon <code>false</code>.","Dans <code>title</code>, échapper <code>\"</code> et <code>\\</code>.","Un <code>\\n</code> après la dernière accolade."],
+    protos:`struct book
+{
+    unsigned id;
+    const char *title;
+    int available;
+};
+
+void print_books_json(const struct book *books, size_t n);`,
+    out:`{
+  "count": 2,
+  "books": [
+    {
+      "id": 1,
+      "title": "Pyramids",
+      "available": true
+    },
+    {
+      "id": 5,
+      "title": "The Hobbit",
+      "available": false
+    }
+  ]
+}` }
+  ]}
+];
+
+function tpView(tpId, exStep){
+  clearTimers();
+  const tp = TPS.find(t => t.id === tpId) || TPS[0];
+  $('#app').innerHTML = `
+  <div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">💻 TP chez toi</div></div>
+  <div class="tabs" style="top:58px;margin-top:10px">${TPS.map(t=>`<button data-tp="${t.id}" class="${t.id===tp.id?'on':''}">${t.ico} ${t.name}</button>`).join('')}</div>
+  <div class="coup-n" style="color:var(--blue)">${esc(tp.sub)}</div>
+  <h2 class="coup-h">${tp.name}</h2>
+  <div class="lore">${tp.lore}</div>
+  <div class="box key"><h4>Informations</h4><ul class="lines">${tp.info.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="row"><a class="btn" href="entrainement-b6.zip" download style="text-decoration:none;color:var(--ink)">⬇ Given files + moulinette locale (.zip)</a></div></div>
+  ${tp.ex.map((e,i)=>`
+  <details class="tpx" data-i="${i}" ${e.step && e.step===exStep?'open':''}>
+    <summary><span class="tpf">${esc(e.file)}</span><span class="tpt">${esc(e.title)}</span>${e.step?`<span class="tpb" data-score="${e.step}"></span>`:''}</summary>
+    <div class="tpin">
+      ${e.lore?`<div class="lore" style="margin-top:4px">${e.lore}</div>`:''}
+      <ul class="lines">${e.lines.map(x=>`<li>${x}</li>`).join('')}</ul>
+      ${e.protos?`<div class="codeblk"><div class="hd"><span>Prototype(s)</span></div><pre class="c">${hl(e.protos)}</pre></div>`:''}
+      ${e.ex?`<div class="codeblk"><div class="hd"><span>Code example(s)</span></div><pre class="c">${hl(e.ex)}</pre></div>`:''}
+      ${e.out?`<div class="codeblk"><div class="hd"><span>Output</span></div><pre class="c">${esc(e.out)}</pre></div>`:''}
+      ${e.warn?`<div class="box trap" style="margin:10px 0"><h4>Warning(s)</h4><ul class="lines">${e.warn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+      ${e.step?`<div class="mslot"></div>`:'<div class="small">Pas de moulinette pour cette partie : vérifie à la main.</div>'}
+    </div>
+  </details>`).join('')}`;
+  $('#back').onclick = () => location.hash = '';
+  document.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { location.hash = 'tp/' + b.dataset.tp; });
+  const mount = d => {
+    const e = tp.ex[+d.dataset.i];
+    if (!e.step || d.dataset.mounted) return;
+    const st = MOUL.steps.find(s => s.id === e.step);
+    const slot = d.querySelector('.mslot');
+    slot.innerHTML = moulBox(st);
+    mountMoul(slot, st);
+    d.dataset.mounted = 1;
+  };
+  document.querySelectorAll('details.tpx').forEach(d => { d.addEventListener('toggle', () => { if (d.open) mount(d); }); if (d.open) { mount(d); setTimeout(()=>d.scrollIntoView({block:'start'}),50); } });
+  window.scrollTo(0,0);
 }
 
 /* ===================== routeur ===================== */
@@ -1735,6 +2118,7 @@ function route(){
   if (id === 'final') return finalView();
   if (id === 'dossier') return dossierView();
   if (id === 'moulinette') return moulView(tab);
+  if (id === 'tp') return tpView(tab, location.hash.split('/')[2]);
   const c = COUPS.find(x => x.id === id);
   if (c) { coupView(c, tab); window.scrollTo(0,0); } else home();
 }
