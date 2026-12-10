@@ -854,6 +854,10 @@ function home(){
     <div class="bar"><i style="width:${Math.round(100*d/tot)}%"></i></div>
     <div class="small" style="margin-top:8px">Un coup est réussi quand tous ses trous sont justes et que le QCM fait au moins 80 %.${ST.best?` · Record au grand coup : <b style="color:var(--gold)">${ST.best}</b>`:''}</div>
   </div>
+  <div class="row" style="margin-top:12px">
+    <a class="btn gold" href="le-casse-cours-corrige.pdf" download style="text-decoration:none">📕 PDF cours + corrigés</a>
+    <a class="btn" href="le-casse-fiche-rappel.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche rappel (1 page)</a>
+  </div>
   <button class="card" data-go="dossier" style="width:100%;margin-top:14px;border-color:var(--blue)">
     <span class="ico">📁</span>
     <span><div class="n" style="color:var(--blue)">LE DOSSIER · TOUT LE COURS</div><h3>Tout ce qu'il faut savoir</h3>
@@ -1556,6 +1560,7 @@ function dossierView(){
   <div class="coup-n" style="color:var(--blue)">TOUT LE COURS</div>
   <h2 class="coup-h">Le Dossier</h2>
   <div class="lore" style="border-color:var(--blue);background:var(--blue-d);color:#cfe6ff">Tout ce qu'il faut savoir pour l'exam, sur une seule page. Le code complet est dans l'onglet Code de chaque coup.</div>
+  <div class="row" style="margin:0 0 12px"><a class="btn gold" href="le-casse-cours-corrige.pdf" download style="text-decoration:none">📕 Télécharger en PDF (cours + corrigés)</a><a class="btn" href="le-casse-fiche-rappel.pdf" download style="text-decoration:none;color:var(--ink)">📄 Fiche rappel</a></div>
   <div class="chips" style="margin-bottom:6px">${COUPS.map(c=>`<button class="chip" data-a="d-${c.id}">${c.ico} ${c.name}</button>`).join('')}<button class="chip b" data-a="d-sigs">📌 Fonctions à connaître</button></div>
   ${COUPS.map(c => `
     <section id="d-${c.id}" style="scroll-margin-top:70px">
