@@ -117,18 +117,19 @@ nav a:hover{background:var(--soft);color:var(--mv)}
 
 <section class="band" id="wish" style="background:var(--soft)"><div class="wrap">
  <h2>Wish</h2>
+ <p class="hint">Fais glisser le tableau vers la gauche pour voir les exemples →</p>
  <div class="card scroll">
   <table class="wt">
    <thead><tr><th>Wish sur…</th><th>Réalité</th><th>Après wish</th><th>Exemple</th></tr></thead>
    <tbody>
-    <tr><td>Présent</td><td>present simple</td><td><b>past simple</b></td><td class="ex">I don't know French. → I wish I knew French.</td></tr>
-    <tr><td>Présent</td><td>be</td><td><b>were</b></td><td class="ex">It is raining. → I wish it weren't raining.</td></tr>
-    <tr><td>Présent</td><td>can</td><td><b>could</b></td><td class="ex">I can't speak Japanese. → I wish I could speak Japanese.</td></tr>
-    <tr><td>Passé</td><td>past simple</td><td><b>had + p.p.</b></td><td class="ex">John didn't come. → I wish John had come.</td></tr>
-    <tr><td>Passé</td><td>couldn't</td><td><b>could have + p.p.</b></td><td class="ex">Mary couldn't come. → I wish Mary could have come.</td></tr>
-    <tr><td>Futur</td><td>be going to</td><td><b>were going to</b></td><td class="ex">He isn't going to be here. → I wish he were going to be here.</td></tr>
-    <tr><td>Futur</td><td>can</td><td><b>could</b></td><td class="ex">She can't come tomorrow. → I wish she could come.</td></tr>
-    <tr><td>Futur</td><td>won't</td><td><b>would</b></td><td class="ex">She won't tell you. → I wish she would tell you.</td></tr>
+    <tr><td rowspan="3">Présent</td><td>present simple</td><td><b>past simple</b></td><td class="ex">I don't know French. → I wish I knew French.</td></tr>
+    <tr><td>be</td><td><b>were</b></td><td class="ex">It is raining. → I wish it weren't raining.</td></tr>
+    <tr><td>can</td><td><b>could</b></td><td class="ex">I can't speak Japanese. → I wish I could speak Japanese.</td></tr>
+    <tr class="g"><td rowspan="2">Passé</td><td>past simple</td><td><b>had + p.p.</b></td><td class="ex">John didn't come. → I wish John had come.</td></tr>
+    <tr><td>couldn't</td><td><b>could have + p.p.</b></td><td class="ex">Mary couldn't come. → I wish Mary could have come.</td></tr>
+    <tr class="g"><td rowspan="3">Futur</td><td>be going to</td><td><b>were going to</b></td><td class="ex">He isn't going to be here. → I wish he were going to be here.</td></tr>
+    <tr><td>can</td><td><b>could</b></td><td class="ex">She can't come tomorrow. → I wish she could come.</td></tr>
+    <tr><td>won't</td><td><b>would</b></td><td class="ex">She won't tell you. → I wish she would tell you.</td></tr>
    </tbody>
   </table>
  </div>
@@ -157,9 +158,9 @@ nav a:hover{background:var(--soft);color:var(--mv)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
 th{color:var(--mv);font-size:14px}td:first-child{font-weight:700;white-space:nowrap}
-.wt td:first-child{color:var(--mv)}
+.wt{min-width:620px}.wt td:first-child{color:var(--mv);vertical-align:middle;border-right:1px solid var(--ln)}.wt td{white-space:normal}.wt td:nth-child(2),.wt td:nth-child(3){white-space:nowrap}.wt tr.g td{border-top:2px solid var(--ln)}
+.hint{display:none;color:var(--mut);font-size:13px;margin:0 0 8px}@media(max-width:640px){.hint{display:block}.wt{font-size:14px}}
 .hp{margin-top:18px}.hp p{margin:5px 0}
-@media(max-width:600px){.wt thead{display:none}.wt tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:14px 0;border-bottom:1px solid var(--ln)}.wt td{border:0;padding:0;white-space:normal}.wt td:nth-child(1){font-size:13px;background:var(--soft);border-radius:99px;padding:3px 12px}.wt td:nth-child(2){font-weight:600}.wt td:nth-child(2)::after{content:" →";color:var(--mut);margin-left:6px}.wt td:nth-child(4){flex-basis:100%}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-weight:600;font-size:13px}}
 </style>
 <section class="band" id="tenses"><div class="wrap">
