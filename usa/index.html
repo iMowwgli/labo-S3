@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Final Revision</title>
+<meta name="claude:search" content="Page de révision pour un examen final d'anglais : fiches courtes sur les conditionnels et les wishes, les temps mélangés et les lettres muettes. QCM interactif avec boutons de réponse et explications, exercices à trous corrigés automatiquement, audios de prononciation. Style rose et mauve, aéré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, aéré — une fiche de révision qu'on parcourt la veille.
+   IDEA: un cahier de révision rose/mauve, une idée par ligne.
+   PICTURE: la formule des conditionnels en grand dans le premier écran.
+   COLOUR and TYPE: mauve #7b3fa0 dominant, rose #e0569a accent, fond lavande très clair ; Plus Jakarta Sans.
+   LAYOUT: nav de sections, fiches en cartes, QCM au centre, exercices à trous en bas. */
+:root{color-scheme:light dark;--bg:light-dark(#fcf6fb,#17101c);--card:light-dark(#ffffff,#221729);--soft:light-dark(#f4e6f3,#2d1f35);--ink:light-dark(#2a1532,#f3e7f4);--mut:light-dark(#6f5a78,#bba6c2);--mv:light-dark(#7b3fa0,#c99be3);--pk:light-dark(#d6458c,#f07db6);--ok:light-dark(#1f8a5b,#5fd39c);--ko:light-dark(#c8324f,#ff7d93);--ln:light-dark(#ead3ea,#3b2a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,36px);color:var(--mv)}h3{font-size:19px;margin-top:1.2em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.l{margin:0;padding:0;list-style:none}.l li{padding:5px 0 5px 18px;position:relative}.l li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--pk)}
+.ex{color:var(--mv);font-style:italic}.x{color:var(--ko);text-decoration:line-through}
+b{color:var(--pk)}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+.scroll{overflow-x:auto}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(160deg,var(--soft),var(--bg))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,50px)}.hero p{color:var(--mut);margin:.3em 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips span{background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font-size:14px}
+.formula{display:grid;gap:10px}
+.fr{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.fr .t{font-weight:800;color:var(--mv);font-size:14px}.fr .c{font-size:15px}.fr .c small{display:block;color:var(--mut);font-size:13px}
+.fr.h{background:none;border:0;padding:0 14px;font-size:13px;color:var(--mut);font-weight:600}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.fr{grid-template-columns:1fr 1fr}.fr .t{grid-column:1/-1}.fr.h{display:none}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>English Final — révision</h1>
+   <p>Exam d'1 h : QCM, textes à trous, réponses courtes.</p>
+   <p>Au programme : <b>conditionnels</b>, <b>temps mélangés</b>, <b>prononciation et lettres muettes</b>.</p>
+   <div class="chips"><span>Azar p. 427-448</span><span>Mixed tenses</span><span>Silent letters</span><span>Poèmes de prononciation</span></div>
+  </div>
+  <div class="formula" aria-label="Les formules des conditionnels">
+   <div class="fr h"><span></span><span>If-clause</span><span>Result clause</span></div>
+   <div class="fr"><span class="t">Réel · habitude</span><span class="c">present simple<small>If I have time,</small></span><span class="c">present simple<small>I watch TV.</small></span></div>
+   <div class="fr"><span class="t">Réel · futur</span><span class="c">present simple<small>If I have time,</small></span><span class="c">will + base<small>I will watch TV.</small></span></div>
+   <div class="fr"><span class="t">Irréel · présent</span><span class="c">past simple (were)<small>If I had time,</small></span><span class="c">would + base<small>I would watch TV.</small></span></div>
+   <div class="fr"><span class="t">Irréel · passé</span><span class="c">past perfect<small>If I had had time,</small></span><span class="c">would have + p.p.<small>I would have watched TV.</small></span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1200px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 14px;border-radius:99px}
+nav a:hover{background:var(--soft);color:var(--mv)}
+</style>
+<nav><div class="scroll"><a href="#cond">Conditionnels</a><a href="#wish">Wish</a><a href="#tenses">Temps</a><a href="#pron">Prononciation</a><a href="#qcm">QCM</a><a href="#exos">Exercices à trous</a></div></nav>
+
+<style>
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.trap{border-left:4px solid var(--pk);background:var(--soft);border-radius:0 12px 12px 0;padding:10px 16px;margin-top:12px}
+</style>
+<section class="band" id="cond"><div class="wrap">
+ <h2>Conditionnels</h2>
+ <div class="g2">
+  <div class="card">
+   <h3 style="margin-top:0">Réel (présent / futur)</h3>
+   <ul class="l">
+    <li>Après <b>if</b> : present simple, jamais will.</li>
+    <li>Habitude / vérité : <span class="ex">Water freezes if it reaches 0°C.</span></li>
+    <li>Futur précis : <span class="ex">If I don't eat, I will get hungry.</span></li>
+    <li>Résultat possible aussi avec should, might, can, be going to.</li>
+    <li>Impératif possible : <span class="ex">If anyone calls, take a message.</span></li>
+    <li><b>Should</b> dans le if = un peu moins sûr : <span class="ex">If anyone should call…</span></li>
+    <li>Inversion : <span class="ex">Should the baby wake up, she'll cry.</span></li>
+    <li><b>Unless</b> = if not → present : <span class="ex">Unless he sells more, he won't…</span></li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">Irréel présent / futur</h3>
+   <ul class="l">
+    <li>If + past simple → would + base.</li>
+    <li><b>Were</b> pour toutes les personnes : <span class="ex">If I were you, I would accept.</span></li>
+    <li>Sens : c'est faux en réalité (<span class="ex">I am not you</span>).</li>
+    <li><b>would</b> = résultat voulu / prévisible.</li>
+    <li><b>could</b> = possibilité (= would be able to).</li>
+   </ul>
+   <h3>Irréel passé</h3>
+   <ul class="l">
+    <li>If + had + p.p. → would have + p.p.</li>
+    <li><span class="ex">If they had studied, they would have passed.</span></li>
+    <li>could have bought = would have been able to buy.</li>
+    <li>À l'oral : <span class="ex">If you'd told me, I would've helped.</span></li>
+   </ul>
+  </div>
+ </div>
+ <div class="trap"><b>Pièges</b><br>
+  <span class="x">If I will have time</span> → If I have time<br>
+  <span class="x">If you would have told me</span> → If you had told me<br>
+  <span class="x">If I was you</span> → If I were you (à l'écrit)</div>
+</div></section>
+
+<section class="band" id="wish" style="background:var(--soft)"><div class="wrap">
+ <h2>Wish</h2>
+ <div class="g2">
+  <div class="card">
+   <ul class="l">
+    <li>Wish = on voudrait que la réalité soit l'inverse.</li>
+    <li><b>Présent</b> → past : <span class="ex">I don't know French. → I wish I knew French.</span></li>
+    <li>were : <span class="ex">I wish it weren't raining.</span></li>
+    <li>could : <span class="ex">I wish I could speak Japanese.</span></li>
+    <li><b>Passé</b> → past perfect : <span class="ex">John didn't come. → I wish John had come.</span></li>
+    <li>could have : <span class="ex">I wish Mary could have come.</span></li>
+   </ul>
+  </div>
+  <div class="card">
+   <ul class="l">
+    <li><b>Futur</b> → were going to / could / would.</li>
+    <li><span class="ex">I wish she would tell you.</span></li>
+    <li>Avec <b>I</b> : could, pas would → <span class="x">I wish I would go</span> → I wish I could go.</li>
+    <li>wish + would = une <b>action</b> qui change, pas une situation : <span class="ex">I wish it would stop.</span> / <span class="x">I wish you would know</span></li>
+    <li>wish + would = demande forte : <span class="ex">I wish you would leave now.</span></li>
+    <li><b>Hope</b> = possible : <span class="ex">I hope I can come.</span></li>
+    <li>Réponse courte avec l'auxiliaire : <span class="ex">I can't sing, but I wish I could. / I didn't go, but I wish I had.</span></li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mv);font-size:14px}td:first-child{font-weight:700;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-weight:600;font-size:13px}}
+</style>
+<section class="band" id="tenses"><div class="wrap">
+ <h2>Temps mélangés</h2>
+ <div class="card scroll">
+  <table class="stack">
+   <thead><tr><th>Temps</th><th>Quand</th><th>Indices</th><th>Exemple</th></tr></thead>
+   <tbody>
+    <tr><td>Present simple</td><td>habitude, vérité</td><td>always, every day, usually</td><td class="ex">It always rains there.</td></tr>
+    <tr><td>Present continuous</td><td>maintenant · futur organisé</td><td>at the moment, now, next Tuesday</td><td class="ex">We are getting married next Tuesday.</td></tr>
+    <tr><td>Present perfect</td><td>lien passé → présent, résultat</td><td>since, for, ever, just, already, lately</td><td class="ex">Travelling has become easier.</td></tr>
+    <tr><td>Present perf. continuous</td><td>durée jusqu'à maintenant</td><td>for 3 hours, the whole week</td><td class="ex">He has been sleeping for 3 hours.</td></tr>
+    <tr><td>Past simple</td><td>action finie, date précise</td><td>yesterday, last week, ago, when…</td><td class="ex">Sam arrived last week.</td></tr>
+    <tr><td>Past continuous</td><td>action en cours, interrompue</td><td>while, when + past simple</td><td class="ex">I was watching a film when it rang.</td></tr>
+    <tr><td>Past perfect</td><td>avant une autre action passée</td><td>by the time, before, already</td><td class="ex">They had already eaten when we arrived.</td></tr>
+    <tr><td>Past perf. continuous</td><td>durée avant un moment passé</td><td>for an hour when…</td><td class="ex">They had been standing for an hour when…</td></tr>
+    <tr><td>Will</td><td>décision spontanée, promesse</td><td>I think I…</td><td class="ex">I think I will have another drink.</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <div class="trap"><b>Pièges</b><br>
+  Après <b>as soon as / when / before</b> (futur) → present : <span class="ex">We will call you as soon as we arrive.</span><br>
+  Discours rapporté → on recule : <span class="ex">The doctor said that Tom was too sick.</span><br>
+  Pas de -ing avec know, love : <span class="x">have been knowing</span> → have known</div>
+</div></section>
+
+<style>
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sl div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;font-size:15px}
+.sl b{font-size:20px;margin-right:6px}.sl small{display:block;color:var(--mut)}
+.pair{display:flex;flex-wrap:wrap;gap:8px}.pair span{background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:4px 12px;font-size:15px}
+audio{width:100%;margin:6px 0 2px}
+.rev{margin-top:8px;background:var(--soft);border:0;color:var(--mv);font-weight:700;border-radius:10px;padding:10px 14px;min-height:44px}
+.ans{display:none;margin-top:10px}.ans.on{display:block}
+</style>
+<section class="band" id="pron" style="background:var(--soft)"><div class="wrap">
+ <h2>Prononciation et lettres muettes</h2>
+ <div class="sl" id="silent"></div>
+
+ <div class="g2" style="margin-top:18px">
+  <div class="card">
+   <h3 style="margin-top:0">H muet ou pas → a / an</h3>
+   <ul class="l">
+    <li>H muet → <b>an</b> : an hour, an honest man, an heir, an herb.</li>
+    <li>H prononcé → <b>a</b> : a hill, a history book, a happy kid.</li>
+   </ul>
+   <h3>Paires des poèmes</h3>
+   <div class="pair"><span>iron = lion</span><span>choir = wire = liar</span><span>weigh = wait</span><span>height = might</span><span>sew = so</span><span>bow (salut) = how</span><span>heard = bird</span><span>dead = bed</span><span>meat = suite</span><span>great = straight</span><span>threat = debt</span><span>drought = bout</span><span>towards = boards</span><span>architect = K</span><span>arch = tch</span><span>muscle = s · muscular = sk</span><span>sign (g muet) · signature (g)</span><span>ration ≠ nation</span></div>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">Même orthographe, son différent</h3>
+   <ul class="l">
+    <li>Nom → accent sur la 1<sup>re</sup> syllabe ; verbe → sur la 2<sup>e</sup>.</li>
+    <li><span class="ex">PREsent / preSENT · OBject / obJECT · PROduce / proDUCE · REfuse / reFUSE · SUBject / subJECT</span></li>
+    <li><span class="ex">DEsert</span> (désert) · <span class="ex">deSERT</span> (abandonner) = <span class="ex">dessert</span></li>
+    <li>wound (blessure /uː/) · wound (enroulé /aʊ/)</li>
+    <li>lead (mener /iː/) · lead (plomb /e/)</li>
+    <li>tear (larme /ɪə/) · tear (déchirure /eə/)</li>
+    <li>row (rangée /əʊ/) · row (dispute /aʊ/)</li>
+    <li>close (près /s/) · close (fermer /z/)</li>
+    <li>wind (vent /ɪ/) · wind (enrouler /aɪ/)</li>
+    <li>INvalid (malade) · inVALid (pas valable)</li>
+    <li>dove, does, bass, sow, sewer, number, intimate, Polish</li>
+   </ul>
+  </div>
+ </div>
+
+ <div class="g2" style="margin-top:18px">
+  <div class="card">
+   <h3 style="margin-top:0">Exercise 1 — corrigé</h3>
+   <p style="margin:0">80.1 : trouve les lettres muettes, 80.2 : l'intrus, 80.3 : une rime.</p>
+   <button class="rev" data-r="e1">Afficher le corrigé</button>
+   <div class="ans" id="e1"><ul class="l">
+    <li>a <b>p</b>salm, <b>h</b>onour, wo<b>r</b>ld, <b>p</b>sychologist, tom<b>b</b></li>
+    <li><b>p</b>sychiatrist, <b>k</b>nifed, <b>k</b>nee</li>
+    <li>w<b>h</b>is<b>t</b>led, fas<b>t</b>ened, s<b>w</b>ord</li>
+    <li>ha<b>l</b>f, C<b>h</b>ris<b>t</b>mas, We<b>d</b>nesday</li>
+    <li>Intrus : <b>word</b> (sword, cord) · <b>dome</b> (come, some) · <b>plead</b> (head, tread) · <b>could</b> (doubt, shout) · <b>cough</b> (rough, tough) · <b>wand</b> (land, sand) · <b>root</b> (soot, foot)</li>
+    <li>Rimes : plough → now · through → who · cough → off · though → go</li>
+   </ul></div>
+  </div>
+  <div class="card">
+   <h3 style="margin-top:0">Exercise 2 — avec les audios</h3>
+   <p style="margin:0">a. calf · wrist · palm · wrinkles · comb · kneel · thumb</p>
+   <audio controls preload="none" src="4-21.mp3"></audio>
+   <p style="margin:6px 0 0">c. aisle · calm · climb · design · doubt · fasten · half · honest · knock · muscle · whistle · whole<br>d. half an hour · I doubt it · calm down · an aisle seat, please · designer clothes · anti-wrinkle cream · kneel down</p>
+   <audio controls preload="none" src="4-22.mp3"></audio>
+   <button class="rev" data-r="e2">Afficher le corrigé</button>
+   <div class="ans" id="e2"><ul class="l">
+    <li>ca<b>l</b>f · <b>w</b>rist · pa<b>l</b>m · <b>w</b>rinkles · com<b>b</b> · <b>k</b>neel · thum<b>b</b></li>
+    <li><b>wr-</b> et <b>kn-</b> au début : w et k muets · <b>-mb</b> à la fin : b muet</li>
+    <li>ai<b>s</b>le · ca<b>l</b>m · clim<b>b</b> · desi<b>g</b>n · dou<b>b</b>t · fas<b>t</b>en · ha<b>l</b>f · <b>h</b>onest · <b>k</b>nock · mus<b>c</b>le · whis<b>t</b>le · <b>w</b>hole</li>
+   </ul></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.qz{max-width:760px;margin:0 auto}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.flt button{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600}
+.flt button[aria-pressed=true]{background:var(--mv);color:var(--bg);border-color:var(--mv)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 18px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mv),var(--pk));transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;font-weight:600}
+.qq{font-size:clamp(19px,2.6vw,23px);font-weight:700;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;border:2px solid var(--ln);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 16px;min-height:50px}
+.opts button:hover:not(:disabled){border-color:var(--mv)}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opts button.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,var(--card))}
+.opts button:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--soft);display:none}.fb.on{display:block}
+.nx{margin-top:14px;background:var(--pk);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:800;min-height:48px}
+.big{font-size:52px;font-weight:800;color:var(--mv);line-height:1}
+</style>
+<section class="band" id="qcm"><div class="wrap qz">
+ <h2>QCM</h2>
+ <div class="flt" id="flt"></div>
+ <div class="card" id="quiz"></div>
+</div></section>
+
+<style>
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sets button{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.sets button[aria-pressed=true]{background:var(--mv);color:var(--bg);border-color:var(--mv)}
+.it{padding:12px 0;border-bottom:1px solid var(--ln);line-height:2.1}
+.it .n{color:var(--mut);font-weight:700;margin-right:6px}
+.it input{font:inherit;font-size:16px;border:0;border-bottom:2px solid var(--mv);background:var(--soft);color:var(--ink);border-radius:6px 6px 0 0;padding:2px 8px;width:min(15em,100%)}
+.it input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.it input.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 14%,var(--card))}
+.it .sol{color:var(--ok);font-weight:700;font-size:14px;margin-left:4px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.act button{border:0;border-radius:12px;padding:12px 18px;font-weight:800;min-height:48px}
+.act .p{background:var(--pk);color:#fff}.act .s{background:var(--soft);color:var(--mv)}
+.act output{font-weight:800;color:var(--mv)}
+</style>
+<section class="band" id="exos" style="background:var(--soft)"><div class="wrap">
+ <h2>Exercices à trous</h2>
+ <p style="color:var(--mut);margin-top:0">Les exercices du cours avec leur corrigé officiel. Tape ta réponse : les formes contractées (didn't, I'll…) sont acceptées.</p>
+ <div class="sets" id="sets"></div>
+ <div class="card" id="set"></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Silent letters */
+const SL=[["A","head, bread, deaf, meant, dead, death"],["B","après M en fin de mot : climb, comb, lamb, thumb · doubt, debt, subtle, plumber"],["C","muscle, yacht, indict, scene, scent, science, scissors"],["D","handkerchief, sandwich, Wednesday, grandson, handsome"],["E","en fin de mot, rend la voyelle longue : hope, drive, write"],["G","devant N : champagne, foreign, sign, gnu, paradigm"],["GH","devant T et en fin de mot : thought, daughter, light, weigh, dough"],["H","après W : what, when, why · au début : hour, honest, heir, herb, vehicle"],["I","parliament, friend"],["K","devant N au début : knife, knee, know, knock, knowledge"],["L","calm, half, salmon, talk, walk, would, should"],["N","après M en fin de mot : autumn, hymn, damn, column"],["O","jeopardise, leopard"],["P","psych-, pneu- : psychiatrist, pneumonia · cupboard, receipt"],["S","devant L : island, isle, aisle"],["T","castle, Christmas, fasten, listen, often, whistle, mortgage"],["U","après G : guess, guitar, guest · build, guilt, biscuit"],["W","devant R : wrap, write, wrong · who, whole, sword, answer"]];
+$('#silent').innerHTML=SL.map(([l,t])=>`<div><b>${l}</b>${esc(t.split(' : ').length>1?t.split(' : ')[0]:'')}<small>${esc(t.includes(' : ')?t.split(' : ').slice(1).join(' : '):t)}</small></div>`).join('');
+
+document.querySelectorAll('.rev').forEach(b=>b.addEventListener('click',()=>{const a=document.getElementById(b.dataset.r);a.classList.toggle('on');b.textContent=a.classList.contains('on')?'Masquer le corrigé':'Afficher le corrigé'}));
+
+/* QCM : [thème, question, [bonne, …fausses], explication] */
+const Q=[
+["c","If I ___ enough time tomorrow, I will call you.",["have","will have","had","would have"],"Réel futur : present simple après if, jamais will."],
+["c","If I ___ you, I would accept their invitation.",["were","am","would be","have been"],"Irréel présent : were pour toutes les personnes."],
+["c","If they had studied, they ___ the exam.",["would have passed","would pass","had passed","will pass"],"Irréel passé : had + p.p. → would have + p.p."],
+["c","If I ___ on the stairs, I wouldn't have broken my arm.",["hadn't slipped","didn't slip","wouldn't have slipped","haven't slipped"],"Irréel passé : past perfect dans le if."],
+["c","Water ___ if the temperature reaches 0°C.",["freezes","froze","would freeze","would have frozen"],"Vérité générale : present simple (ou will freeze)."],
+["c","If I had enough money, I ___ buy a car. (= j'en serais capable)",["could","can","will","could have"],"could = would be able to : une possibilité."],
+["c","« If he were here right now, he would help us. » En réalité :",["he isn't here","he is here","he was here yesterday","he will come"],"L'irréel présent dit le contraire de la réalité."],
+["c","___ the baby wake up, she'll cry.",["Should","Would","Had","Were"],"Should + sujet = if … should : un peu moins sûr."],
+["c","Quelle phrase est correcte ?",["If you had told me, I would have helped you.","If you would have told me, I would have helped you.","If you told me, I would have help you.","If you had told me, I would helped you."],"Jamais would have dans la proposition en if."],
+["c","could have bought veut dire…",["would have been able to buy","should have bought","had to buy","wanted to buy"],"could have + p.p. = possibilité passée non réalisée."],
+["c","If it rains, we ___ stay home.",["should","would have","had","were"],"Réel : le résultat accepte should, might, can, be going to."],
+["c","Unless he ___ more, he won't get much money.",["sells","will sell","sold","would sell"],"Unless = if not → present simple."],
+["c","If animals ___ hibernate, they would need to find food in winter.",["didn't","don't","hadn't","wouldn't"],"Irréel présent : past simple."],
+["c","If I had had enough money, I ___ a car.",["would have bought","would buy","had bought","will have bought"],"had had = past perfect de have → would have + p.p."],
+["c","If you work hard every day, you ___ well.",["will do","would do","would have done","did"],"Réel futur : will + base."],
+["w","I don't know French. I wish I ___ French.",["knew","know","had known","would know"],"Wish sur le présent → past simple."],
+["w","John didn't come. I wish John ___.",["had come","came","would come","has come"],"Wish sur le passé → past perfect."],
+["w","I can't go with you. I wish I ___ with you.",["could go","would go","will go","can go"],"Avec I : could, jamais I wish I would."],
+["w","It is raining. I wish it ___ stop.",["would","will","could have","had"],"wish + would : une action qu'on veut voir changer."],
+["w","Maybe I can come. I ___ I can come.",["hope","wish","would wish","wished"],"Hope = possible · wish = irréel."],
+["w","Pedro stayed up late. He wishes he ___ stayed up so late.",["hadn't","didn't","wouldn't","hasn't"],"Regret sur le passé → past perfect."],
+["w","Quelle phrase est incorrecte ?",["I wish you would know the answer.","I wish you knew the answer.","I wish it would stop raining.","I wish she could come tomorrow."],"wish + would ne marche pas pour une situation (know)."],
+["w","The sun isn't shining. I wish the sun ___ right now.",["were shining","is shining","had shone","will shine"],"Présent → past continuous (were)."],
+["w","I can't sing well, but I wish I ___.",["could","can","would","did"],"Réponse courte : l'auxiliaire au passé (can → could)."],
+["w","I didn't go, but I wish I ___.",["had","did","went","would"],"didn't go → passé → had."],
+["w","He isn't going to be here next week. I wish he ___ here next week.",["were going to be","will be","is going to be","would have been"],"Wish sur le futur : were going to."],
+["t","You can wake him up now. He ___ for over three hours.",["has been sleeping","is sleeping","slept","had slept"],"Durée jusqu'à maintenant : present perfect continuous."],
+["t","What ___ for a living?",["does your dad do","is your dad doing","your dad does","has your dad done"],"Métier, habitude : present simple."],
+["t","We ___ married next Tuesday.",["are getting","get","will be get","have got"],"Futur organisé : present continuous."],
+["t","They ___ everything by the time we arrived.",["had already eaten","already ate","have already eaten","were already eating"],"Avant une autre action passée : past perfect."],
+["t","I ___ a scary movie when suddenly my phone rang.",["was watching","watched","have watched","had watched"],"Action en cours interrompue : past continuous."],
+["t","Sam ___ in San Diego last week.",["arrived","has arrived","had arrived","was arriving"],"last week = date finie → past simple."],
+["t","In the last hundred years travelling ___ much easier.",["has become","became","becomes","had become"],"Période qui va jusqu'à maintenant : present perfect."],
+["t","We will give you a call as soon as we ___.",["arrive","will arrive","arrived","are arriving"],"Après as soon as (futur) : present simple."],
+["t","She hasn't seen her father since he ___ to work in Marseille.",["started","has started","had started","starts"],"Après since + point de départ : past simple."],
+["t","« I'm thirsty. » — I think I ___ another drink.",["will have","am having","have","have had"],"Décision spontanée : will."],
+["t","While my sister ___ in her room, I was helping mother.",["was reading","read","had read","has read"],"Deux actions en cours en même temps : past continuous."],
+["t","My best friend and I ___ each other since second grade.",["have known","have been knowing","knew","know"],"know ne se met pas en -ing : present perfect simple."],
+["t","Do you realize that you ___ on my toes?",["are standing","stand","have stood","were standing"],"En ce moment : present continuous."],
+["t","Yoko wondered where she ___ the woman before.",["had seen","has seen","saw","was seeing"],"Avant un moment passé : past perfect."],
+["t","The doctor said that Tom ___ too sick to go to work.",["was","is","has been","will be"],"Discours rapporté : on recule au passé."],
+["t","They had been standing in the queue for an hour when the manager ___ them.",["told","had told","was telling","has told"],"Action ponctuelle qui coupe : past simple."],
+["t","___ a Japanese car?",["Have you ever bought","Did you ever buy","Had you ever bought","Do you ever buy"],"ever = expérience de vie : present perfect."],
+["t","I broke a leg five years ago and since then I ___ any more.",["haven't skied","didn't ski","hadn't skied","don't ski"],"since then = jusqu'à maintenant : present perfect."],
+["t","Agnes: Where's Gino? — He ___ to the store to buy some coffee.",["has gone","went","had gone","goes"],"Résultat présent (il n'est pas là) : present perfect."],
+["t","Herbie ___ trains! He goes to a station every week.",["loves","is loving","has loved","loved"],"love = verbe d'état : present simple."],
+["p","Lettre muette dans « debt » ?",["b","d","t","e"],"b muet : debt, doubt, subtle."],
+["p","Quel mot prend « an » ?",["hour","history","hill","happy"],"h muet → an hour."],
+["p","Lettre muette dans « Wednesday » ?",["le premier d","le W","le s","le y"],"Wed-nes-day : le d ne se prononce pas."],
+["p","Dans « muscle », sc se prononce…",["/s/","/sk/","/ʃ/","/k/"],"muscle = s, mais muscular = sk."],
+["p","Quel mot a un K muet ?",["knee","kite","kind","bake"],"kn au début : k muet."],
+["p","Quel mot a un L muet ?",["salmon","sail","lamp","film"],"L muet : salmon, calm, half, talk."],
+["p","Quel mot a un T muet ?",["listen","tent","butter","stop"],"T muet : listen, castle, often, fasten."],
+["p","Quel mot a un N muet ?",["column","sun","open","nine"],"mn en fin de mot : n muet."],
+["p","« iron » rime avec…",["lion","Ron","born","crayon"],"« Please remember to say iron so that it'll rhyme with lion. »"],
+["p","« choir » rime avec…",["wire","chore","more","coir"],"Choir must always rhyme with wire."],
+["p","« weigh » se prononce comme…",["way (wait)","high","wee","weird"],"Weigh's like wait, but not like height."],
+["p","« heard » rime avec…",["bird","beard","hard","heart"],"Looks like beard and sounds like bird."],
+["p","Dans « architect », ch se prononce…",["/k/","/tʃ/","/ʃ/","muet"],"architect = K, mais arch = tch."],
+["p","sign / signature :",["g muet dans sign, prononcé dans signature","g muet dans les deux","g prononcé dans les deux","l'inverse"],"G in sign must silent be, in signature pronounce the g."],
+["p","« I did not object to the object. » Le verbe object est accentué…",["sur la 2e syllabe (obJECT)","sur la 1re syllabe (OBject)","pareil que le nom","sur aucune"],"Verbe → 2e syllabe, nom → 1re syllabe."],
+["p","« dessert » se prononce comme…",["desert (abandonner)","desert (le Sahara)","dessert avec s doublé /ss/","desserte"],"deSERT (verbe) = dessert ; DEsert = désert."],
+["p","Quel mot a un W muet ?",["sword","swim","twin","sweet"],"W muet : sword, answer, who, whole, write."],
+["p","Intrus (son différent) : word, sword, cord",["word","sword","cord"],"word /ɜː/ ; sword, cord /ɔː/."],
+["p","Intrus : dome, come, some",["dome","come","some"],"dome /əʊ/ ; come, some /ʌ/."],
+["p","Intrus : cough, rough, tough",["cough","rough","tough"],"cough /ɒ/ (/kɒf/) ; rough, tough /ʌ/."],
+["p","Un mot qui rime avec « though » :",["go","now","off","who"],"though = /ðəʊ/ comme go."],
+["p","Un mot qui rime avec « through » :",["who","go","now","off"],"through = /θruː/ comme who."],
+["p","Un mot qui rime avec « plough » :",["now","go","off","who"],"plough = /plaʊ/ comme now."],
+["p","Quel mot commence par un H prononcé ?",["history","hour","heir","honest"],"a history book ; an hour, an heir, an honest man."],
+["p","Lettres muettes dans « Christmas » ?",["h et t","C et s","m","aucune"],"C(h)ris(t)mas."],
+["p","Quel mot a un G muet ?",["foreign","garden","bigger","glad"],"gn : foreign, sign, champagne."],
+["p","Quel mot a un U muet ?",["guitar","gum","umbrella","cup"],"u muet après g : guitar, guess, guest."],
+["p","Quel mot a un P muet ?",["receipt","paper","happy","spoon"],"P muet : receipt, cupboard, psychology."],
+["p","« meat » rime avec…",["suite","great","threat","sweat"],"meat / suite /iː/ ; great / straight ; threat / debt."]
+];
+const TH={all:"Tout",c:"Conditionnels",w:"Wish",t:"Temps",p:"Prononciation"};
+let theme='all',deck=[],i=0,score=0;
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const flt=$('#flt'),qz=$('#quiz');
+flt.innerHTML=Object.entries(TH).map(([k,v])=>`<button data-t="${k}" aria-pressed="${k==='all'}">${v} · ${k==='all'?Q.length:Q.filter(q=>q[0]===k).length}</button>`).join('');
+flt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;flt.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));start()});
+function start(){deck=shuf(Q.filter(q=>theme==='all'||q[0]===theme));i=0;score=0;show()}
+function show(){
+ if(i>=deck.length){qz.innerHTML=`<div class="big">${score} / ${deck.length}</div><p>${score/deck.length>=.8?'Très bien, tu es prêt.':'Relis les fiches des questions ratées, puis recommence.'}</p><button class="nx" id="again">Recommencer</button>`;$('#again').onclick=start;return}
+ const q=deck[i],opts=shuf(q[2].map((t,k)=>({t,ok:k===0})));
+ qz.innerHTML=`<div class="meta"><span>${TH[q[0]]}</span><span>${i+1} / ${deck.length} · score ${score}</span></div><div class="bar"><i style="width:${i/deck.length*100}%"></i></div><p class="qq">${esc(q[1])}</p><div class="opts">${opts.map((o,k)=>`<button data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+ const bs=qz.querySelectorAll('.opts button');
+ bs.forEach(b=>b.addEventListener('click',()=>{
+  const o=opts[b.dataset.k];if(o.ok)score++;
+  bs.forEach((x,k)=>{x.disabled=true;if(opts[k].ok)x.classList.add('ok')});if(!o.ok)b.classList.add('ko');
+  const fb=$('#fb');fb.innerHTML=`<b>${o.ok?'Bien joué !':'Pas tout à fait.'}</b> ${esc(q[3])}<br><button class="nx" id="nx">${i+1<deck.length?'Question suivante':'Voir le score'}</button>`;fb.classList.add('on');
+  const n=$('#nx');n.onclick=()=>{i++;show()};n.focus();
+ }));
+}
+start();
+
+/* Exercices à trous : [réponse|variante] */
+const SETS=[
+["Mixed tenses (handbook)",[
+"[Were you talking] to John when I saw you at the cafeteria yesterday? (you, talk)",
+"You can wake him up now. He [has been sleeping] for over three hours. (sleep)",
+"What [does your dad do] for a living? (your dad, do)",
+"We [are getting] married next Tuesday. (get)",
+"Before Mr. Green went to bed, he [had taken] his sleeping pills. (take)",
+"They [had already eaten] everything by the time we arrived at the restaurant. (already eat)",
+"I think I [will have] another drink. Can you get me one? (have)",
+"I [was watching] a scary movie when suddenly my mobile phone rang. (watch)",
+"I usually [work] as a secretary but this summer I [am going] to America to study art. (work, go)",
+"I hate living in Seattle because it [always rains] there. (always rain)",
+"The doctor said that Tom [was] too sick to go to work. (be)",
+"You look great! [Have you been working out] at a fitness centre lately? (you, work out)",
+"Sam [arrived] in San Diego last week. (arrive)",
+"In the last hundred years travelling [has become] much easier. (become)",
+"When I arrived home last night I saw that Jane [had prepared] a wonderful dinner. (prepare)",
+"Sharon [loves] to travel. She [goes] abroad almost every summer. (love, go)",
+"We [had had] a car for ten years before it broke down. (have)",
+"While my sister [was reading] in her room I [was helping] mother with the dishes. (read, help)",
+"She [has talked|has been talking] to several doctors about the problem but nobody can help her. (talk)",
+"We [are coming] to America the week after Easter. (come)",
+"We [will give] you a call as soon as we arrive. (give)"]],
+["Mixed tenses #1",[
+"I [saw] a great film yesterday. Do you want to hear about it? (see)",
+"[Have you ever bought] a Japanese car? (you, ever buy)",
+"You'll never guess who I [had] coffee with last Monday. Michelle Obama! (have)",
+"The band [was playing] while I [was writing] the lyrics for the song. (play, write)",
+"Ann's mother [has been living] in Victoria for the past five years. (live)",
+"My son [had already found] a house to rent in Munich when my husband and I arrived a few days ago. (already find)",
+"When I got up I [looked] out of the window and [saw] that it [was raining]. (look, see, rain)",
+"Janet Kraus [had worked|worked] for Google before she came to work for us. (work)",
+"Sorry I'm late, how long [have you been waiting] for me? (wait)",
+"What [was John doing] between 9 am and noon yesterday morning? (John, do)",
+"Yoko kept looking at the woman at the next table, wondering where she [had seen] her before. (see)",
+"My best friend and I [have known] each other since we were in second grade. (know)",
+"What would you have done if you [had not been accepted] at Epita? (passive: be, not, accepted)",
+"Juan always [does] the grocery shopping alone but today he [went|has gone] with his son. (do, go)",
+"Where's Gino? — We're out of coffee. He [has gone] to the store to buy some. (go)",
+"If I [had] a fortune, I [would run] for president to change the election system. (have, run)"]],
+["Mixed tenses #3",[
+"Jeff [is] our bank manager at the moment. He [has been] here for three years. (be, be)",
+"I [was still sleeping] when the alarm [went] off at 5.30 this morning. (still sleep, go)",
+"If everyone donates $5, we [will have] enough to buy a new machine. (have)",
+"There [was] a great documentary on TV yesterday evening. [Did you see] it? — No, I didn't. I [had] to take my TV back to the store. (be, you see, have)",
+"When I [returned] to the car park I didn't know where I [had parked] my car. (return, park)",
+"My uncle [has been wearing] the same pullover the whole winter. I guess he [loves] it. (wear, love)",
+"Mum [was preparing] dinner when the doctor [arrived]. (prepare, arrive)",
+"He [has been walking] around with a limp since he [had] his accident a few weeks ago. (walk, have)",
+"You look pretty worried. — What [happened|has happened]? (happen)",
+"When we [arrived] at the theatre the play [had already started]. (arrive, already start)",
+"When she [came] home, she [saw] that her husband [had been drinking] for some time. (come, see, drink)",
+"[Have you heard] the good news? Stan and Margie [are getting] married! — I [have known] about it for a few weeks. (you hear, get, know)",
+"I [have been trying] to call you the whole week! Where [have you been]? (try, you be)",
+"The manager [is speaking] to an important customer at the moment, but he [will see] you in a few minutes. (speak, see)",
+"Do you realize that you [are standing] on my toes? It hurts! (stand)",
+"I think I [will take] a break. I surely deserve one. (take)",
+"I wonder if he [has forgotten|forgot] my number. I [have been expecting] him to call for the last two hours. (forget, expect)",
+"The novel is about a man who [came] home from the war and [started] a new life. (come, start)",
+"When I [was looking] for my passport a few days ago, I [came] across this old photo. (look, come)",
+"I am sorry that I [had] to leave your party so early last night. I [was really enjoying] myself. (have, really enjoy)"]],
+["Conditionnels (Azar)",[
+"If you work hard every day, you [will do] well. (do)",
+"If you worked hard every day, you [would do] well. (do)",
+"If you had studied yesterday, you [would have done] well on the test. (do)",
+"I will fix your bike if I [have] the right screwdriver. (have)",
+"I would fix your bike if I [had] the right screwdriver. (have)",
+"I [will go|am going to go] to a movie tonight if I don't have any homework to do. (go)",
+"I [would go] to a movie tonight if I didn't have any homework to do. (go)",
+"I would turn on my phone if I [were not|was not] in a meeting right now. (be, not)",
+"Oil floats on water. If you pour oil on water, it [floats|will float]. (float)",
+"If there [were] no trees on earth, there [would not be] enough oxygen. Life as we know it [would not exist]. (be, be not, exist not)",
+"If animals [did not hibernate], they [would need] to find food at a time when food is scarce. (hibernate not, need)",
+"If people [had] paws instead of hands, machines [would have to] be constructed very differently. (have, have to)",
+"If Reya had [gone] to the hospital, she would have gotten better more quickly. (go)",
+"If Tim hadn't [lost] his passport, he wouldn't have missed the flight home. (lose)",
+"If you hadn't [stayed] out all night, you wouldn't have slept all day. (stay)",
+"If the waiter had [been] friendlier, I would have left a bigger tip. (be)",
+"If we had [had] chains in the car, we wouldn't have gotten stuck in the snow. (have)"]],
+["Wish (Azar)",[
+"Our classroom doesn't have any windows. I wish our classroom [had] windows.",
+"The sun isn't shining. I wish the sun [were shining|was shining] right now.",
+"I didn't go shopping. I wish I [had gone] shopping.",
+"I don't know how to dance. I wish I [knew] how to dance.",
+"You can't meet my parents. I wish you [could meet] them, but they're out of town.",
+"Khalid didn't come to the meeting. I wish he [had come] to the meeting.",
+"I'm not lying on a sunny beach. I wish I [were lying|was lying] on a sunny beach.",
+"I didn't eat breakfast. Now I'm hungry. I wish I [had eaten] breakfast.",
+"Pedro stayed up really late. He wishes he [had not] stayed up really late.",
+"I don't have a bike, but I wish I [did].",
+"I didn't read that book, but I wish I [had].",
+"The city won't add more parks, but I wish it [would].",
+"He isn't old enough to drive a car, but he wishes he [were|was].",
+"I have roommates, but I wish I [did not].",
+"My friend won't ever lend me his car. I wish he [would lend] me his car.",
+"Mrs. Takasawa isn't coming to dinner. I wish she [were coming|was coming] to dinner with us.",
+"The teacher is going to give an exam tomorrow. I wish he [were not going to give|was not going to give] us an exam tomorrow.",
+"Jon won't tell me about his plans, but I wish he [would tell] me something."]]
+];
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/won't/g,'will not').replace(/can't|cannot/g,'can not').replace(/n't\b/g,' not').replace(/'ll\b/g,' will').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/[.!?,]/g,'').replace(/\s+/g,' ').trim();
+const sets=$('#sets'),box=$('#set');let cur=0;
+sets.innerHTML=SETS.map((s,k)=>`<button data-k="${k}" aria-pressed="${k===0}">${esc(s[0])}</button>`).join('');
+sets.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.k;sets.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+function draw(){
+ let id=0;
+ box.innerHTML=SETS[cur][1].map((line,n)=>`<div class="it"><span class="n">${n+1}.</span>${line.split(/(\[[^\]]+\])/).map(p=>{if(p.startsWith('[')){const a=p.slice(1,-1);return `<input aria-label="réponse" data-a="${esc(a)}" id="in${cur}-${id++}" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="sol"></span>`}return esc(p)}).join('')}</div>`).join('')+`<div class="act"><button class="p" id="chk">Vérifier</button><button class="s" id="sol">Voir les réponses</button><button class="s" id="clr">Effacer</button><output id="res"></output></div>`;
+ const ins=[...box.querySelectorAll('input')];
+ $('#chk').onclick=()=>{let ok=0;ins.forEach(x=>{const good=x.dataset.a.split('|').some(a=>norm(a)===norm(x.value));x.classList.toggle('ok',good);x.classList.toggle('ko',!good);if(good)ok++});$('#res').textContent=`${ok} / ${ins.length}`};
+ $('#sol').onclick=()=>ins.forEach(x=>{x.nextElementSibling.textContent=x.dataset.a.replace(/\|/g,' / ')});
+ $('#clr').onclick=()=>{ins.forEach(x=>{x.value='';x.className='';x.nextElementSibling.textContent=''});$('#res').textContent=''};
+ ins.forEach((x,k)=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(ins[k+1]||$('#chk')).focus()}}));
+}
+draw();
+}
+</script>
+</body>
+</html>
