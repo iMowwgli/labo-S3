@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Le Casse · Prog B6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#0b0d12; --panel:#141821; --panel2:#1b2030; --line:#283043;
+  --ink:#eef1f7; --muted:#8d95aa;
+  --gold:#f4c542; --gold-d:#3a3014; --red:#ff4d5e; --red-d:#3b1820;
+  --green:#39d98a; --green-d:#12301f; --blue:#5ab0ff; --blue-d:#14263d; --violet:#b48cff;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding:0 max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left));
+  background-image:radial-gradient(circle at 85% -10%,rgba(244,197,66,.13),transparent 45%),
+    repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px);
+  background-attachment:fixed}
+code,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto}
+a{color:var(--gold)}
+
+/* ===== accueil ===== */
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px;gap:10px}
+.top a{font-family:var(--mono);font-size:.8rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.stamp{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--red);border:2px solid var(--red);padding:3px 8px;border-radius:4px;transform:rotate(-3deg);display:inline-block}
+.hero{padding:26px 0 8px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(3.4rem,15vw,7rem);line-height:.85;letter-spacing:-.04em;margin:14px 0 10px}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);margin:0;max-width:560px}
+.loot{margin:22px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.loot-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:.85rem}
+.loot-top b{color:var(--gold);font-size:1.3rem}
+.bar{height:10px;background:var(--panel2);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffdf7e);border-radius:99px;transition:width .5s}
+.sec-title{font-family:var(--mono);font-size:.75rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin:28px 0 12px}
+.plan{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.card .ico{flex:none;width:52px;height:52px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;font-size:1.6rem}
+.card .n{font-family:var(--mono);font-size:.7rem;color:var(--gold);letter-spacing:.12em}
+.card h3{font-family:var(--display);font-size:1.3rem;margin:2px 0 6px;line-height:1.1}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-family:var(--mono);font-size:.68rem;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--muted)}
+.card.done{border-color:var(--green)}
+.card.done::after{content:"RÉUSSI";position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:.62rem;font-weight:700;color:var(--green);border:1.5px solid var(--green);padding:1px 6px;border-radius:4px;transform:rotate(4deg)}
+.card.secret{border-style:dashed}
+.card.final{grid-column:1/-1;background:linear-gradient(135deg,#2a1116,#141821 60%);border-color:var(--red)}
+.card.final .n{color:var(--red)}
+
+/* ===== vue coup ===== */
+.bar-top{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);margin:0 -2px}
+.back{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-family:var(--mono);font-size:.8rem}
+.bar-top .t{font-family:var(--display);font-weight:800;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lore{margin:18px 0 14px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--gold-d);border-radius:0 12px 12px 0;font-style:italic;color:#f7e6b0}
+.coup-h{font-family:var(--display);font-weight:800;font-size:clamp(2rem,8vw,3rem);line-height:1;margin:18px 0 0;letter-spacing:-.02em}
+.coup-n{font-family:var(--mono);color:var(--gold);font-size:.78rem;letter-spacing:.15em;margin-top:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:58px;z-index:15;background:var(--bg)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+.tabs button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.box h4{font-family:var(--display);font-size:1.15rem;margin:0 0 10px}
+.lines{list-style:none;padding:0;margin:0}
+.lines li{padding:6px 0 6px 18px;position:relative;border-bottom:1px dashed rgba(255,255,255,.06)}
+.lines li:last-child{border-bottom:0}
+.lines li::before{content:"›";position:absolute;left:2px;color:var(--gold);font-weight:700}
+.lines code,.ex code,.q code,p code,.log code{background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:.86em;color:#ffe08a}
+.box.trap{border-color:var(--red);background:linear-gradient(180deg,var(--red-d),var(--panel) 70%)}
+.box.trap h4{color:var(--red)}
+.box.trap li::before{content:"!";color:var(--red)}
+.box.key{border-color:var(--blue)}
+.box.key h4{color:var(--blue)}
+
+/* code */
+.codeblk{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0d1017}
+.codeblk .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--panel2);font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.codeblk .hd button{background:none;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:.72rem;font-family:var(--mono)}
+pre.c{margin:0;padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.55;tab-size:4;white-space:pre}
+.notes{padding:10px 14px 12px;border-top:1px solid var(--line);font-size:.9rem}
+.notes div{padding:3px 0 3px 16px;position:relative}
+.notes div::before{content:"→";position:absolute;left:0;color:var(--blue)}
+.k{color:#ff8ab3}.ty{color:#7fd4ff}.s{color:#b8e986}.cm{color:#6b7488;font-style:italic}.nb{color:#ffb86b}.f{color:#ffe08a}
+
+/* entrainement */
+.hole{font-family:var(--mono);font-size:.8rem;background:#24304a;border:1px solid #3b4d75;color:#fff;border-radius:5px;padding:1px 4px;margin:0 1px;min-width:2.5ch}
+.hole.ok{background:var(--green-d);border-color:var(--green);color:var(--green)}
+.hole.ko{background:var(--red-d);border-color:var(--red);color:#ffb3bb}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:700;font-size:.9rem}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.btn.red{background:var(--red);color:#111;border-color:var(--red)}
+.btn.on{outline:2px solid var(--gold)}
+.btn:disabled{opacity:.4;cursor:default}
+.msg{font-family:var(--mono);font-size:.82rem;margin-top:8px}
+.msg.ok{color:var(--green)}.msg.ko{color:var(--red)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.q .qn{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em}
+.q .qq{font-weight:700;margin:4px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:.93rem}
+.opt.good{background:var(--green-d);border-color:var(--green)}
+.opt.bad{background:var(--red-d);border-color:var(--red)}
+.ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--blue-d);font-size:.9rem}
+.score{font-family:var(--display);font-weight:800;font-size:1.6rem}
+
+/* simulateurs */
+.sim-h{font-family:var(--display);font-size:1.2rem;margin:0 0 4px}
+.sim-sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.log{font-family:var(--mono);font-size:.76rem;background:#0d1017;border:1px solid var(--line);border-radius:10px;padding:8px 10px;height:150px;overflow-y:auto;margin-top:10px;line-height:1.6}
+.log .e{color:var(--red)}.log .g{color:var(--green)}.log .y{color:var(--gold)}.log .b{color:var(--blue)}
+.vault{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vault-n{font-family:var(--mono);font-weight:700;font-size:2.6rem;color:var(--gold);min-width:3ch}
+.lanes{display:grid;gap:8px;margin-top:12px}
+.lane{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 10px;font-family:var(--mono);font-size:.78rem;border:1px solid transparent}
+.lane.act{border-color:var(--gold)}
+.lane.blk{opacity:.55}
+.lane .who{font-weight:700;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;align-items:center}
+.chip{font-family:var(--mono);font-size:.8rem;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.chip.y{border-color:var(--gold);color:var(--gold)}.chip.g{border-color:var(--green);color:var(--green)}.chip.r{border-color:var(--red);color:var(--red)}.chip.b{border-color:var(--blue);color:var(--blue)}
+.zone{border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.zone .zl{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em;margin-bottom:6px}
+.slots{display:flex;gap:10px}
+.slot{flex:1;height:56px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:700}
+.slot.full{border-style:solid;border-color:var(--gold);background:var(--gold-d);color:var(--gold)}
+.slot.over{border-color:var(--red);background:var(--red-d);color:var(--red)}
+.alarm{animation:alarm .25s 4 alternate}
+@keyframes alarm{to{background:var(--red-d);box-shadow:0 0 0 3px var(--red)}}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.bit{aspect-ratio:1;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-family:var(--mono);font-weight:700;font-size:1.05rem;display:grid;place-items:center;position:relative}
+.bit.one{background:var(--gold);color:#111;border-color:var(--gold)}
+.bit.hl{outline:2px solid var(--blue);outline-offset:1px}
+.bit small{position:absolute;bottom:-17px;font-size:.6rem;color:var(--muted);font-weight:400}
+.bitrow{margin-bottom:22px}
+.bitlbl{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin:10px 0 6px;display:flex;justify-content:space-between}
+.chal{font-family:var(--mono);font-size:1rem;background:#0d1017;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;line-height:1.8}
+.chal b{color:var(--gold)}
+.streak{display:flex;gap:4px;justify-content:center;margin:10px 0}
+.streak i{width:28px;height:8px;border-radius:9px;background:var(--panel2)}
+.streak i.on{background:var(--green)}
+.ll{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;min-height:58px;margin-top:10px;font-family:var(--mono)}
+.node{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;font-weight:700;transition:all .2s}
+.node .v{padding:8px 11px;background:var(--panel2)}
+.node .p{padding:8px 7px;color:var(--muted);font-size:.7rem;display:grid;place-items:center}
+.node.hl{border-color:var(--gold);transform:translateY(-3px)}
+.node.dead{border-color:var(--red);opacity:.5}
+.node.new{border-color:var(--green)}
+.arrow{color:var(--muted);padding:0 4px}
+.headp{font-size:.78rem;color:var(--gold);margin-right:6px}
+.nullp{color:var(--muted);font-size:.78rem}
+input.txt{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);font-family:var(--mono);width:80px;font-size:16px}
+svg text{font-family:var(--mono)}
+.adj{font-family:var(--mono);font-size:.78rem;display:grid;gap:3px;margin-top:10px}
+.cells{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0}
+.cell{min-width:30px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;font-family:var(--mono);font-weight:700;background:var(--panel2)}
+.cell.cur{border-color:var(--gold);background:var(--gold-d);color:var(--gold)}
+.cell.done{color:var(--muted)}
+.cell.delim{color:var(--blue)}
+.jl{display:block;width:100%;text-align:left;font-family:var(--mono);font-size:.82rem;background:none;border:0;border-radius:6px;padding:3px 8px;white-space:pre}
+.jl:hover{background:var(--panel2)}
+.jl.good{background:var(--green-d)}.jl.bad{background:var(--red-d)}
+.jwrap{background:#0d1017;border:1px solid var(--line);border-radius:12px;padding:8px 4px;overflow-x:auto}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(40,6,12,.92);display:grid;place-items:center;padding:20px;text-align:center}
+.overlay .in{max-width:520px}
+.overlay h2{font-family:var(--display);font-size:3rem;margin:0;color:var(--red);letter-spacing:-.02em}
+.overlay.win{background:rgba(6,32,18,.94)}
+.overlay.win h2{color:var(--green)}
+.siren{width:70px;height:70px;border-radius:50%;margin:0 auto 14px;background:var(--red);animation:siren .5s infinite alternate}
+@keyframes siren{from{box-shadow:0 0 10px var(--red)}to{box-shadow:0 0 60px 20px var(--red)}}
+.final-hd{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.85rem;margin-top:14px}
+.small{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script type="application/json" id="snips">{"th_recruit": "static void *recruit_worker(void *arg)\n{\n    int *id = arg;\n    printf(\"Pirate %d wants to join!\\n\", *id);\n    free(id);\n    return NULL;\n}\n\nint recruit_pirates(int n)\n{\n    if (n < 0)\n        return 42;\n    for (int i = 1; i <= n; i++)\n    {\n        int *id = malloc(sizeof(int));\n        if (!id)\n            return 42;\n        *id = i;\n        pthread_t t;\n        if (pthread_create(&t, NULL, recruit_worker, id) != 0)\n        {\n            free(id);\n            return 42;\n        }\n        if (pthread_detach(t) != 0)\n            return 42;\n    }\n    return 0;\n}", "th_wait": "static int is_prime(int x)\n{\n    if (x < 2)\n        return 0;\n    for (int d = 2; d * d <= x; d++)\n        if (x % d == 0)\n            return 0;\n    return 1;\n}\n\nstatic void *prime_worker(void *arg)\n{\n    int id = *(int *)arg;\n    if (is_prime(id))\n        printf(\"Pirate %d joined the crew!\\n\", id);\n    return NULL;\n}\n\nint wait_for_pirates(int n)\n{\n    if (n < 0)\n        return 42;\n    if (n == 0)\n    {\n        printf(\"All pirates have been checked!\\n\");\n        return 0;\n    }\n    pthread_t *th = malloc(n * sizeof(pthread_t));\n    int *ids = malloc(n * sizeof(int));\n    if (!th || !ids)\n    {\n        free(th);\n        free(ids);\n        return 42;\n    }\n    int created = 0, err = 0;\n    for (int i = 0; i < n; i++)\n    {\n        ids[i] = i; /* une case par thread, pas &i ! */\n        if (pthread_create(&th[i], NULL, prime_worker, &ids[i]) != 0)\n        {\n            err = 1;\n            break;\n        }\n        created++;\n    }\n    for (int i = 0; i < created; i++)\n        if (pthread_join(th[i], NULL) != 0)\n            err = 1;\n    free(th);\n    free(ids);\n    if (err)\n        return 42;\n    printf(\"All pirates have been checked!\\n\");\n    return 0;\n}", "th_init": "struct airship *init_airship(size_t capacity, int fuel, int ammunition,\n                             int health, size_t nb_cannons)\n{\n    if (capacity == 0 || health <= 0 || fuel < 0 || ammunition < 0\n        || nb_cannons < 1 || nb_cannons > 4)\n        return NULL;\n    struct airship *ship = malloc(sizeof(struct airship));\n    if (!ship)\n        return NULL;\n    ship->crew = malloc(sizeof(struct crew));\n    if (!ship->crew)\n        goto err_ship;\n    ship->crew->members = malloc(capacity * sizeof(char *));\n    if (!ship->crew->members)\n        goto err_crew;\n    for (size_t i = 0; i < capacity; i++)\n        ship->crew->members[i] = NULL;\n    ship->crew->crew_count = 0;\n    ship->crew->crew_capacity = capacity;\n    ship->fuel = fuel;\n    ship->ammunition = ammunition;\n    ship->health = health;\n    ship->max_health = health;\n    ship->nb_cannons = nb_cannons;\n    ship->engines = NULL;\n    ship->nb_engine = 0;\n    if (sem_init(&ship->cannon_slots, 0, nb_cannons) != 0)\n        goto err_members;\n    if (pthread_mutex_init(&ship->mutex, NULL) != 0)\n        goto err_sem;\n    if (pthread_cond_init(&ship->engine_cond, NULL) != 0)\n        goto err_mutex;\n    return ship;\nerr_mutex:\n    pthread_mutex_destroy(&ship->mutex);\nerr_sem:\n    sem_destroy(&ship->cannon_slots);\nerr_members:\n    free(ship->crew->members);\nerr_crew:\n    free(ship->crew);\nerr_ship:\n    free(ship);\n    return NULL;\n}\n\nvoid destroy_airship(struct airship *ship)\n{\n    if (!ship)\n        return;\n    destroy_engines(ship);\n    for (size_t i = 0; i < ship->crew->crew_count; i++)\n        free(ship->crew->members[i]);\n    free(ship->crew->members);\n    free(ship->crew);\n    sem_destroy(&ship->cannon_slots);\n    pthread_mutex_destroy(&ship->mutex);\n    pthread_cond_destroy(&ship->engine_cond);\n    free(ship);\n}", "mx_load": "void *load_worker(void *arg)\n{\n    struct load_args *a = arg;\n    for (int i = 0; i < a->amount; i++)\n    {\n        pthread_mutex_lock(&a->ship->mutex);\n        a->ship->fuel += 1;\n        pthread_mutex_unlock(&a->ship->mutex);\n    }\n    return NULL;\n}\n\nint load_supplies(struct airship *ship, int n, int amount)\n{\n    if (!ship || n < 0 || amount < 0)\n        return 42;\n    if (n == 0 || amount == 0)\n        return 0;\n    pthread_t *th = malloc(n * sizeof(pthread_t));\n    struct load_args *args = malloc(n * sizeof(struct load_args));\n    if (!th || !args)\n    {\n        free(th);\n        free(args);\n        return 42;\n    }\n    int created = 0, err = 0;\n    for (int i = 0; i < n; i++)\n    {\n        args[i].ship = ship;\n        args[i].amount = amount;\n        if (pthread_create(&th[i], NULL, load_worker, &args[i]) != 0)\n        {\n            err = 1;\n            break;\n        }\n        created++;\n    }\n    for (int i = 0; i < created; i++)\n        pthread_join(th[i], NULL);\n    free(th);\n    free(args);\n    return err ? 42 : 0;\n}", "cv_engine": "void *start_engine(void *arg)\n{\n    struct engine_args *a = arg;\n    struct airship *s = a->ship;\n\n    pthread_mutex_lock(&s->mutex);\n    while (*a->working >= 2)               /* TOUJOURS un while */\n        pthread_cond_wait(&s->engine_cond, &s->mutex);\n    *a->working += 1;\n    s->fuel -= a->engine->required_fuel;\n    pthread_mutex_unlock(&s->mutex);\n\n    sleep(1);                              /* mutex libéré ! */\n\n    pthread_mutex_lock(&s->mutex);\n    a->engine->started = 1;\n    *a->working -= 1;\n    pthread_cond_signal(&s->engine_cond);\n    pthread_mutex_unlock(&s->mutex);\n    return NULL;\n}\n\nint start_engines(struct airship *ship)\n{\n    if (!ship || !ship->engines || ship->nb_engine == 0)\n        return 42;\n    size_t n = ship->nb_engine;\n    long need = 0;\n    for (size_t i = 0; i < n; i++)\n    {\n        if (ship->engines[i].started)\n            return 42;\n        need += ship->engines[i].required_fuel;\n    }\n    if (need > ship->fuel)\n        return 42;\n    pthread_t *th = malloc(n * sizeof(pthread_t));\n    struct engine_args *args = malloc(n * sizeof(struct engine_args));\n    if (!th || !args)\n    {\n        free(th);\n        free(args);\n        return 42;\n    }\n    size_t working = 0, created = 0;\n    int err = 0;\n    for (size_t i = 0; i < n; i++)\n    {\n        args[i].ship = ship;\n        args[i].engine = &ship->engines[i];\n        args[i].working = &working;\n        if (pthread_create(&th[i], NULL, start_engine, &args[i]) != 0)\n        {\n            err = 1;\n            break;\n        }\n        created++;\n    }\n    for (size_t i = 0; i < created; i++)\n        pthread_join(th[i], NULL);\n    free(th);\n    free(args);\n    return err ? 42 : 0;\n}", "sem_fire": "/* max nb_cannons canons en même temps */\nstatic void *fire(void *arg)\n{\n    struct airship *s = arg;\n    sem_wait(&s->cannon_slots);\n    pthread_mutex_lock(&s->mutex);\n    s->ammunition--;\n    pthread_mutex_unlock(&s->mutex);\n    sem_post(&s->cannon_slots);\n    return NULL;\n}", "crew_str": "size_t crew_strlen(const char *str)\n{\n    size_t len = 0;\n    while (str[len] != '\\0')\n        len++;\n    return len;\n}\n\nint crew_strcmp(const char *s1, const char *s2)\n{\n    const unsigned char *a = (const unsigned char *)s1;\n    const unsigned char *b = (const unsigned char *)s2;\n    while (*a && *a == *b)\n    {\n        a++;\n        b++;\n    }\n    return *a - *b;\n}\n\nchar *crew_strcpy(char *dest, const char *src)\n{\n    size_t i = 0;\n    while ((dest[i] = src[i]) != '\\0')\n        i++;\n    return dest;\n}", "crew_mod": "void *add_pirate(void *arg)\n{\n    struct crew_args *a = arg;\n    a->error = 0;\n    char *copy = malloc(crew_strlen(a->name) + 1);\n    if (!copy)\n    {\n        a->error = 42;\n        return NULL;\n    }\n    crew_strcpy(copy, a->name);\n    pthread_mutex_lock(&a->ship->mutex);\n    struct crew *c = a->ship->crew;\n    if (c->crew_count < c->crew_capacity)\n    {\n        c->members[c->crew_count++] = copy;\n        copy = NULL;\n    }\n    pthread_mutex_unlock(&a->ship->mutex);\n    free(copy); /* équipage plein : pas une erreur */\n    return NULL;\n}\n\nvoid *remove_pirate(void *arg)\n{\n    struct crew_args *a = arg;\n    a->error = 0;\n    pthread_mutex_lock(&a->ship->mutex);\n    struct crew *c = a->ship->crew;\n    for (size_t i = 0; i < c->crew_count; i++)\n    {\n        if (crew_strcmp(c->members[i], a->name) == 0)\n        {\n            free(c->members[i]);\n            for (size_t j = i; j + 1 < c->crew_count; j++)\n                c->members[j] = c->members[j + 1];   /* on tasse */\n            c->crew_count--;\n            c->members[c->crew_count] = NULL;\n            break;\n        }\n    }\n    pthread_mutex_unlock(&a->ship->mutex);\n    return NULL;\n}", "crew_upd": "void *find_pirate_worker(void *arg)\n{\n    struct crew_search_args *a = arg;\n    a->found = 0;\n    for (size_t i = 0; i < a->crew->crew_count; i++)\n        if (crew_strcmp(a->crew->members[i], a->name) == 0)\n        {\n            a->found = 1;\n            break;\n        }\n    return NULL;\n}\n\nint update_crew(struct airship *ship, const char **names, size_t n)\n{\n    if (!ship || !ship->crew || (n > 0 && !names))\n        return 42;\n    for (size_t i = 0; i < n; i++)\n        if (!names[i])\n            return 42;\n    if (n == 0)\n        return 0;\n    if (n > SIZE_MAX / sizeof(struct crew_search_args))\n        return 42;\n    pthread_t *th = malloc(n * sizeof(pthread_t));\n    struct crew_search_args *s = malloc(n * sizeof(struct crew_search_args));\n    if (!th || !s)\n    {\n        free(th);\n        free(s);\n        return 42;\n    }\n    size_t created = 0;\n    int err = 0;\n    for (size_t i = 0; i < n; i++)\n    {\n        s[i].crew = ship->crew;\n        s[i].name = names[i];\n        s[i].found = 0;\n        if (pthread_create(&th[i], NULL, find_pirate_worker, &s[i]) != 0)\n        {\n            err = 1;\n            break;\n        }\n        created++;\n    }\n    for (size_t i = 0; i < created; i++)\n        if (pthread_join(th[i], NULL) != 0)\n            err = 1;\n    free(th);\n    for (size_t i = 0; !err && i < n; i++)\n    {\n        struct crew_args a = { ship, names[i], 0 };\n        if (s[i].found)\n            remove_pirate(&a);\n        else\n            add_pirate(&a);\n        if (a.error)\n            err = 1;\n    }\n    free(s);\n    return err ? 42 : 0;\n}", "rw": "struct rwlock *rwlock_init(void)\n{\n    struct rwlock *l = malloc(sizeof(struct rwlock));\n    if (!l)\n        return NULL;\n    l->read_nb = 0;\n    if (pthread_mutex_init(&l->internal, NULL) != 0)\n    {\n        free(l);\n        return NULL;\n    }\n    if (pthread_mutex_init(&l->write, NULL) != 0)\n    {\n        pthread_mutex_destroy(&l->internal);\n        free(l);\n        return NULL;\n    }\n    return l;\n}\n\nint rwlock_destroy(struct rwlock *l)\n{\n    if (!l)\n        return 1;\n    if (pthread_mutex_trylock(&l->internal) != 0)\n        return 1;\n    if (pthread_mutex_trylock(&l->write) != 0)\n    {\n        pthread_mutex_unlock(&l->internal);\n        return 1;\n    }\n    pthread_mutex_unlock(&l->write);\n    pthread_mutex_unlock(&l->internal);\n    pthread_mutex_destroy(&l->write);\n    pthread_mutex_destroy(&l->internal);\n    free(l);\n    return 0;\n}\n\nint rwlock_request_read(struct rwlock *l)\n{\n    if (!l || pthread_mutex_lock(&l->internal) != 0)\n        return 1;\n    if (l->read_nb == 0 && pthread_mutex_lock(&l->write) != 0)\n    {\n        pthread_mutex_unlock(&l->internal);\n        return 1;                 /* read_nb pas incrémenté */\n    }\n    l->read_nb++;\n    pthread_mutex_unlock(&l->internal);\n    return 0;\n}\n\nint rwlock_end_read(struct rwlock *l)\n{\n    if (!l || pthread_mutex_lock(&l->internal) != 0)\n        return 1;\n    l->read_nb--;\n    int err = 0;\n    if (l->read_nb == 0 && pthread_mutex_unlock(&l->write) != 0)\n        err = 1;\n    pthread_mutex_unlock(&l->internal);\n    return err;\n}\n\nint rwlock_request_write(struct rwlock *l)\n{\n    return !l || pthread_mutex_lock(&l->write) != 0;\n}\n\nint rwlock_end_write(struct rwlock *l)\n{\n    return !l || pthread_mutex_unlock(&l->write) != 0;\n}", "g_base": "struct graph *graph_create(size_t size)\n{\n    if (size == 0)\n        return NULL;\n    struct graph *g = malloc(sizeof(struct graph));\n    if (!g)\n        return NULL;\n    g->adjacent = calloc(size, sizeof(struct linked_list *));\n    if (!g->adjacent)\n    {\n        free(g);\n        return NULL;\n    }\n    g->size = size;\n    return g;\n}\n\nvoid graph_destroy(struct graph *g)\n{\n    if (!g)\n        return;\n    for (size_t i = 0; i < g->size; i++)\n    {\n        struct linked_list *l = g->adjacent[i];\n        while (l)\n        {\n            struct linked_list *next = l->next;\n            free(l);\n            l = next;\n        }\n    }\n    free(g->adjacent);\n    free(g);\n}\n\nvoid graph_add_arc(struct graph *g, size_t a, size_t b)\n{\n    if (!g || a >= g->size || b >= g->size)\n        return;\n    for (struct linked_list *l = g->adjacent[a]; l; l = l->next)\n        if (l->value == b)\n            return;                       /* déjà là */\n    struct linked_list *node = malloc(sizeof(struct linked_list));\n    if (!node)\n        return;\n    node->value = b;\n    node->next = g->adjacent[a];          /* insertion en tête */\n    g->adjacent[a] = node;\n}", "g_bfs": "void graph_bfs(struct graph *g, size_t start)\n{\n    if (!g || start >= g->size)\n    {\n        printf(\"\\n\");\n        return;\n    }\n    char *seen = calloc(g->size, 1);\n    if (!seen)\n    {\n        printf(\"\\n\");\n        return;\n    }\n    struct linked_list *head = NULL, *tail = NULL;  /* la file */\n    struct linked_list *n = malloc(sizeof(*n));\n    if (!n)\n    {\n        free(seen);\n        printf(\"\\n\");\n        return;\n    }\n    n->value = start;\n    n->next = NULL;\n    head = tail = n;\n    seen[start] = 1;\n    while (head)\n    {\n        struct linked_list *cur = head;     /* défiler */\n        head = head->next;\n        if (!head)\n            tail = NULL;\n        printf(\"%zu \", cur->value);\n        for (struct linked_list *l = g->adjacent[cur->value]; l; l = l->next)\n        {\n            if (seen[l->value])\n                continue;\n            seen[l->value] = 1;               /* marquer en enfilant */\n            struct linked_list *q = malloc(sizeof(*q));\n            if (!q)\n                continue;\n            q->value = l->value;\n            q->next = NULL;\n            if (tail)\n                tail->next = q;\n            else\n                head = q;\n            tail = q;\n        }\n        free(cur);\n    }\n    free(seen);\n    printf(\"\\n\");\n}", "g_deg": "static void *deg_worker(void *arg)\n{\n    struct deg_args *a = arg;\n    a->has = 0;\n    rwlock_request_read(&g_rwlock);\n    for (struct linked_list *l = a->g->adjacent[a->from]; l; l = l->next)\n        if (l->value == a->target)\n        {\n            a->has = 1;\n            break;\n        }\n    rwlock_end_read(&g_rwlock);\n    return NULL;\n}\n\nsize_t graph_indegree(struct graph *g, size_t node)\n{\n    if (!g || node >= g->size)\n        return 0;\n    pthread_t *th = malloc(g->size * sizeof(pthread_t));\n    struct deg_args *args = malloc(g->size * sizeof(struct deg_args));\n    if (!th || !args)\n    {\n        free(th);\n        free(args);\n        return 0;\n    }\n    size_t created = 0;\n    for (size_t i = 0; i < g->size; i++)\n    {\n        args[i] = (struct deg_args){ g, i, node, 0 };\n        if (pthread_create(&th[i], NULL, deg_worker, &args[i]) != 0)\n            break;\n        created++;\n    }\n    size_t deg = 0;\n    for (size_t i = 0; i < created; i++)\n    {\n        pthread_join(th[i], NULL);\n        deg += args[i].has;\n    }\n    free(th);\n    free(args);\n    return deg;\n}", "g_disc": "static void *disc_worker(void *arg)\n{\n    struct deg_args *a = arg;\n    rwlock_request_write(&g_rwlock);\n    struct linked_list **pp = &a->g->adjacent[a->from];\n    while (*pp)\n    {\n        if ((*pp)->value == a->target)\n        {\n            struct linked_list *dead = *pp;\n            *pp = dead->next;            /* pointeur de pointeur */\n            free(dead);\n            break;\n        }\n        pp = &(*pp)->next;\n    }\n    rwlock_end_write(&g_rwlock);\n    return NULL;\n}\n\nint graph_disconnect(struct graph *g, size_t node)\n{\n    if (!g || node >= g->size)\n        return 1;\n    pthread_t *th = malloc(g->size * sizeof(pthread_t));\n    struct deg_args *args = malloc(g->size * sizeof(struct deg_args));\n    if (!th || !args)\n    {\n        free(th);\n        free(args);\n        return 1;\n    }\n    size_t created = 0;\n    for (size_t i = 0; i < g->size; i++)\n    {\n        if (i == node)\n            continue;               /* on garde ses arcs sortants */\n        args[created] = (struct deg_args){ g, i, node, 0 };\n        if (pthread_create(&th[created], NULL, disc_worker, &args[created]) != 0)\n            break;\n        created++;\n    }\n    for (size_t i = 0; i < created; i++)\n        pthread_join(th[i], NULL);\n    free(th);\n    free(args);\n    return 0;\n}", "b_base": "uint8_t set_bit(uint8_t value, unsigned int pos)\n{\n    return value | (1u << pos);\n}\n\nuint8_t unset_bit(uint8_t value, unsigned int pos)\n{\n    return value & ~(1u << pos);\n}\n\nuint8_t invert_bit(uint8_t value, unsigned int pos)\n{\n    return value ^ (1u << pos);\n}\n\n/* count bits à partir de start (start = bit de droite) */\nuint8_t extract_bits(uint8_t value, unsigned int start, unsigned int count)\n{\n    return (value >> start) & ((1u << count) - 1);\n}", "b_pop": "int popcount(unsigned x)\n{\n    int c = 0;\n    while (x)\n    {\n        x &= x - 1;      /* éteint le bit 1 le plus bas */\n        c++;\n    }\n    return c;\n}\n\nint is_pow2(unsigned x) { return x && !(x & (x - 1)); }", "b_flags": "enum { BIG = 1 << 0, BRIGHT = 1 << 1, LONG_LEGS = 1 << 2,\n       SLOW_FLIGHT = 1 << 3, TURNED_ON = 1 << 4, INVINCIBLE = 1 << 5 };\n\nunsigned f = 0;\nf |= BIG | TURNED_ON;        /* allumer deux flags */\nf &= ~BIG;                   /* éteindre BIG */\nf ^= BRIGHT;                 /* inverser BRIGHT */\nint on = (f & TURNED_ON) != 0;  /* tester */", "b_pack": "/* packing : r,g,b sur 8 bits dans un uint32 */\nuint32_t pack_rgb(uint8_t r, uint8_t g, uint8_t b)\n{\n    return ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;\n}\n\nuint8_t unpack_g(uint32_t c) { return (c >> 8) & 0xFF; }", "b_set": "struct bitset *bitset_create(size_t size)\n{\n    struct bitset *bs = malloc(sizeof(struct bitset));\n    if (!bs)\n        return NULL;\n    bs->size = size;\n    bs->data = calloc((size + 7) / 8, 1);    /* arrondi à l'octet au-dessus */\n    if (!bs->data && size > 0)\n    {\n        free(bs);\n        return NULL;\n    }\n    return bs;\n}\n\nvoid bitset_destroy(struct bitset *bs)\n{\n    if (!bs)\n        return;\n    free(bs->data);\n    free(bs);\n}\n\nvoid bitset_set(struct bitset *bs, size_t index, int value)\n{\n    if (!bs || index >= bs->size)\n        return;\n    if (value)\n        bs->data[index >> 3] |= (uint8_t)(1u << (index & 7));\n    else\n        bs->data[index >> 3] &= (uint8_t)~(1u << (index & 7));\n}\n\nint bitset_get(const struct bitset *bs, size_t index)\n{\n    if (!bs || index >= bs->size)\n        return 0;\n    return (bs->data[index >> 3] >> (index & 7)) & 1;\n}", "b_ops": "struct bitset *bitset_union(const struct bitset *a, const struct bitset *b)\n{\n    if (!a || !b || a->size != b->size)\n        return NULL;\n    struct bitset *r = bitset_create(a->size);\n    if (!r)\n        return NULL;\n    for (size_t i = 0; i < (a->size + 7) / 8; i++)\n        r->data[i] = a->data[i] | b->data[i];    /* 8 bits d'un coup */\n    return r;\n}\n\nint bitset_is_subset(const struct bitset *a, const struct bitset *b)\n{\n    for (size_t i = 0; i < (a->size + 7) / 8; i++)\n        if (a->data[i] & ~b->data[i])            /* un bit de a absent de b */\n            return 0;\n    return 1;\n}", "avg": "double average_aos(const struct measurement *data, size_t size,\n                   uint32_t sensor_id)\n{\n    double sum = 0;\n    size_t n = 0;\n    for (size_t i = 0; i < size; i++)\n        if (data[i].sensor_id == sensor_id)   /* saute 32 octets à chaque fois */\n        {\n            sum += data[i].temperature;\n            n++;\n        }\n    return n ? sum / n : 0.0;\n}\n\ndouble average_soa(const struct measurements *data, uint32_t sensor_id)\n{\n    double sum = 0;\n    size_t n = 0;\n    for (size_t i = 0; i < data->size; i++)\n        if (data->sensor_ids[i] == sensor_id)  /* ids collés en mémoire */\n        {\n            sum += data->temperatures[i];\n            n++;\n        }\n    return n ? sum / n : 0.0;\n}", "prof": "unsigned int count_divisors(unsigned int n)\n{\n    unsigned int res = 0;\n    for (unsigned int i = 1; i * i <= n; i++)   /* jusqu'à racine de n */\n        if (n % i == 0)\n            res += (i * i == n) ? 1 : 2;        /* i et n / i */\n    return res;\n}\n\nunsigned int sum_divisors(unsigned int n)\n{\n    return n * count_divisors(n);   /* avant : count_divisors appelé n fois */\n}\n\nunsigned long analyze_data(const unsigned int *data, size_t n)\n{\n    unsigned int threshold = compute_threshold(data, n);  /* UNE fois */\n    unsigned long result = 0;\n    for (size_t i = 0; i < n; i++)\n        if (data[i] > threshold)\n            result += data[i] - threshold;\n    return result;\n}", "b_graph": "struct graph *graph_create(size_t size)\n{\n    if (size == 0 || size > NBITS)\n        return NULL;\n    struct graph *g = malloc(sizeof(*g));\n    if (!g)\n        return NULL;\n    g->matrix = calloc(size, sizeof(size_t));\n    if (!g->matrix)\n    {\n        free(g);\n        return NULL;\n    }\n    g->size = size;\n    return g;\n}\n\nvoid graph_add_arc(struct graph *g, size_t a, size_t b)\n{\n    if (!g || a >= g->size || b >= g->size)\n        return;\n    g->matrix[a] |= (size_t)1 << b;\n}\n\nint graph_has_self_loop(struct graph *g, size_t i)\n{\n    if (!g || i >= g->size)\n        return 0;\n    return (g->matrix[i] >> i) & 1;\n}\n\nvoid graph_invert(struct graph *g, size_t i)\n{\n    if (!g || i >= g->size)\n        return;\n    /* masque des size bits de droite, sans boucle ni '-' :\n       marche aussi pour size == 64 (un << 64 direct serait UB) */\n    size_t mask = ~(~(size_t)0 << (g->size - 1) << 1);\n    g->matrix[i] ^= mask;\n}", "b_layout": "/* layout.h donné : 40 octets */\nstruct record\n{\n    char status;        /* 1 + 7 de padding */\n    uint64_t timestamp; /* 8 */\n    uint8_t priority;   /* 1 + 3 de padding */\n    uint32_t id;        /* 4 */\n    uint16_t value;     /* 2 + 6 de padding */\n    char *category;     /* 8 */\n};\n\n/* réordonné du plus gros au plus petit : 24 octets */\nstruct record\n{\n    uint64_t timestamp; /* 8 */\n    char *category;     /* 8 */\n    uint32_t id;        /* 4 */\n    uint16_t value;     /* 2 */\n    char status;        /* 1 */\n    uint8_t priority;   /* 1 */\n};\n\n/* exemple simple */\nstruct bad  { char a; int b; char c; };   /* 12 octets */\n/*  a . . . | b b b b | c . . .   (padding pour aligner b) */\n\nstruct good { int b; char a; char c; };   /* 8 octets */\n/*  b b b b | a c . .                                     */\n/* règle : trier les champs du plus gros au plus petit */", "l_all": "int push_front(struct list **head, int v)\n{\n    struct list *n = malloc(sizeof(*n));\n    if (!n)\n        return 1;\n    n->data = v;\n    n->next = *head;\n    *head = n;\n    return 0;\n}\n\nint push_back(struct list **head, int v)\n{\n    while (*head)\n        head = &(*head)->next;          /* avance jusqu'au NULL final */\n    return push_front(head, v);\n}\n\nint remove_value(struct list **head, int v)\n{\n    while (*head && (*head)->data != v)\n        head = &(*head)->next;\n    if (!*head)\n        return 0;\n    struct list *dead = *head;\n    *head = dead->next;\n    free(dead);\n    return 1;\n}\n\nint insert_sorted(struct list **head, int v)\n{\n    while (*head && (*head)->data < v)\n        head = &(*head)->next;\n    return push_front(head, v);\n}\n\nvoid reverse(struct list **head)\n{\n    struct list *prev = NULL, *cur = *head;\n    while (cur)\n    {\n        struct list *next = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = next;\n    }\n    *head = prev;\n}\n\nvoid list_free(struct list *l)\n{\n    while (l)\n    {\n        struct list *next = l->next;    /* sauver AVANT free */\n        free(l);\n        l = next;\n    }\n}", "csv_field": "char *parse_field(char **input)\n{\n    struct string_builder *b = new_string_builder();\n    if (!b)\n        return NULL;\n    char *p = *input;\n    while (*p != ',' && *p != '\\n')\n    {\n        if (append(*p, b) != 0)\n        {\n            free_string_builder(b);\n            return NULL;\n        }\n        p++;\n    }\n    char *res = build_string(b);\n    free_string_builder(b);\n    *input = p;                 /* pointe sur le délimiteur */\n    return res;\n}", "csv_author": "unsigned parse_uint(char *decimal)\n{\n    unsigned v = 0;\n    for (; *decimal >= '0' && *decimal <= '9'; decimal++)\n        v = v * 10 + (unsigned)(*decimal - '0');\n    return v;\n}\n\nstruct author *parse_author_row(char *row)\n{\n    char *id_txt = parse_field(&row);     /* row est sur la ',' */\n    if (!id_txt)\n        return NULL;\n    struct author *a = malloc(sizeof(struct author));\n    if (!a)\n    {\n        free(id_txt);\n        return NULL;\n    }\n    a->id = parse_uint(id_txt);\n    free(id_txt);\n    row++;                                /* saute la ',' */\n    a->lastname = parse_field(&row);      /* row finit sur le '\\n' */\n    if (!a->lastname)\n    {\n        free(a);\n        return NULL;\n    }\n    return a;\n}", "csv_books": "int find_author_id(char *lastname, unsigned *id)\n{\n    FILE *f = fopen(\"authors.csv\", \"r\");\n    if (!f)\n        return 0;\n    char line[1024];\n    int found = 0;\n    fgets(line, sizeof(line), f);                  /* saute l'en-tête */\n    while (!found && fgets(line, sizeof(line), f))\n    {\n        struct author *a = parse_author_row(line);\n        if (!a)\n            continue;\n        if (strcmp(a->lastname, lastname) == 0)\n        {\n            *id = a->id;\n            found = 1;\n        }\n        free(a->lastname);\n        free(a);\n    }\n    fclose(f);\n    return found;\n}\n\nvoid print_all_books_written_by(char *author_lastname)\n{\n    unsigned id;\n    if (!find_author_id(author_lastname, &id))\n        return;\n    FILE *f = fopen(\"books.csv\", \"r\");\n    if (!f)\n        return;\n    char line[1024];\n    fgets(line, sizeof(line), f);                  /* id,title,author_id */\n    while (fgets(line, sizeof(line), f))\n    {\n        char *p = line;\n        free(parse_field(&p));                     /* id du livre : inutile */\n        p++;\n        char *title = parse_field(&p);\n        p++;\n        char *aid = parse_field(&p);\n        if (title && aid && parse_uint(aid) == id)\n            printf(\"%s\\n\", title);\n        free(title);\n        free(aid);\n    }\n    fclose(f);\n}", "json_out": "static void json_string(FILE *out, const char *s)\n{\n    fputc('\"', out);\n    for (; *s; s++)\n    {\n        switch (*s)\n        {\n        case '\"':  fputs(\"\\\\\\\"\", out); break;\n        case '\\\\': fputs(\"\\\\\\\\\", out); break;\n        case '\\n': fputs(\"\\\\n\", out); break;\n        case '\\t': fputs(\"\\\\t\", out); break;\n        default:   fputc(*s, out);\n        }\n    }\n    fputc('\"', out);\n}\n\nstatic void indent(FILE *out, int depth)\n{\n    for (int i = 0; i < depth; i++)\n        fputs(\"  \", out);\n}\n\nvoid authors_to_json(FILE *out, struct author **tab, size_t n)\n{\n    fputs(\"[\", out);\n    for (size_t i = 0; i < n; i++)\n    {\n        fputs(i == 0 ? \"\\n\" : \",\\n\", out);   /* virgule AVANT, sauf le 1er */\n        indent(out, 1);\n        fputs(\"{\\n\", out);\n        indent(out, 2);\n        fprintf(out, \"\\\"id\\\": %u,\\n\", tab[i]->id);\n        indent(out, 2);\n        fputs(\"\\\"lastname\\\": \", out);\n        json_string(out, tab[i]->lastname);\n        fputs(\"\\n\", out);\n        indent(out, 1);\n        fputs(\"}\", out);\n    }\n    fputs(n ? \"\\n]\\n\" : \"]\\n\", out);\n}", "json_pp": "static void print_str(const char *s)\n{\n    putchar('\"');\n    for (; *s; s++)\n    {\n        if (*s == '\"' || *s == '\\\\')\n            putchar('\\\\');\n        putchar(*s);\n    }\n    putchar('\"');\n}\n\nvoid pretty(yajl_val v, int d)\n{\n    if (YAJL_IS_OBJECT(v))\n    {\n        size_t n = v->u.object.len;\n        if (n == 0) { printf(\"{}\"); return; }\n        printf(\"{\\n\");\n        for (size_t i = 0; i < n; i++)\n        {\n            indent(d + 1);\n            print_str(v->u.object.keys[i]);\n            printf(\": \");\n            pretty(v->u.object.values[i], d + 1);\n            printf(i + 1 < n ? \",\\n\" : \"\\n\");\n        }\n        indent(d);\n        printf(\"}\");\n    }\n    else if (YAJL_IS_ARRAY(v))\n    {\n        size_t n = v->u.array.len;\n        if (n == 0) { printf(\"[]\"); return; }\n        printf(\"[\\n\");\n        for (size_t i = 0; i < n; i++)\n        {\n            indent(d + 1);\n            pretty(v->u.array.values[i], d + 1);\n            printf(i + 1 < n ? \",\\n\" : \"\\n\");\n        }\n        indent(d);\n        printf(\"]\");\n    }\n    else if (YAJL_IS_STRING(v))\n        print_str(YAJL_GET_STRING(v));\n    else if (YAJL_IS_NUMBER(v))\n        printf(\"%s\", YAJL_GET_NUMBER(v));   /* texte brut du nombre */\n    else if (YAJL_IS_TRUE(v))\n        printf(\"true\");\n    else if (YAJL_IS_FALSE(v))\n        printf(\"false\");\n    else\n        printf(\"null\");\n}\n\nvoid *load_json(FILE *json_file)\n{\n    size_t cap = 256, len = 0;\n    char *buf = malloc(cap);\n    if (!buf)\n        return NULL;\n    int c;\n    while ((c = fgetc(json_file)) != EOF)\n    {\n        if (len + 1 >= cap)\n        {\n            char *tmp = realloc(buf, cap *= 2);\n            if (!tmp)\n            {\n                free(buf);\n                return NULL;\n            }\n            buf = tmp;\n        }\n        buf[len++] = c;\n    }\n    buf[len] = '\\0';\n    char err[256];\n    yajl_val root = yajl_tree_parse(buf, err, sizeof(err));\n    free(buf);\n    return root;                      /* NULL si JSON invalide */\n}\n\nvoid destroy_json(void *json)\n{\n    yajl_tree_free(json);\n}\n\nvoid pretty_print_json(void *json_root)\n{\n    pretty(json_root, 0);\n    printf(\"\\n\");\n}", "rewrite": "ssize_t rewrite(int fd, const void *buf, size_t count)\n{\n    const char *p = buf;\n    size_t done = 0;\n    while (done < count)\n    {\n        ssize_t w = write(fd, p + done, count - done);\n        if (w == -1)\n        {\n            if (errno == EINTR)\n                continue;\n            return -1;\n        }\n        done += (size_t)w;\n    }\n    return (ssize_t)done;\n}", "make": "debug: flags.c\n\t$(CC) $(CFLAGS) -O0 -g -o $@ $^\n\nfast: flags.c\n\t$(CC) $(CFLAGS) -O3 -o $@ $^\n\nsmall: flags.c\n\t$(CC) $(CFLAGS) -Os -o $@ $^", "cmake": "cmake_minimum_required(VERSION 3.16)\nproject(tiger_moth C)\n\nset(CMAKE_C_STANDARD 99)\nset(CMAKE_C_STANDARD_REQUIRED ON)\nset(CMAKE_C_EXTENSIONS OFF)\n\nadd_executable(tiger_moth\n    main.c\n    src/airship.c src/engine.c src/recruit.c\n    src/supplies.c src/update_crew.c src/wait_pirates.c)\n\ntarget_include_directories(tiger_moth PRIVATE include)\ntarget_compile_options(tiger_moth PRIVATE -Wall -Wextra -Werror -pedantic -pthread)\n\nfind_package(Threads REQUIRED)\ntarget_link_libraries(tiger_moth PRIVATE Threads::Threads)"}</script>
+<script>
+const SN = JSON.parse(document.getElementById('snips').textContent);
+
+const COUPS = [
+/* ================================================================ 1 */
+{ id:'recrutement', n:'01', ico:'🕶️', name:'Le Recrutement', tags:['threads POSIX','create / join / detach','CMake'],
+  lore:"Il faut recruter l'équipe. Chaque braqueur reçoit son propre numéro, et personne ne doit lire celui du voisin.",
+  sim:'threadArg',
+  brief:[
+    {h:'Lancer et attendre', l:[
+      "<code>pthread_create(&t, NULL, f, arg)</code> lance <code>f(arg)</code> dans un nouveau thread.",
+      "Le worker a toujours la forme <code>void *f(void *arg)</code>.",
+      "<code>pthread_join(t, NULL)</code> attend la fin de <code>t</code>.",
+      "<code>pthread_detach(t)</code> : le thread se nettoie seul. Plus de join possible.",
+      "Les fonctions pthread renvoient <code>0</code> si ça marche, sinon un code d'erreur (pas <code>-1</code>).",
+      "<code>pthread_exit(NULL)</code> dans <code>main</code> : main s'arrête, les threads détachés continuent."]},
+    {h:"Passer l'argument", l:[
+      "Chaque thread a SA case : <code>&ids[i]</code> ou un <code>malloc</code>.",
+      "L'argument doit rester valide jusqu'à la fin du thread.",
+      "Thread détaché + <code>malloc</code> : c'est le thread qui fait le <code>free</code>.",
+      "Thread joint : le parent free après le join."]},
+    {h:'Le pattern de l\'exam', l:[
+      "Boucle 1 : créer TOUS les threads.",
+      "Boucle 2 : joindre TOUS les threads.",
+      "Si un create échoue en route : join ceux déjà créés, free, puis <code>return 42</code>.",
+      "Compiler avec <code>-pthread</code>."]}
+  ],
+  traps:[
+    "Passer <code>&i</code> : tous les threads lisent la même variable qui bouge.",
+    "Create puis join dans la même boucle : les threads tournent un par un.",
+    "<code>return 0</code> dans main tue tous les threads, même détachés.",
+    "Join un thread détaché : interdit.",
+    "Oublier de vérifier le retour de <code>pthread_create</code>."],
+  code:[
+    {t:'recruit.c — detach + malloc', s:'th_recruit', notes:["Un malloc par pirate, free par le thread lui-même.","Si create échoue, c'est nous qui free (le thread n'existe pas)."]},
+    {t:'wait_pirates.c — create all, puis join all', s:'th_wait', notes:["<code>ids[i]</code> : une case différente par thread.","Le message final après TOUS les joins."]},
+    {t:'CMakeLists.txt', s:'cmake', lang:'txt', notes:["<code>find_package(Threads)</code> + <code>Threads::Threads</code> pour linker pthread.","Build : <code>cmake -S . -B build</code> puis <code>cmake --build build</code>."]}
+  ],
+  holes:[
+    {t:'Recruter (detach)', c:
+`static void *worker(void *arg)
+{
+    int *id = arg;
+    printf("Pirate %d wants to join!\\n", *id);
+    ⟪free(id)⟫;
+    return ⟪NULL⟫;
+}
+
+int *id = ⟪malloc(sizeof(int))|malloc(sizeof(*id))⟫;
+*id = i;
+if (pthread_create(&t, NULL, worker, ⟪id⟫) != 0)
+    free(id);
+pthread_⟪detach⟫(t);`},
+    {t:'Attendre (join)', c:
+`for (int i = 0; i < n; i++)
+{
+    ids[i] = i;
+    pthread_create(&th[i], NULL, worker, ⟪&ids[i]|ids+i⟫);
+}
+for (int i = 0; i < n; i++)
+    pthread_⟪join⟫(th[i], ⟪NULL⟫);`}
+  ],
+  qcm:[
+    {q:"Que renvoie <code>pthread_create</code> en cas d'échec ?", o:["-1 et errno est mis à jour","Un code d'erreur non nul","NULL","Le thread est quand même créé"], a:1, x:"Les fonctions pthread renvoient directement le code d'erreur. 0 = succès."},
+    {q:"Pourquoi <code>pthread_create(&t[i], NULL, f, &i)</code> est un bug ?", o:["&i n'est pas un void *","Tous les threads partagent la même variable i, qui continue de changer","i est en lecture seule","Ça marche si n est petit"], a:1, x:"Le thread lit *arg plus tard : i a déjà bougé. Chaque thread doit avoir sa propre case."},
+    {q:"Tu fais <code>pthread_create</code> puis <code>pthread_join</code> dans la même boucle. Résultat ?", o:["Parallélisme maximal","Les threads s'exécutent un par un","Deadlock","Erreur de compilation"], a:1, x:"Tu attends chaque thread avant de lancer le suivant : zéro parallélisme. Crée tout, puis joins tout."},
+    {q:"Des threads détachés tournent encore et <code>main</code> fait <code>return 0</code>. Que se passe-t-il ?", o:["main attend les threads","Le processus se termine et tue les threads","Les threads deviennent des zombies","Rien de spécial"], a:1, x:"return depuis main = exit() = fin du processus. Utilise pthread_exit(NULL) pour laisser finir les détachés."},
+    {q:"Un thread détaché a reçu un <code>int *</code> alloué avec malloc. Qui le libère ?", o:["Le main, juste après pthread_create","Le main, après pthread_detach","Le thread lui-même, à la fin","Personne, c'est automatique"], a:2, x:"Le main ne sait pas quand le thread a fini : seul le thread peut free sans risque."},
+    {q:"Quelle signature pour un worker ?", o:["void f(void)","int f(void *arg)","void *f(void *arg)","void *f(int id)"], a:2, x:"pthread_create attend void *(*)(void *)."},
+    {q:"En CMake, comment linker pthread proprement ?", o:["add_executable(... -lpthread)","find_package(Threads REQUIRED) + target_link_libraries(... Threads::Threads)","set(PTHREAD ON)","include(pthread.h)"], a:1, x:"C'est exactement ce que demande le TP Laputa."},
+    {q:"<code>pthread_create</code> échoue au 3e thread sur 5. Que faire ?", o:["return 42 directement","Joindre les 2 déjà créés, libérer, puis return 42","Réessayer en boucle","Détacher les 2 premiers et ignorer"], a:1, x:"Sinon ils lisent des arguments libérés, ou tournent après ton return."}
+  ]
+},
+/* ================================================================ 2 */
+{ id:'coffre', n:'02', ico:'💰', name:'Le Coffre', tags:['mutex','race condition','update_crew'],
+  lore:"L'équipe remplit le coffre à plusieurs. Une seule main à la fois, sinon des billets disparaissent.",
+  sim:'race',
+  brief:[
+    {h:'La race condition', l:[
+      "<code>fuel += 1</code>, c'est 3 étapes : lire, ajouter, écrire.",
+      "Deux threads lisent la même valeur, donc une incrémentation est perdue.",
+      "Section critique = le code qui touche une donnée partagée."]},
+    {h:'Le mutex', l:[
+      "<code>pthread_mutex_lock(&m)</code> : un seul thread passe, les autres attendent.",
+      "<code>pthread_mutex_unlock(&m)</code> : on rend la main.",
+      "Init dynamique : <code>pthread_mutex_init(&m, NULL)</code>.",
+      "Init statique : <code>= PTHREAD_MUTEX_INITIALIZER</code>.",
+      "Fin : <code>pthread_mutex_destroy(&m)</code>, jamais sur un mutex verrouillé.",
+      "Le TP impose lock/unlock à CHAQUE incrément, pas autour de la boucle."]},
+    {h:'Lire sans verrou ?', l:[
+      "Plusieurs lecteurs, aucun écrivain : pas besoin de mutex.",
+      "C'est le cas de <code>find_pirate_worker</code>.",
+      "Join tous les lecteurs AVANT de modifier."]},
+    {h:'Le deadlock', l:[
+      "A tient m1 et attend m2, B tient m2 et attend m1 : blocage.",
+      "Solution : toujours prendre les mutex dans le même ordre.",
+      "Relocker un mutex qu'on tient déjà : on se bloque soi-même.",
+      "Jamais de <code>sleep</code> avec un mutex tenu."]}
+  ],
+  traps:[
+    "Oublier un unlock sur un chemin d'erreur, donc deadlock.",
+    "Détruire un mutex jamais initialisé (init_airship qui échoue).",
+    "Modifier pendant que des threads de recherche lisent encore.",
+    "<code>crew_strcmp</code> : comparer en <code>unsigned char</code>.",
+    "remove : tasser le tableau puis mettre la case libérée à <code>NULL</code>."],
+  code:[
+    {t:'supplies.c — un lock par incrément', s:'mx_load', notes:["Arguments dans un tableau qui vit jusqu'aux joins.","n == 0 ou amount == 0 : return 0 sans thread."]},
+    {t:'airship.c — init avec nettoyage en cascade', s:'th_init', notes:["Les <code>goto</code> défont dans l'ordre inverse.","On ne détruit que ce qui a réussi."]},
+    {t:'update_crew.c — strlen / strcmp / strcpy maison', s:'crew_str', notes:["Pas de string.h !"]},
+    {t:'update_crew.c — ajouter / retirer sous mutex', s:'crew_mod', notes:["Équipage plein ou nom absent : pas une erreur."]},
+    {t:'update_crew.c — recherches parallèles puis modifs', s:'crew_upd', notes:["Les décisions viennent de l'équipage INITIAL.","Modifs dans l'ordre des noms, depuis le thread appelant."]}
+  ],
+  holes:[
+    {t:'Remplir le coffre', c:
+`void *load_worker(void *arg)
+{
+    struct load_args *a = arg;
+    for (int i = 0; i < a->amount; i++)
+    {
+        ⟪pthread_mutex_lock(&a->ship->mutex)⟫;
+        a->ship->fuel += 1;
+        ⟪pthread_mutex_unlock(&a->ship->mutex)⟫;
+    }
+    return NULL;
+}`},
+    {t:'Retirer un pirate et tasser', c:
+`free(c->members[i]);
+for (size_t j = i; j + 1 < c->crew_count; j++)
+    c->members[j] = ⟪c->members[j + 1]|c->members[j+1]⟫;
+c->crew_count⟪--⟫;
+c->members[c->crew_count] = ⟪NULL⟫;`}
+  ],
+  qcm:[
+    {q:"2 threads font <code>x++</code> 1000 fois chacun, sans mutex. Résultat ?", o:["Toujours 2000","Au plus 2000, souvent moins","Toujours 1000","Plus de 2000 possible"], a:1, x:"Des incréments se perdent quand deux threads lisent la même valeur."},
+    {q:"Pourquoi <code>x++</code> n'est pas sûr entre threads ?", o:["C'est une seule instruction atomique","C'est lire, ajouter, écrire : on peut être coupé entre les étapes","x++ est interdit en C99","Parce que x est un int"], a:1, x:"Le scheduler peut changer de thread entre la lecture et l'écriture."},
+    {q:"<code>PTHREAD_MUTEX_INITIALIZER</code> sert à…", o:["Verrouiller un mutex","Initialiser un mutex statiquement","Détruire un mutex","Créer un thread"], a:1, x:"Utile pour une globale, comme g_rwlock dans Magical Mapping."},
+    {q:"Un thread fait <code>lock(&m)</code> deux fois de suite (mutex par défaut). Résultat ?", o:["Rien de spécial","Il se bloque lui-même","Le 2e lock est ignoré","Erreur de compilation"], a:1, x:"Un mutex normal n'est pas récursif."},
+    {q:"Comment éviter un deadlock avec deux mutex ?", o:["Prendre les mutex dans le même ordre partout","Utiliser sleep entre les deux","Ne jamais unlock","Mettre les mutex en global"], a:0, x:"L'attente circulaire devient impossible."},
+    {q:"update_crew : pourquoi joindre TOUTES les recherches avant de modifier ?", o:["Pour aller plus vite","Un lecteur pourrait lire un nom libéré par remove_pirate","Parce que join est obligatoire avant free","Pour trier les noms"], a:1, x:"Use-after-free garanti sinon. Join = plus aucun lecteur."},
+    {q:"init_airship : <code>pthread_cond_init</code> échoue. Que détruire ?", o:["Tout, y compris la cond","Le mutex et le sémaphore, puis free members, crew, ship","Rien, return NULL","Seulement free(ship)"], a:1, x:"Jamais détruire un objet qui n'a pas été initialisé."},
+    {q:"Pourquoi comparer en <code>unsigned char</code> dans crew_strcmp ?", o:["C'est plus rapide","Avec un char signé, les caractères au-delà de 127 seraient négatifs","Pour éviter le '\\0'","Ce n'est pas utile"], a:1, x:"strcmp compare des unsigned char : on fait pareil."}
+  ]
+},
+/* ================================================================ 3 */
+{ id:'couloir', n:'03', ico:'🚨', name:'Le Couloir des Lasers', tags:['condition variable','sémaphore','rwlock'],
+  lore:"Le couloir ne laisse passer que deux perceurs à la fois. Les autres attendent qu'on les appelle.",
+  sim:'corridor',
+  brief:[
+    {h:'Condition variable', l:[
+      "Une file d'attente liée à un mutex.",
+      "<code>pthread_cond_wait(&c, &m)</code> : lâche <code>m</code>, dort, se réveille, REPREND <code>m</code>.",
+      "Toujours dans un <code>while</code>, jamais un <code>if</code>.",
+      "<code>pthread_cond_signal</code> réveille UN thread.",
+      "<code>pthread_cond_broadcast</code> les réveille TOUS (interdit dans le TP).",
+      "On change la condition SOUS le mutex, puis on signal."]},
+    {h:'Sémaphore', l:[
+      "Un compteur partagé.",
+      "<code>sem_init(&s, 0, N)</code> : 0 = entre threads, N = valeur de départ.",
+      "<code>sem_wait</code> : si 0, attend ; sinon décrémente.",
+      "<code>sem_post</code> : incrémente et réveille un thread.",
+      "Parfait pour « au plus N à la fois » (les canons).",
+      "<code>sem_destroy</code> à la fin."]},
+    {h:'Read-write lock (Raynal)', l:[
+      "Plusieurs lecteurs OU un seul écrivain.",
+      "<code>read_nb</code> compte les lecteurs.",
+      "Le mutex <code>internal</code> protège <code>read_nb</code>.",
+      "Le mutex <code>write</code> bloque les écrivains.",
+      "1er lecteur qui entre : lock <code>write</code>.",
+      "Dernier lecteur qui sort : unlock <code>write</code>.",
+      "Écrivain : lock <code>write</code> … unlock <code>write</code>."]}
+  ],
+  traps:[
+    "<code>if</code> au lieu de <code>while</code> autour de cond_wait : 3 dans le couloir.",
+    "<code>sleep(1)</code> avec le mutex tenu : tout devient séquentiel.",
+    "Oublier le signal : des threads dorment pour toujours.",
+    "rwlock_destroy : <code>pthread_mutex_destroy</code> d'un mutex verrouillé renvoie EBUSY. Tester avec trylock d'abord.",
+    "request_read : ne pas incrémenter <code>read_nb</code> si une erreur arrive."],
+  code:[
+    {t:'engine.c — max 2 mécaniciens', s:'cv_engine', notes:["Le compteur <code>working</code> est sur la pile de start_engines : il vit jusqu'aux joins.","On vérifie le fuel total AVANT de créer les threads."]},
+    {t:'Sémaphore — max N canons', s:'sem_fire', notes:["sem_wait prend une place, sem_post la rend."]},
+    {t:'rwlock.c — Raynal', s:'rw', notes:["destroy : trylock les deux. Si l'un est pris, on rend et on renvoie 1.","Le mutex write peut être rendu par un autre lecteur que celui qui l'a pris."]}
+  ],
+  holes:[
+    {t:'Le couloir (cond var)', c:
+`pthread_mutex_lock(&s->mutex);
+⟪while⟫ (*a->working >= 2)
+    pthread_cond_wait(⟪&s->engine_cond⟫, ⟪&s->mutex⟫);
+*a->working += 1;
+s->fuel -= a->engine->required_fuel;
+pthread_mutex_unlock(&s->mutex);
+
+sleep(1);
+
+pthread_mutex_lock(&s->mutex);
+a->engine->started = 1;
+*a->working -= 1;
+pthread_cond_⟪signal⟫(&s->engine_cond);
+pthread_mutex_unlock(&s->mutex);`},
+    {t:'rwlock : un lecteur entre', c:
+`pthread_mutex_lock(&l->internal);
+if (l->read_nb == ⟪0⟫)
+    pthread_mutex_lock(⟪&l->write⟫);
+l->read_nb++;
+pthread_mutex_unlock(⟪&l->internal⟫);`}
+  ],
+  qcm:[
+    {q:"Pourquoi un <code>while</code> autour de <code>pthread_cond_wait</code> ?", o:["Pour la performance","La condition peut être fausse au réveil (réveil parasite ou autre thread passé avant)","Parce que wait ne bloque pas","C'est juste du style"], a:1, x:"Au réveil, on revérifie toujours."},
+    {q:"Pendant <code>pthread_cond_wait(&c, &m)</code>, le mutex m est…", o:["Gardé tout le temps","Relâché pendant l'attente, repris au réveil","Détruit","Copié"], a:1, x:"Sinon personne ne pourrait changer la condition."},
+    {q:"<code>sem_init(&s, 0, 4)</code> puis 5 threads font <code>sem_wait</code> sans post. Résultat ?", o:["Les 5 passent","4 passent, le 5e bloque","Aucun ne passe","Erreur"], a:1, x:"Le compteur passe de 4 à 0, le 5e attend un sem_post."},
+    {q:"Raynal : qui déverrouille <code>write</code> après des lectures ?", o:["Le premier lecteur","Le dernier lecteur qui sort","L'écrivain","Personne"], a:1, x:"Quand read_nb retombe à 0."},
+    {q:"Pourquoi <code>read_nb</code> est protégé par <code>internal</code> ?", o:["Plusieurs lecteurs le modifient en même temps","Pour bloquer les écrivains","Ce n'est pas nécessaire","Pour compter les écrivains"], a:0, x:"read_nb++ est une race condition comme les autres."},
+    {q:"Dans start_engine, tu fais <code>sleep(1)</code> avec le mutex tenu. Conséquence ?", o:["Aucune","Les autres ne peuvent même pas tester la condition : tout est séquentiel","Ça accélère","Deadlock immédiat"], a:1, x:"Le sujet l'interdit : 4 moteurs, 4 secondes au lieu de 2."},
+    {q:"Différence mutex / sémaphore ?", o:["Aucune","Mutex : un propriétaire qui lock/unlock. Sémaphore : un compteur, n'importe qui peut post","Le sémaphore est plus rapide","Le mutex compte jusqu'à N"], a:1, x:"Un sémaphore à 1 ressemble à un mutex, mais sans notion de propriétaire."},
+    {q:"<code>pthread_cond_signal</code> réveille…", o:["Tous les threads en attente","Au moins un thread en attente (s'il y en a)","Le thread appelant","Le main"], a:1, x:"Broadcast réveille tout le monde."}
+  ]
+},
+/* ================================================================ 4 */
+{ id:'code', n:'04', ico:'🔢', name:'Le Code du Coffre', tags:['bitwise','bitset','packing','efficacité'],
+  lore:"La porte blindée s'ouvre avec un code binaire. Un bit de travers et l'alarme se déclenche.",
+  sim:'bits',
+  brief:[
+    {h:'Les opérateurs', l:[
+      "<code>&</code> ET : garder certains bits (masque).",
+      "<code>|</code> OU : allumer des bits.",
+      "<code>^</code> XOR : inverser des bits.",
+      "<code>~</code> NON : inverser tous les bits.",
+      "<code>x << k</code> : multiplier par 2<sup>k</sup>. <code>x >> k</code> : diviser par 2<sup>k</sup> (sur unsigned).",
+      "1 chiffre hexa = 4 bits. <code>0xFF</code> = 8 bits à 1."]},
+    {h:'Les 4 gestes à connaître', l:[
+      "Allumer le bit i : <code>x |= 1u << i</code>",
+      "Éteindre : <code>x &= ~(1u << i)</code>",
+      "Inverser : <code>x ^= 1u << i</code>",
+      "Tester : <code>(x >> i) & 1</code>",
+      "Bonus : <code>x & (x - 1)</code> éteint le bit 1 le plus bas.",
+      "Donc <code>x && !(x & (x - 1))</code> : x est une puissance de 2."]},
+    {h:'Stocker petit (Art of Efficiency)', l:[
+      "Bitset : le bit i est dans l'octet <code>i >> 3</code>, position <code>i & 7</code>.",
+      "Taille d'un bitset de n bits : <code>(n + 7) / 8</code> octets.",
+      "Bitflags : 6 <code>int</code> (24 octets) deviennent 1 octet.",
+      "Packing : on colle des champs avec <code><<</code> et <code>|</code>, on extrait avec <code>>></code> et <code>&</code>.",
+      "Graphe binaire : arc a→b = bit b de <code>matrix[a]</code>."]},
+    {h:'Mémoire et vitesse', l:[
+      "Padding : chaque champ est aligné sur sa taille.",
+      "Trier les champs du plus gros au plus petit.",
+      "AoS vs SoA : si on lit un seul champ, SoA = mémoire contiguë = cache content.",
+      "Profiling : <code>gcc -pg</code>, lancer, puis <code>gprof ./prog gmon.out</code>.",
+      "<code>-O0</code> rien, <code>-O2/-O3</code> vitesse, <code>-Os/-Oz</code> taille. Toujours mesurer."]}
+  ],
+  traps:[
+    "Décaler d'au moins la largeur du type (<code>1 << 64</code>) : comportement indéfini.",
+    "Décaler un int signé négatif : piège. Travaille en <code>unsigned</code>.",
+    "<code>1 << 31</code> sur un int : déborde. Écris <code>1u << 31</code>.",
+    "<code>&</code> vs <code>&&</code> : bit à bit contre logique.",
+    "Priorités : <code>x & 1 == 0</code> se lit <code>x & (1 == 0)</code>. Mets des parenthèses."],
+  code:[
+    {t:'bits.c — les gestes de base (prototypes donnés)', s:'b_base', notes:["extract_bits : on décale puis on garde <code>count</code> bits avec un masque."]},
+    {t:'Bonus : popcount et puissance de 2', s:'b_pop', notes:["Chaque tour éteint un bit 1."]},
+    {t:'Bitflags (fireflies) : le principe', s:'b_flags', notes:["Le header donne <code>FLAG_BIG = 0</code>… : ce sont des POSITIONS, donc <code>1u << FLAG_BIG</code>."]},
+    {t:'bitset.c', s:'b_set', notes:["calloc : tous les bits à 0 d'un coup.","Index hors limites : on ne fait rien."]},
+    {t:'bitset_ops.c — 8 bits à la fois', s:'b_ops', notes:["Intersection : <code>&</code>, différence : <code>a & ~b</code>, différence symétrique : <code>^</code>."]},
+    {t:'Packing', s:'b_pack', notes:["Cast en uint32_t AVANT de décaler.","pack_record : 16 bits d'id + 4 de type + 2 de priorité + 10 de valeur = 32 bits pile. L'ordre exact est dans le sujet."]},
+    {t:'layout.h — le padding', s:'b_layout'},
+    {t:'average.c — AoS contre SoA', s:'avg', notes:["Même calcul, mais SoA ne charge que les tableaux utiles."]},
+    {t:'Profiling — les hotspots corrigés', s:'prof', notes:["divisors : sum_divisors appelait count_divisors n fois (même résultat à chaque fois).","analyze_data : le seuil était recalculé pour chaque case → O(n²). Une fois suffit → O(n).","Résultats identiques vérifiés contre la version d'origine."]},
+    {t:'Makefile — debug / fast / small', s:'make', lang:'txt', notes:["debug : pas d'optimisation + symboles pour gdb.","fast : vitesse. small : taille du binaire (<code>-Oz</code> encore plus petit)."]},
+  ],
+  holes:[
+    {t:'bits.c', c:
+`uint8_t unset_bit(uint8_t value, unsigned int pos)
+{
+    return value ⟪&⟫ ⟪~(1u << pos)|~(1u<<pos)|~(1<<pos)|~(1 << pos)⟫;
+}
+
+uint8_t extract_bits(uint8_t value, unsigned int start, unsigned int count)
+{
+    return (value >> ⟪start⟫) & ((1u << ⟪count⟫) - 1);
+}`},
+    {t:'Bitset', c:
+`void bitset_set(struct bitset *bs, size_t index, int value)
+{
+    if (!bs || index >= bs->size)
+        return;
+    if (value)
+        bs->data[⟪index >> 3|index/8|index>>3⟫] |= (uint8_t)(1u << ⟪index & 7|index%8|index&7⟫);
+    else
+        bs->data[index >> 3] ⟪&=⟫ (uint8_t)~(1u << (index & 7));
+}
+
+int bitset_get(const struct bitset *bs, size_t index)
+{
+    return (bs->data[index >> 3] >> (index & 7)) & ⟪1⟫;
+}`},
+    {t:'Graphe binaire', c:
+`void graph_add_arc(struct graph *g, size_t a, size_t b)
+{
+    if (!g || a >= g->size || b >= g->size)
+        return;
+    g->matrix[a] ⟪|=⟫ (size_t)1 << ⟪b⟫;
+}
+
+int graph_has_self_loop(struct graph *g, size_t i)
+{
+    if (!g || i >= g->size)
+        return 0;
+    return (g->matrix[i] >> ⟪i⟫) & 1;
+}`}
+  ],
+  qcm:[
+    {q:"<code>0b1011 & 0b0110</code> = ?", o:["0b1111","0b0010","0b1101","0b0000"], a:1, x:"Seul le bit 1 est à 1 des deux côtés."},
+    {q:"Éteindre le bit 3 de x :", o:["x |= 1u << 3","x &= ~(1u << 3)","x ^= 3","x &= 1u << 3"], a:1, x:"Le masque ~(1<<3) a tous les bits à 1 sauf le bit 3."},
+    {q:"x ≠ 0 et <code>(x & (x - 1)) == 0</code>. Donc x est…", o:["Pair","Une puissance de 2","Impair","Négatif"], a:1, x:"Un seul bit à 1 : l'éteindre donne 0."},
+    {q:"Bitset : où est le bit 19 ?", o:["data[19], bit 0","data[2], bit 3","data[3], bit 2","data[1], bit 9"], a:1, x:"19 >> 3 = 2 et 19 & 7 = 3."},
+    {q:"<code>sizeof(struct { char a; int b; char c; })</code> sur x86-64 ?", o:["6","8","12","16"], a:2, x:"1 + 3 de padding + 4 + 1 + 3 de padding = 12."},
+    {q:"<code>uint8_t x = 0x0F; ~x</code> tronqué sur 8 bits = ?", o:["0xF0","0x0F","0xFF","0x00"], a:0, x:"Chaque bit est inversé."},
+    {q:"<code>13 >> 2</code> = ?", o:["52","3","6","1"], a:1, x:"13 = 0b1101, décalé de 2 : 0b11 = 3."},
+    {q:"Pourquoi <code>~(~(size_t)0 << (size-1) << 1)</code> plutôt que <code>(1 << size) - 1</code> ?", o:["C'est plus court","Si size = 64, décaler de 64 est indéfini, et le '-' est interdit","Pour éviter le cast","Aucune raison"], a:1, x:"Deux décalages : jamais de décalage de 64."},
+    {q:"<code>extract_bits(0xB4, 2, 3)</code> (0xB4 = 1011 0100) = ?", o:["5","4","3","6"], a:0, x:"(0xB4 >> 2) = 0010 1101, & 0b111 = 101 = 5."},
+    {q:"Le <code>struct record</code> de layout.h fait 40 octets. Bien réordonné ?", o:["32","24","40","17"], a:1, x:"8 + 8 + 4 + 2 + 1 + 1 = 24, sans aucun trou."},
+    {q:"analyze_data appelle compute_threshold (qui parcourt tout le tableau) pour chaque case. Complexité ?", o:["O(n)","O(n log n)","O(n²)","O(1)"], a:2, x:"n appels × n cases. Calculer le seuil une seule fois → O(n)."},
+    {q:"Le target <code>debug</code> du Makefile doit compiler avec…", o:["-O3","-O0 -g","-Os","-pg -O3"], a:1, x:"Pas d'optimisation, et les symboles pour le débogueur."},
+    {q:"Quel flag gcc pour utiliser gprof ?", o:["-g","-pg","-O3","-prof"], a:1, x:"Ça génère gmon.out à l'exécution."},
+    {q:"On calcule la moyenne d'UN seul champ sur 10 millions de structures. Le plus rapide ?", o:["Array of Structures","Structure of Arrays","Liste chaînée","Pareil"], a:1, x:"SoA : les valeurs utiles sont collées, donc chaque ligne de cache est utilisée en entier."}
+  ]
+},
+/* ================================================================ 5 */
+{ id:'convoi', n:'05', ico:'🚚', name:'Le Convoi', tags:['listes chaînées','pointeur de pointeur','file'],
+  lore:"Le convoi de fourgons : on accroche, on décroche, et on ne perd jamais un wagon en route.",
+  sim:'list',
+  brief:[
+    {h:'La structure', l:[
+      "Un maillon = une valeur + un pointeur <code>next</code>.",
+      "Le dernier maillon pointe sur <code>NULL</code>.",
+      "La liste = un pointeur vers le 1er maillon (<code>head</code>).",
+      "Liste vide = <code>NULL</code>."]},
+    {h:'Modifier la tête', l:[
+      "Pour changer le head de l'appelant : passer <code>struct list **head</code>.",
+      "Ajout en tête : O(1). Ajout en queue : O(n), sauf avec un pointeur <code>tail</code>.",
+      "Pointeur de pointeur : <code>pp</code> pointe sur la case <code>next</code> à modifier.",
+      "Avec <code>pp</code>, supprimer la tête n'est plus un cas spécial."]},
+    {h:'Pile et file', l:[
+      "Pile : push et pop en tête.",
+      "File (pour le BFS) : enfiler en queue, défiler en tête.",
+      "Pour une file : garder <code>head</code> ET <code>tail</code>."]}
+  ],
+  traps:[
+    "<code>free(p)</code> puis <code>p = p->next</code> : use-after-free. Sauver next AVANT.",
+    "<code>head = head->next</code> sans garder l'ancien : fuite mémoire.",
+    "Oublier <code>next = NULL</code> sur le nouveau dernier.",
+    "Ne pas tester <code>malloc</code>.",
+    "File : quand on défile le dernier, remettre <code>tail = NULL</code>."],
+  code:[
+    {t:'Toutes les opérations', s:'l_all', notes:["push_back et insert_sorted réutilisent push_front grâce au **.","reverse : 3 pointeurs (prev, cur, next)."]}
+  ],
+  holes:[
+    {t:'Libérer le convoi', c:
+`void list_free(struct list *l)
+{
+    while (l)
+    {
+        struct list *next = ⟪l->next⟫;
+        free(l);
+        l = ⟪next⟫;
+    }
+}`},
+    {t:'Décrocher un wagon', c:
+`int remove_value(struct list **head, int v)
+{
+    while (*head && (*head)->data != v)
+        head = ⟪&(*head)->next⟫;
+    if (!*head)
+        return 0;
+    struct list *dead = *head;
+    *head = ⟪dead->next⟫;
+    free(dead);
+    return 1;
+}`},
+    {t:'Inverser le convoi', c:
+`struct list *prev = NULL, *cur = *head;
+while (cur)
+{
+    struct list *next = cur->next;
+    cur->next = ⟪prev⟫;
+    prev = ⟪cur⟫;
+    cur = ⟪next⟫;
+}
+*head = ⟪prev⟫;`}
+  ],
+  qcm:[
+    {q:"Complexité de l'ajout en tête ?", o:["O(1)","O(n)","O(log n)","O(n²)"], a:0, x:"Un malloc et deux affectations."},
+    {q:"Pourquoi <code>push_front(struct list **head, …)</code> et pas <code>struct list *head</code> ?", o:["Pour aller plus vite","Pour modifier le pointeur de tête de l'appelant","Parce que malloc renvoie un **","Ce n'est pas nécessaire"], a:1, x:"En C tout est passé par copie : il faut l'adresse du pointeur."},
+    {q:"<code>for (p = l; p; p = p->next) free(p);</code> — le problème ?", o:["Aucun","p->next est lu après free(p)","Il manque un free(l)","Boucle infinie"], a:1, x:"Use-after-free. Sauve next avant le free."},
+    {q:"graph_add_arc insère en tête. On ajoute 0→1, puis 0→2, puis 0→3. adjacent[0] = ?", o:["1 → 2 → 3","3 → 2 → 1","2 → 1 → 3","1 → 3 → 2"], a:1, x:"Le dernier ajouté est devant."},
+    {q:"Pour une file efficace, il faut…", o:["Seulement head","head et tail","Un tableau","Une liste doublement chaînée obligatoirement"], a:1, x:"Enfiler en O(1) par tail, défiler en O(1) par head."},
+    {q:"Dans remove_value avec <code>**head</code>, quand on trouve v, <code>*head</code> est…", o:["Le maillon d'avant","Le pointeur (head ou un next) qui pointe sur le maillon à supprimer","NULL","La valeur v"], a:1, x:"Donc *head = dead->next suffit, même pour la tête."}
+  ]
+},
+/* ================================================================ 6 */
+{ id:'fuite', n:'06', ico:'🗺️', name:'La Fuite', tags:['graphes','BFS','threads + rwlock'],
+  lore:"Plan de fuite dans la ville : explorer les rues dans le bon ordre, sans repasser deux fois au même endroit.",
+  sim:'bfs',
+  brief:[
+    {h:'Liste d\'adjacence (Magical Mapping)', l:[
+      "<code>size</code> nœuds numérotés de 0 à size − 1.",
+      "<code>adjacent[i]</code> = liste des successeurs de i.",
+      "Ajout d'arc EN TÊTE : l'ordre est inversé par rapport aux ajouts.",
+      "Avant d'ajouter : <code>a, b < size</code> et arc pas déjà présent.",
+      "Destroy : libérer chaque liste, puis le tableau, puis le graphe."]},
+    {h:'Le BFS', l:[
+      "Une file + un tableau <code>seen</code>.",
+      "Enfiler le départ, le marquer.",
+      "Tant que la file n'est pas vide : défiler, afficher, enfiler les voisins pas vus.",
+      "Marquer au moment où on ENFILE (sinon doublons).",
+      "L'ordre de visite suit l'ordre des listes d'adjacence.",
+      "Toujours finir par <code>\\n</code>, même en cas d'erreur."]},
+    {h:'Degrés et threads', l:[
+      "Degré entrant de x : nombre de listes qui contiennent x.",
+      "Degré sortant : longueur de <code>adjacent[x]</code>.",
+      "indegree : un thread par nœud, en mode LECTURE sur <code>g_rwlock</code>.",
+      "disconnect : un thread par autre nœud, en mode ÉCRITURE.",
+      "disconnect ne touche pas aux arcs sortants de x."]},
+    {h:'Version binaire', l:[
+      "<code>matrix[a]</code> : bit b à 1 = arc a→b.",
+      "Au plus 64 nœuds (bits d'un size_t).",
+      "Inverser les arcs de i : <code>matrix[i] ^= masque</code>."]}
+  ],
+  traps:[
+    "Marquer au défilement : un nœud peut être enfilé deux fois.",
+    "Oublier de libérer la file si on sort en erreur.",
+    "Comparer avec <code>a > size</code> au lieu de <code>a >= size</code>.",
+    "disconnect : supprimer aussi les arcs sortants (interdit).",
+    "Threads qui écrivent sans verrou d'écriture."],
+  code:[
+    {t:'graph.c — create / destroy / add_arc', s:'g_base', notes:["calloc met toutes les listes à NULL."]},
+    {t:'graph.c — BFS avec file chaînée', s:'g_bfs', notes:["head/tail pour enfiler en O(1)."]},
+    {t:'mutex.c — indegree en parallèle', s:'g_deg', notes:["Lecture seule : request_read / end_read."]},
+    {t:'mutex.c — disconnect en parallèle', s:'g_disc', notes:["Suppression avec pointeur de pointeur, sous verrou d'écriture."]}
+  ],
+  holes:[
+    {t:'Ajouter un arc en tête', c:
+`for (struct linked_list *l = g->adjacent[a]; l; l = l->next)
+    if (l->value == ⟪b⟫)
+        return;
+struct linked_list *node = malloc(sizeof(struct linked_list));
+if (!node)
+    return;
+node->value = b;
+node->next = ⟪g->adjacent[a]⟫;
+g->adjacent[a] = ⟪node⟫;`},
+    {t:'Le cœur du BFS', c:
+`for (struct linked_list *l = g->adjacent[cur->value]; l; l = l->next)
+{
+    if (⟪seen[l->value]⟫)
+        continue;
+    seen[l->value] = ⟪1⟫;
+    enqueue(l->value);
+}`}
+  ],
+  qcm:[
+    {q:"Quelle structure pour un BFS ?", o:["Une pile","Une file","Un tas","Une table de hachage"], a:1, x:"Premier entré, premier sorti : niveau par niveau."},
+    {q:"Pourquoi marquer un nœud quand on l'ENFILE ?", o:["Pour aller plus vite à l'affichage","Pour ne pas l'enfiler plusieurs fois","C'est indifférent","Pour le DFS"], a:1, x:"Sinon deux voisins peuvent enfiler le même nœud."},
+    {q:"graph_indegree avec des threads : quel verrou ?", o:["Écriture","Lecture","Aucun","Un mutex par nœud"], a:1, x:"On ne fait que lire les listes : plusieurs lecteurs en même temps."},
+    {q:"graph_disconnect : les threads doivent prendre…", o:["Le verrou de lecture","Le verrou d'écriture","Aucun verrou","sem_wait"], a:1, x:"Ils modifient les listes."},
+    {q:"graph_disconnect(g, x) ne doit PAS…", o:["Retirer x des listes des autres","Supprimer les arcs sortants de x","Créer des threads","Renvoyer 0"], a:1, x:"Le nœud reste avec ses arcs sortants."},
+    {q:"Graphe binaire : arcs 0→1 et 0→3. matrix[0] = ?", o:["4","10","3","13"], a:1, x:"Bits 1 et 3 : 0b1010 = 10."},
+    {q:"Mémoire du graphe binaire à n nœuds ?", o:["n² size_t","n size_t","n bits","64 octets"], a:1, x:"Une ligne de 64 bits par nœud."},
+    {q:"<code>graph_add_arc(g, 0, 3)</code> sur un graphe de taille 3 ?", o:["Ajoute l'arc","Ne fait rien (3 >= size)","Plante","Agrandit le graphe"], a:1, x:"Les nœuds vont de 0 à 2."}
+  ]
+},
+/* ================================================================ 7 */
+{ id:'rapport', n:'07', ico:'📄', name:'Le Rapport', tags:['CSV','JSON','schéma exact'],
+  lore:"Le rapport de mission doit passer la moulinette du boss. Format exact au caractère près, sinon c'est la porte.",
+  sim:'csv',
+  brief:[
+    {h:'Parser du CSV', l:[
+      "Une ligne = des champs séparés par <code>,</code>. Fin de ligne : <code>\\n</code>.",
+      "<code>parse_field(char **input)</code> avance le pointeur de l'APPELANT.",
+      "S'arrêter sur <code>,</code> ou <code>\\n</code> SANS les consommer.",
+      "L'appelant saute le délimiteur lui-même (<code>++input</code>).",
+      "<code>parse_uint(char *decimal)</code> : <code>v = v * 10 + (c - '0')</code>.",
+      "En cas d'erreur : libérer ce qui est déjà alloué."]},
+    {h:'Écrire du JSON', l:[
+      "Objet : <code>{ \"clé\": valeur }</code>. Tableau : <code>[ v, v ]</code>.",
+      "Les clés : TOUJOURS entre guillemets doubles.",
+      "Pas de virgule après le dernier élément.",
+      "Astuce : écrire <code>,</code> AVANT chaque élément sauf le premier.",
+      "Échapper : <code>\"</code> devient <code>\\\"</code>, <code>\\</code> devient <code>\\\\</code>.",
+      "<code>true</code>, <code>false</code>, <code>null</code> : minuscules, sans guillemets.",
+      "Les nombres : sans guillemets."]},
+    {h:'Le schéma défini', l:[
+      "La moulinette compare au caractère près.",
+      "Mêmes espaces, même indentation, même <code>\\n</code> final.",
+      "Lire l'exemple de sortie du sujet comme un contrat."]},
+    {h:'YAJL (pretty print)', l:[
+      "<code>yajl_tree_parse(texte, err, taille)</code> donne un arbre.",
+      "<code>YAJL_IS_OBJECT / ARRAY / STRING / NUMBER / TRUE / FALSE</code>.",
+      "<code>v->u.object.keys[i]</code>, <code>values[i]</code>, <code>len</code>.",
+      "<code>v->u.array.values[i]</code>, <code>len</code>.",
+      "<code>yajl_tree_free(v)</code> à la fin."]}
+  ],
+  traps:[
+    "Virgule après le dernier élément.",
+    "Clé sans guillemets, ou guillemets simples.",
+    "Oublier d'échapper un <code>\"</code> dans un nom.",
+    "Mettre <code>\"42\"</code> au lieu de <code>42</code>.",
+    "parse_field qui consomme la virgule."],
+  code:[
+    {t:'parse_field.c', s:'csv_field', notes:["*input pointe sur le délimiteur à la fin."]},
+    {t:'parse_uint.c + parse_author.c', s:'csv_author', notes:["parse_uint reçoit la chaîne du champ, déjà découpée.","On free le texte de l'id dès qu'on a le nombre."]},
+    {t:'books_by_author.c — la requête', s:'csv_books', notes:["Testé sur les vrais authors.csv / books.csv : Pratchett donne Pyramids et The Wee Free Men.","Le format d'affichage exact est dans le sujet : ici un titre par ligne."]},
+    {t:'Sortie JSON selon un schéma', s:'json_out', notes:["Virgule avant chaque élément sauf le premier.","Tableau vide : <code>[]</code>."]},
+    {t:'json_pretty_print.c — récursif avec YAJL', s:'json_pp', notes:["Testé sur example.json et contre un vrai parseur JSON.","Indentation de 2 espaces ici : cale-toi sur l'exemple du sujet."]}
+  ],
+  holes:[
+    {t:'parse_field', c:
+`char *p = *input;
+while (*p != ⟪','⟫ && *p != ⟪'\\n'⟫)
+{
+    append(*p, b);
+    p++;
+}
+char *res = build_string(b);
+free_string_builder(b);
+⟪*input⟫ = p;
+return res;`},
+    {t:'Virgules JSON', c:
+`fputs("[", out);
+for (size_t i = 0; i < n; i++)
+{
+    fputs(i == ⟪0⟫ ? "\\n" : ",\\n", out);
+    fprintf(out, "  {\\"id\\": %u}", tab[i]->id);
+}
+fputs("\\n]\\n", out);`}
+  ],
+  qcm:[
+    {q:"Lequel est du JSON valide ?", o:["{id: 1}","{'id': 1}","{\"id\": 1, \"ok\": true}","{\"id\": 1,}"], a:2, x:"Clés entre guillemets doubles, pas de virgule finale."},
+    {q:"Après <code>parse_field</code> sur <code>\"Rowling\\n\"</code>, <code>*input</code> pointe sur…", o:["Le R","Le '\\n'","Après le '\\n'","NULL"], a:1, x:"On s'arrête SUR le délimiteur."},
+    {q:"La chaîne <code>He said \"hi\"</code> en JSON :", o:["\"He said \"hi\"\"","\"He said \\\"hi\\\"\"","'He said \"hi\"'","He said \"hi\""], a:1, x:"Les guillemets internes sont échappés."},
+    {q:"<code>printf(\"\\\"%s\\\": %d,\\n\", …)</code> pour chaque champ. Le problème ?", o:["Aucun","Une virgule de trop après le dernier champ","Les guillemets","%d au lieu de %u"], a:1, x:"Le JSON devient invalide."},
+    {q:"Lire <code>\"42\"</code> caractère par caractère :", o:["v = v + c","v = v * 10 + (c - '0')","v = c - '0'","v = v * 10 + c"], a:1, x:"'4' → 4, puis 4×10 + 2 = 42."},
+    {q:"Pourquoi <code>parse_field</code> prend un <code>char **</code> ?", o:["Pour renvoyer deux chaînes","Pour que l'appelant sache où reprendre","Parce que c'est un tableau 2D","Pour free l'entrée"], a:1, x:"On avance le pointeur de l'appelant."},
+    {q:"Comment écrire un booléen vrai en JSON ?", o:["\"true\"","True","true","1"], a:2, x:"Minuscules, sans guillemets."}
+  ]
+},
+/* ================================================================ secret */
+{ id:'secret', n:'??', ico:'🗝️', name:'La Pièce Cachée', tags:['notion mystère','hypothèse','read / write'], secret:true,
+  lore:"Personne n'en parle. Mais tout le monde sait qu'elle existe. (Hypothèse : la notion du TP réseau qui n'est pas du réseau.)",
+  sim:'rewrite',
+  brief:[
+    {h:'Pourquoi cette pièce', l:[
+      "Le mail parle d'une notion vue en cours et en TP réseau, mais pas propre au réseau.",
+      "Pas de réseau à l'exam.",
+      "Meilleure piste : les lectures et écritures partielles.",
+      "Autres pistes : descripteurs de fichiers, <code>dup2</code>, <code>fork</code>, endianness."]},
+    {h:'read / write partiels', l:[
+      "<code>write(fd, buf, n)</code> peut écrire MOINS que n octets.",
+      "Il faut boucler jusqu'à avoir tout écrit.",
+      "<code>read</code> renvoie 0 : fin du fichier (ou connexion fermée).",
+      "<code>read</code> ou <code>write</code> renvoie −1 : erreur (<code>errno</code>).",
+      "<code>errno == EINTR</code> : interrompu par un signal, on réessaie."]},
+    {h:'Descripteurs de fichiers', l:[
+      "0 = stdin, 1 = stdout, 2 = stderr.",
+      "<code>open</code> renvoie le plus petit fd libre.",
+      "<code>dup2(old, new)</code> : new pointe au même endroit que old (redirection).",
+      "Toujours <code>close</code> ce qu'on ouvre."]},
+    {h:'Endianness (pont avec le bitwise)', l:[
+      "Big endian : octet de poids fort en premier (ordre réseau).",
+      "Little endian : poids faible en premier (x86).",
+      "<code>htons</code>, <code>htonl</code>, <code>ntohs</code>, <code>ntohl</code> pour convertir.",
+      "À la main : <code>((x >> 8) & 0xFF) | ((x & 0xFF) << 8)</code> sur 16 bits."]}
+  ],
+  traps:[
+    "Supposer que <code>write</code> écrit tout d'un coup.",
+    "Oublier d'avancer le pointeur du buffer dans la boucle.",
+    "Traiter <code>read == 0</code> comme une erreur.",
+    "Ne pas fermer les fd."],
+  code:[
+    {t:'rewrite — écrire tout, quoi qu\'il arrive', s:'rewrite', notes:["On avance de ce qui a vraiment été écrit."]}
+  ],
+  holes:[
+    {t:'La boucle de rewrite', c:
+`size_t done = 0;
+while (done < count)
+{
+    ssize_t w = write(fd, p + ⟪done⟫, count - ⟪done⟫);
+    if (w == -1)
+    {
+        if (errno == ⟪EINTR⟫)
+            continue;
+        return -1;
+    }
+    done += ⟪w|(size_t)w⟫;
+}`}
+  ],
+  qcm:[
+    {q:"<code>write(fd, buf, 100)</code> renvoie 37. Que faire ?", o:["Erreur : return -1","Réécrire les 63 octets restants, à partir de buf + 37","Réécrire les 100","Rien, c'est fini"], a:1, x:"Une écriture partielle n'est pas une erreur."},
+    {q:"<code>read</code> renvoie 0. Ça veut dire…", o:["Erreur","Fin du fichier (plus rien à lire)","Réessayer","Buffer trop petit"], a:1, x:"−1 serait l'erreur."},
+    {q:"Que fait <code>dup2(fd, 1)</code> ?", o:["Ferme fd","Ce qui est écrit sur stdout part dans fd","Duplique le fichier sur le disque","Copie stdout dans fd"], a:1, x:"Le fd 1 pointe maintenant au même endroit que fd."},
+    {q:"<code>htons(0x1234)</code> sur x86 (little endian) = ?", o:["0x1234","0x3412","0x4321","0x2143"], a:1, x:"On échange les deux octets."}
+  ]
+}
+];
+
+/* ===================== état ===================== */
+const KEY = 'casseB6';
+let ST = { done:{}, best:0, quiz:{}, holes:{} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) ST = Object.assign(ST, s); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+let timers = [];
+function clearTimers(){ timers.forEach(t=>{clearInterval(t);clearTimeout(t);}); timers=[]; }
+
+/* ===================== coloration C ===================== */
+const KW = new Set('if else while for do return break continue switch case default goto sizeof static const typedef'.split(' '));
+const TY = new Set('struct enum void int char unsigned long short size_t ssize_t uint8_t uint32_t pthread_t pthread_mutex_t pthread_cond_t sem_t FILE yajl_val NULL'.split(' '));
+const TOK = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(0x[0-9a-fA-F]+|\d+u?)\b|\b([A-Za-z_]\w*)\b(\s*\()?/g;
+function hl(src, lang){
+  if (lang === 'txt') return esc(src).replace(/\b(cmake_minimum_required|project|set|add_executable|target_include_directories|target_compile_options|find_package|target_link_libraries)\b/g,'<span class="f">$1</span>');
+  let out = '', last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) out += '<span class="cm">'+esc(m[1])+'</span>';
+    else if (m[2]) out += '<span class="s">'+esc(m[2])+'</span>';
+    else if (m[3]) out += '<span class="nb">'+m[3]+'</span>';
+    else {
+      const w = m[4];
+      if (KW.has(w)) out += '<span class="k">'+w+'</span>';
+      else if (TY.has(w)) out += '<span class="ty">'+w+'</span>';
+      else if (m[5]) out += '<span class="f">'+w+'</span>';
+      else out += w;
+      if (m[5]) out += esc(m[5]);
+    }
+    last = TOK.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+/* ===================== accueil ===================== */
+function nbDone(){ return COUPS.filter(c => ST.done[c.id]).length; }
+function home(){
+  clearTimers();
+  const d = nbDone(), tot = COUPS.length;
+  $('#app').innerHTML = `
+  <div class="top"><a href="../">← labo-S3</a><span class="stamp">CONFIDENTIEL · EXAM FINAL B6</span></div>
+  <div class="hero">
+    <h1>LE<br><span>CASSE</span></h1>
+    <p>Tous les TP de prog du B6 en un seul braquage.<br>Huit coups à réussir avant l'exam. Puis le grand coup.</p>
+  </div>
+  <div class="loot">
+    <div class="loot-top"><span>BUTIN</span><span><b>${d}</b> / ${tot} coups réussis</span></div>
+    <div class="bar"><i style="width:${Math.round(100*d/tot)}%"></i></div>
+    <div class="small" style="margin-top:8px">Un coup est réussi quand tous ses trous sont justes et que le QCM fait au moins 80 %.${ST.best?` · Record au grand coup : <b style="color:var(--gold)">${ST.best}</b>`:''}</div>
+  </div>
+  <div class="sec-title">Le plan</div>
+  <div class="plan">
+    ${COUPS.map(c => `
+      <button class="card ${ST.done[c.id]?'done':''} ${c.secret?'secret':''}" data-go="${c.id}">
+        <span class="ico">${c.ico}</span>
+        <span><div class="n">COUP ${c.n}</div><h3>${c.name}</h3>
+        <div class="tags">${c.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></span>
+      </button>`).join('')}
+    <button class="card final" data-go="final">
+      <span class="ico">🏦</span>
+      <span><div class="n">LE GRAND COUP · MORT SUBITE</div><h3>L'exam blanc</h3>
+      <div class="small">15 questions tirées de tous les coups. Une erreur et l'alarme se déclenche.</div></span>
+    </button>
+  </div>
+  <p class="small" style="margin-top:26px">Sources : The Journey to Laputa, CSV Bookshelf, The Art of Efficiency, Magical Mapping. Tout le code C a été compilé et testé avec <code>-Wall -Wextra -Werror -pedantic</code> et AddressSanitizer.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  window.scrollTo(0,0);
+}
+
+/* ===================== vue coup ===================== */
+const TABS = [['brief','Briefing'],['sim','Simulateur'],['code','Code'],['train','Entraînement']];
+function coupView(c, tab){
+  clearTimers();
+  tab = tab || 'brief';
+  $('#app').innerHTML = `
+  <div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">${c.ico} ${c.name}</div></div>
+  <div class="coup-n">COUP ${c.n}</div>
+  <h2 class="coup-h">${c.name}</h2>
+  <div class="lore">${c.lore}</div>
+  <div class="tabs">${TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div>
+  <div id="pane"></div>`;
+  $('#back').onclick = () => location.hash = '';
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { history.replaceState(null,'','#'+c.id+'/'+b.dataset.t); coupView(c, b.dataset.t); });
+  const p = $('#pane');
+  if (tab === 'brief') renderBrief(c, p);
+  if (tab === 'code') renderCode(c, p);
+  if (tab === 'train') renderTrain(c, p);
+  if (tab === 'sim') SIMS[c.sim](p);
+}
+
+function renderBrief(c, p){
+  p.innerHTML = c.brief.map(b => `<div class="box"><h4>${b.h}</h4><ul class="lines">${b.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')
+    + `<div class="box trap"><h4>🚨 Les pièges qui coûtent des points</h4><ul class="lines">${c.traps.map(x=>`<li>${x}</li>`).join('')}</ul></div>`
+    + `<div class="row"><button class="btn gold" id="nx">Lancer le simulateur →</button></div>`;
+  $('#nx').onclick = () => { history.replaceState(null,'','#'+c.id+'/sim'); coupView(c,'sim'); window.scrollTo(0,0); };
+}
+
+function renderCode(c, p){
+  p.innerHTML = c.code.map((k,i) => `
+    <div class="codeblk"><div class="hd"><span>${k.t}</span><button data-cp="${i}">copier</button></div>
+    <pre class="c">${hl(SN[k.s], k.lang)}</pre>
+    ${k.notes?`<div class="notes">${k.notes.map(n=>`<div>${n}</div>`).join('')}</div>`:''}</div>`).join('');
+  p.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => {
+    const t = SN[c.code[+b.dataset.cp].s];
+    try { navigator.clipboard.writeText(t).then(()=>{ b.textContent='copié ✓'; setTimeout(()=>b.textContent='copier',1200); }); } catch(e){}
+  });
+}
+
+/* ===================== entraînement ===================== */
+const norm = s => s.replace(/\s+/g,'');
+function renderTrain(c, p){
+  p.innerHTML = `<div class="sim-sub" style="margin-top:6px">Remplis les trous, puis le QCM. Tous les trous justes + 80 % au QCM = coup réussi.</div>
+    <div id="holes"></div><div class="sec-title">QCM</div><div id="qcm"></div><div id="verdict"></div>`;
+  const H = $('#holes');
+  c.holes.forEach((h, hi) => {
+    const parts = h.c.split(/⟪([^⟫]*)⟫/);
+    let html = '', k = 0;
+    parts.forEach((s, i) => {
+      if (i % 2 === 0) html += hl(s);
+      else { const first = s.split('|')[0]; html += `<input class="hole" data-k="${k++}" size="${Math.max(2, first.length)}" autocomplete="off" autocapitalize="off" spellcheck="false">`; }
+    });
+    const answers = parts.filter((_,i)=>i%2).map(s=>s.split('|'));
+    const box = document.createElement('div');
+    box.className = 'codeblk';
+    box.innerHTML = `<div class="hd"><span>Trou ${hi+1} · ${h.t}</span></div><pre class="c">${html}</pre>
+      <div style="padding:10px 14px 12px;border-top:1px solid var(--line)"><div class="row" style="margin:0"><button class="btn gold" data-a="check">Vérifier</button><button class="btn" data-a="show">Solution</button></div><div class="msg"></div></div>`;
+    H.appendChild(box);
+    const ins = [...box.querySelectorAll('input.hole')];
+    const msg = box.querySelector('.msg');
+    box.querySelector('[data-a=check]').onclick = () => {
+      let ok = 0;
+      ins.forEach((inp, j) => {
+        const good = answers[j].some(a => norm(a) === norm(inp.value));
+        inp.classList.toggle('ok', good); inp.classList.toggle('ko', !good); if (good) ok++;
+      });
+      const all = ok === ins.length;
+      msg.className = 'msg ' + (all?'ok':'ko');
+      msg.textContent = all ? 'Code accepté. Le coffre bouge.' : `${ok}/${ins.length} justes. Réessaie.`;
+      ST.holes[c.id+hi] = all; save(); checkDone(c);
+    };
+    box.querySelector('[data-a=show]').onclick = () => {
+      ins.forEach((inp,j) => { inp.value = answers[j][0]; inp.classList.remove('ko'); });
+      msg.className = 'msg'; msg.textContent = 'Solution affichée. Recopie-la de tête pour valider.';
+      ST.holes[c.id+hi] = false; save();
+    };
+  });
+  quiz($('#qcm'), c.qcm, (score, tot) => { ST.quiz[c.id] = Math.max(ST.quiz[c.id]||0, score/tot); save(); checkDone(c); });
+}
+function checkDone(c){
+  const holesOk = c.holes.every((_,i) => ST.holes[c.id+i]);
+  const qOk = (ST.quiz[c.id]||0) >= .8;
+  const v = $('#verdict'); if (!v) return;
+  if (holesOk && qOk && !ST.done[c.id]) { ST.done[c.id] = true; save(); }
+  v.innerHTML = ST.done[c.id]
+    ? `<div class="box" style="border-color:var(--green)"><h4 style="color:var(--green)">✓ Coup réussi</h4><div class="small">Butin : ${nbDone()}/${COUPS.length}. <a href="#">Retour au plan</a></div></div>`
+    : `<div class="small" style="margin-top:12px">Trous : ${c.holes.filter((_,i)=>ST.holes[c.id+i]).length}/${c.holes.length} · Meilleur QCM : ${Math.round(100*(ST.quiz[c.id]||0))} %</div>`;
+}
+
+/* QCM générique */
+function quiz(root, qs, onEnd){
+  let score = 0, answered = 0;
+  const order = shuffle(qs);
+  root.innerHTML = '';
+  order.forEach((q, qi) => {
+    const map = shuffle(q.o.map((t,i)=>i));
+    const d = document.createElement('div');
+    d.className = 'q';
+    d.innerHTML = `<div class="qn">QUESTION ${qi+1}/${order.length}</div><div class="qq">${q.q}</div>
+      <div class="opts">${map.map(i=>`<button class="opt" data-i="${i}">${esc(q.o[i]).replace(/&lt;(\/?)code&gt;/g,'<$1code>')}</button>`).join('')}</div>`;
+    root.appendChild(d);
+    d.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (d.dataset.done) return; d.dataset.done = 1; answered++;
+      const i = +b.dataset.i;
+      if (i === q.a) score++;
+      d.querySelectorAll('.opt').forEach(x => { if (+x.dataset.i === q.a) x.classList.add('good'); else if (x === b) x.classList.add('bad'); });
+      d.insertAdjacentHTML('beforeend', `<div class="ex">${i===q.a?'✓ ':'✗ '}${q.x}</div>`);
+      if (answered === order.length) {
+        const r = document.createElement('div');
+        r.className = 'box';
+        r.innerHTML = `<div class="score">${score} / ${order.length}</div><div class="row"><button class="btn gold">Recommencer le QCM</button></div>`;
+        r.querySelector('button').onclick = () => quiz(root, qs, onEnd);
+        root.appendChild(r);
+        onEnd(score, order.length);
+      }
+    });
+  });
+}
+
+/* ===================== le grand coup ===================== */
+function finalView(){
+  clearTimers();
+  const pool = [];
+  COUPS.forEach(c => c.qcm.forEach(q => pool.push(Object.assign({from:c.name}, q))));
+  const qs = shuffle(pool).slice(0, 15);
+  let i = 0, score = 0;
+  $('#app').innerHTML = `<div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">🏦 Le grand coup</div></div>
+    <div class="final-hd"><span id="fs">Butin : 0</span><span>Record : ${ST.best}</span></div>
+    <div class="streak" id="fstreak">${qs.map(()=>'<i></i>').join('')}</div><div id="fq"></div>`;
+  $('#back').onclick = () => location.hash = '';
+  const show = () => {
+    const q = qs[i], map = shuffle(q.o.map((t,k)=>k));
+    $('#fq').innerHTML = `<div class="q"><div class="qn">${i+1}/${qs.length} · ${q.from.toUpperCase()}</div><div class="qq">${q.q}</div>
+      <div class="opts">${map.map(k=>`<button class="opt" data-i="${k}">${esc(q.o[k])}</button>`).join('')}</div></div>`;
+    $('#fq').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (+b.dataset.i === q.a) {
+        score++; $('#fstreak').children[i].classList.add('on'); $('#fs').textContent = 'Butin : '+score;
+        i++;
+        if (i === qs.length) end(true); else show();
+      } else end(false, q, b.dataset.i);
+    });
+  };
+  const end = (win, q, wrong) => {
+    if (score > ST.best) { ST.best = score; save(); }
+    const o = document.createElement('div');
+    o.className = 'overlay' + (win?' win':'');
+    o.innerHTML = win
+      ? `<div class="in"><h2>COFFRE VIDÉ</h2><p>15/15. Tu es prêt pour l'exam.</p><div class="row" style="justify-content:center"><button class="btn gold" id="ag">Rejouer</button><button class="btn" id="pl">Plan</button></div></div>`
+      : `<div class="in"><div class="siren"></div><h2>ALARME</h2><p>Butin : <b>${score}</b> · Record : ${ST.best}</p>
+         <div class="q" style="text-align:left"><div class="qq">${q.q}</div><div class="small">Tu as répondu : ${esc(q.o[wrong])}</div>
+         <div class="ex">Bonne réponse : <b>${esc(q.o[q.a])}</b><br>${q.x}</div></div>
+         <div class="row" style="justify-content:center"><button class="btn red" id="ag">Retenter</button><button class="btn" id="pl">Plan</button></div></div>`;
+    document.body.appendChild(o);
+    $('#ag').onclick = () => { o.remove(); finalView(); };
+    $('#pl').onclick = () => { o.remove(); location.hash = ''; };
+  };
+  show();
+  window.scrollTo(0,0);
+}
+
+/* ===================== simulateurs ===================== */
+const SIMS = {};
+
+/* --- 1. le piège du &i --- */
+SIMS.threadArg = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">Le piège du <code>&i</code></div>
+    <p class="sim-sub">5 braqueurs sont lancés dans une boucle. Chacun lit son numéro un peu plus tard, quand le scheduler le réveille.</p>
+    <div class="row"><button class="btn on" data-m="bad">Passer &amp;i</button><button class="btn" data-m="good">Passer &amp;ids[i]</button></div>
+    <pre class="c" id="tcode" style="background:#0d1017;border-radius:10px;margin-top:10px"></pre>
+    <div class="row"><button class="btn gold" id="go">Lancer</button></div>
+    <div class="lanes" id="lanes"></div><div class="msg" id="tm"></div></div>
+    <div class="box"><div class="sim-h">Join ou detach ?</div>
+    <p class="sim-sub">Regarde quand <code>main</code> reprend la main.</p>
+    <div class="row"><button class="btn" data-j="join">create all + join all</button><button class="btn" data-j="seq">create + join dans la même boucle</button><button class="btn" data-j="det">detach + return 0</button></div>
+    <div class="log" id="jl"></div></div>`;
+  let mode = 'bad';
+  const code = () => $('#tcode').innerHTML = hl(mode==='bad'
+    ? 'for (int i = 0; i < 5; i++)\n    pthread_create(&th[i], NULL, worker, &i);  /* bug */'
+    : 'for (int i = 0; i < 5; i++)\n{\n    ids[i] = i;\n    pthread_create(&th[i], NULL, worker, &ids[i]);\n}');
+  code();
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; p.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); code(); });
+  $('#go').onclick = () => {
+    clearTimers();
+    const L = $('#lanes'); L.innerHTML = ''; $('#tm').textContent = '';
+    const reads = [0,1,2,3,4].map(k => k + 1 + rnd(4));
+    const seen = [];
+    for (let k=0;k<5;k++) L.insertAdjacentHTML('beforeend', `<div class="lane" id="ln${k}"><span class="who">T${k}</span><span class="chips"><span class="chip">créé (i = ${k})</span></span></div>`);
+    let step = 0;
+    timers.push(setInterval(() => {
+      step++;
+      reads.forEach((r,k) => {
+        if (r === step) {
+          const val = mode==='bad' ? Math.min(r,5) : k;
+          seen.push(val);
+          const bad = mode==='bad' && val !== k;
+          $('#ln'+k+' .chips').insertAdjacentHTML('beforeend', `<span class="chip ${bad?'r':'g'}">lit *arg = ${val}${val===5?' (hors boucle !)':''}</span>`);
+          $('#ln'+k).classList.add('act');
+        }
+      });
+      if (step > Math.max(...reads)) {
+        clearTimers();
+        const dup = new Set(seen).size !== seen.length || seen.includes(5);
+        $('#tm').className = 'msg ' + (dup?'ko':'ok');
+        $('#tm').textContent = dup ? `Numéros lus : ${seen.join(', ')}. Doublons ou 5 : i avait déjà bougé.` : 'Chaque thread a lu SON numéro. Propre.';
+      }
+    }, 450));
+  };
+  const J = $('#jl');
+  const runJ = lines => { clearTimers(); J.innerHTML=''; lines.forEach((l,k)=>timers.push(setTimeout(()=>{J.insertAdjacentHTML('beforeend',`<div class="${l[0]}">${l.slice(1)}</div>`);J.scrollTop=1e9;},k*330))); };
+  p.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+    const m = b.dataset.j;
+    if (m==='join') runJ(['bcreate T0','bcreate T1','bcreate T2','g  T0, T1, T2 tournent EN MÊME TEMPS','yjoin T0 … ok','yjoin T1 … ok','yjoin T2 … ok','gmain : "All pirates have been checked!" (toujours en dernier)']);
+    if (m==='seq') runJ(['bcreate T0','yjoin T0 … (main attend)','bcreate T1','yjoin T1 … (main attend)','bcreate T2','yjoin T2 … (main attend)','eAucun parallélisme : 3 fois plus lent.']);
+    if (m==='det') runJ(['bcreate T0 + detach','bcreate T1 + detach','bcreate T2 + detach','emain : return 0  → exit() → les 3 threads sont tués','e  certains messages ne s\'affichent jamais','gSolution : pthread_exit(NULL) à la fin de main']);
+  });
+};
+
+/* --- 2. race condition --- */
+SIMS.race = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">Le coffre partagé</div>
+    <p class="sim-sub">3 braqueurs ajoutent chacun 5 lingots, un par un. Chaque <code>coffre += 1</code> = lire, ajouter, écrire.</p>
+    <div class="row"><button class="btn on" data-m="0">Sans mutex</button><button class="btn" data-m="1">Avec mutex</button></div>
+    <div class="vault" style="margin-top:12px"><div><div class="small">COFFRE</div><div class="vault-n" id="vn">0</div></div><div class="small">attendu : <b id="ve">15</b><br><span id="vstat"></span></div></div>
+    <div class="lanes" id="rl"></div>
+    <div class="row"><button class="btn" id="st">Étape</button><button class="btn gold" id="au">Auto</button><button class="btn" id="rs">Reset</button></div>
+    <div class="log" id="rlog"></div></div>`;
+  let mx = false, S;
+  const init = () => {
+    clearTimers();
+    S = { coffre:0, lock:null, done:false, th:[0,1,2].map(k=>({n:'B'+(k+1), reg:null, ph:0, left:5})) };
+    $('#rlog').innerHTML = ''; $('#au').textContent = 'Auto'; draw();
+  };
+  const log = (c,t) => { const L=$('#rlog'); L.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); L.scrollTop=1e9; };
+  const PH = ['lire','ajouter','écrire'];
+  const draw = (act) => {
+    $('#vn').textContent = S.coffre;
+    $('#rl').innerHTML = S.th.map((t,k)=>`<div class="lane ${act===k?'act':''} ${mx&&S.lock!==null&&S.lock!==k&&t.left?'blk':''}">
+      <span class="who">${t.n}</span><span class="chips"><span class="chip">registre : ${t.reg===null?'—':t.reg}</span>
+      <span class="chip ${t.left?'y':'g'}">${t.left?'prochain : '+PH[t.ph]:'fini'}</span><span class="chip">reste ${t.left}</span>
+      ${mx&&S.lock===k?'<span class="chip b">🔒 tient le mutex</span>':''}</span></div>`).join('');
+  };
+  const step = () => {
+    if (S.done) return;
+    const alive = S.th.map((t,k)=>k).filter(k=>S.th[k].left);
+    if (!alive.length) {
+      S.done = true; clearTimers(); $('#au').textContent='Auto';
+      const lost = 15 - S.coffre;
+      log(lost?'e':'g', lost ? `FIN : coffre = ${S.coffre}. ${lost} lingot(s) perdu(s) !` : 'FIN : coffre = 15. Rien de perdu.');
+      $('#vstat').innerHTML = lost?'<span style="color:var(--red)">lingots perdus</span>':'<span style="color:var(--green)">parfait</span>';
+      return;
+    }
+    const k = alive[rnd(alive.length)], t = S.th[k];
+    if (mx && t.ph === 0) {
+      if (S.lock === null) { S.lock = k; log('b', `${t.n} : pthread_mutex_lock → ok`); draw(k); return; }
+      if (S.lock !== k) { log('', `${t.n} : pthread_mutex_lock → bloqué (${S.th[S.lock].n} le tient)`); draw(k); return; }
+    }
+    if (t.ph === 0) { t.reg = S.coffre; log('', `${t.n} : lit coffre = ${t.reg}`); }
+    else if (t.ph === 1) { t.reg++; log('', `${t.n} : registre + 1 = ${t.reg}`); }
+    else {
+      const ov = S.coffre !== t.reg - 1;
+      S.coffre = t.reg; t.left--;
+      log(ov?'e':'y', `${t.n} : écrit coffre = ${t.reg}${ov?'  ← écrase le travail d\'un autre !':''}`);
+      if (mx) { S.lock = null; log('b', `${t.n} : pthread_mutex_unlock`); }
+    }
+    t.ph = (t.ph + 1) % 3;
+    draw(k);
+  };
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mx = b.dataset.m==='1'; p.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); init(); });
+  $('#st').onclick = step;
+  $('#rs').onclick = init;
+  $('#au').onclick = () => { if (timers.length) { clearTimers(); $('#au').textContent='Auto'; } else { timers.push(setInterval(step, 260)); $('#au').textContent='Pause'; } };
+  init();
+};
+
+/* --- 3. couloir (cond var) + rwlock --- */
+SIMS.corridor = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">Le couloir : 2 perceurs max</div>
+    <p class="sim-sub">Compare <code>while</code> et <code>if</code> autour de <code>pthread_cond_wait</code>. Avec <code>if</code>, un perceur réveillé peut entrer alors qu'un autre lui a piqué la place.</p>
+    <div class="row"><button class="btn on" data-m="while">while (correct)</button><button class="btn" data-m="if">if (bug)</button></div>
+    <div class="zone"><div class="zl">DANS LE COULOIR · working = <b id="wk">0</b></div><div class="slots" id="slots"></div></div>
+    <div class="zone"><div class="zl">EN ATTENTE (cond_wait, mutex relâché)</div><div class="chips" id="wait"></div></div>
+    <div class="zone"><div class="zl">DEHORS / FINI</div><div class="chips" id="out"></div></div>
+    <div class="row"><button class="btn" id="st">Étape</button><button class="btn gold" id="au">Auto</button><button class="btn" id="rs">Reset</button></div>
+    <div class="log" id="clog"></div></div>
+    <div class="box"><div class="sim-h">Read-write lock de Raynal</div>
+    <p class="sim-sub">Fais entrer et sortir des lecteurs et des écrivains. Regarde qui tient le mutex <code>write</code>.</p>
+    <div class="row"><button class="btn" data-r="ri">+ Lecteur</button><button class="btn" data-r="ro">− Lecteur</button><button class="btn" data-r="wi">+ Écrivain</button><button class="btn" data-r="wo">− Écrivain</button><button class="btn" data-r="rs">Reset</button></div>
+    <div class="zone"><div class="zl">ÉTAT</div><div class="chips" id="rws"></div></div>
+    <div class="zone"><div class="zl">DANS LA SALLE</div><div class="chips" id="rwin"></div></div>
+    <div class="zone"><div class="zl">BLOQUÉS</div><div class="chips" id="rwq"></div></div>
+    <div class="log" id="rwlog"></div></div>`;
+  /* --- couloir --- */
+  let mode = 'while', C;
+  const clog = (c,t) => { const L=$('#clog'); L.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); L.scrollTop=1e9; };
+  const cinit = () => {
+    clearTimers(); $('#au').textContent='Auto'; $('#clog').innerHTML='';
+    C = { working:0, alarm:false, P:[1,2,3,4,5,6].map(i=>({n:'P'+i, st:'dehors', t:0})) };
+    cdraw();
+  };
+  const cdraw = () => {
+    $('#wk').textContent = C.working;
+    const inside = C.P.filter(x=>x.st==='dedans');
+    const n = Math.max(2, inside.length);
+    $('#slots').innerHTML = Array.from({length:n},(_,i)=>`<div class="slot ${inside[i]?(i>=2?'over':'full'):''}">${inside[i]?inside[i].n+' ⏳'+inside[i].t:'libre'}</div>`).join('');
+    $('#wait').innerHTML = C.P.filter(x=>x.st==='attend'||x.st==='réveillé').map(x=>`<span class="chip ${x.st==='réveillé'?'y':''}">${x.n}${x.st==='réveillé'?' (réveillé)':''}</span>`).join('') || '<span class="small">personne</span>';
+    $('#out').innerHTML = C.P.filter(x=>x.st==='dehors'||x.st==='fini').map(x=>`<span class="chip ${x.st==='fini'?'g':''}">${x.n}${x.st==='fini'?' ✓':''}</span>`).join('');
+  };
+  const tryEnter = (x, woke) => {
+    if (woke) clog('', `${x.n} : se réveille, reprend le mutex`);
+    else clog('', `${x.n} : lock(mutex)`);
+    if (C.working >= 2 && (mode==='while' || !woke)) {
+      x.st = 'attend';
+      clog('b', `${x.n} : ${mode} (working >= 2) → cond_wait (lâche le mutex)`);
+      return;
+    }
+    if (C.working >= 2) clog('e', `${x.n} : "if" déjà passé, il ne revérifie PAS → il entre !`);
+    x.st = 'dedans'; x.t = 2 + rnd(2); C.working++;
+    clog(C.working>2?'e':'y', `${x.n} : working++ → ${C.working}, unlock, sleep(1)`);
+    if (C.working > 2 && !C.alarm) { C.alarm = true; clog('e','🚨 ALARME : 3 perceurs dans le couloir !'); const z=$('#slots').parentNode; z.classList.remove('alarm'); void z.offsetWidth; z.classList.add('alarm'); }
+  };
+  const cstep = () => {
+    // 1. ceux qui travaillent avancent, et sortent
+    C.P.filter(x=>x.st==='dedans').forEach(x => {
+      x.t--;
+      if (x.t <= 0) {
+        x.st = 'fini'; C.working--;
+        const w = C.P.find(y=>y.st==='attend');
+        clog('g', `${x.n} : lock, started = 1, working-- → ${C.working}, cond_signal${w?' → réveille '+w.n:''}, unlock`);
+        if (w) w.st = 'réveillé';
+      }
+    });
+    // 2. acteurs : réveillés + un nouveau, ordre aléatoire
+    const actors = C.P.filter(x=>x.st==='réveillé');
+    const outs = C.P.filter(x=>x.st==='dehors');
+    if (outs.length) actors.push(outs[rnd(outs.length)]);
+    shuffle(actors).forEach(x => tryEnter(x, x.st==='réveillé'));
+    cdraw();
+    if (C.P.every(x=>x.st==='fini')) { clearTimers(); $('#au').textContent='Auto'; clog(C.alarm?'e':'g', C.alarm?'FIN : la limite a été dépassée. Le if ne suffit pas.':'FIN : jamais plus de 2. Le while protège.'); }
+  };
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode=b.dataset.m; p.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); cinit(); });
+  $('#st').onclick = cstep; $('#rs').onclick = cinit;
+  $('#au').onclick = () => { if (timers.length) { clearTimers(); $('#au').textContent='Auto'; } else { timers.push(setInterval(cstep, 700)); $('#au').textContent='Pause'; } };
+  cinit();
+
+  /* --- rwlock --- */
+  let R;
+  const rlog = (c,t) => { const L=$('#rwlog'); L.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); L.scrollTop=1e9; };
+  const rinit = () => { R = { nb:0, write:null, internal:null, readers:[], writer:null, wq:[], iq:[], cR:0, cW:0 }; $('#rwlog').innerHTML=''; rdraw(); };
+  const rdraw = () => {
+    $('#rws').innerHTML = `<span class="chip y">read_nb = ${R.nb}</span><span class="chip ${R.write?'r':'g'}">write : ${R.write||'libre'}</span><span class="chip ${R.internal?'r':'g'}">internal : ${R.internal||'libre'}</span>`;
+    $('#rwin').innerHTML = R.readers.map(r=>`<span class="chip b">📖 ${r}</span>`).join('') + (R.writer?`<span class="chip r">✍️ ${R.writer}</span>`:'') || '<span class="small">vide</span>';
+    $('#rwq').innerHTML = [...R.wq.map(w=>`<span class="chip">${w.n} attend write${w.r?' (tient internal !)':''}</span>`), ...R.iq.map(n=>`<span class="chip">${n} attend internal</span>`)].join('') || '<span class="small">personne</span>';
+  };
+  const giveWrite = () => {
+    R.write = null;
+    const w = R.wq.shift();
+    if (!w) return;
+    if (w.r) {
+      R.write = 'lecteurs'; R.nb++; R.readers.push(w.n); R.internal = null;
+      rlog('g', `${w.n} : obtient write, read_nb++ → ${R.nb}, unlock(internal)`);
+      while (R.iq.length) { const n = R.iq.shift(); R.nb++; R.readers.push(n); rlog('g', `${n} : lock(internal), read_nb > 0 donc pas besoin de write, read_nb++ → ${R.nb}, unlock(internal)`); }
+    } else { R.write = w.n; R.writer = w.n; rlog('g', `${w.n} : obtient write → écrit`); }
+  };
+  const ract = a => {
+    if (a==='rs') return rinit();
+    if (a==='ri') {
+      const n = 'L'+(++R.cR);
+      if (R.internal) { R.iq.push(n); rlog('', `${n} : lock(internal) → bloqué (${R.internal} le tient)`); }
+      else if (R.nb === 0) {
+        rlog('', `${n} : lock(internal), read_nb == 0 → lock(write)`);
+        if (R.write) { R.internal = n; R.wq.push({n, r:true}); rlog('e', `${n} : write est pris par ${R.write} → bloqué EN TENANT internal`); }
+        else { R.write = 'lecteurs'; R.nb++; R.readers.push(n); rlog('y', `${n} : write pris pour les lecteurs, read_nb++ → ${R.nb}, unlock(internal)`); }
+      } else { R.nb++; R.readers.push(n); rlog('y', `${n} : lock(internal), read_nb != 0, read_nb++ → ${R.nb}, unlock(internal)`); }
+    }
+    if (a==='ro') {
+      if (!R.readers.length) return rlog('', 'Aucun lecteur dans la salle.');
+      const n = R.readers.shift(); R.nb--;
+      rlog('y', `${n} : lock(internal), read_nb-- → ${R.nb}`);
+      if (R.nb === 0) { rlog('b', `${n} : dernier lecteur → unlock(write)`); giveWrite(); }
+      rlog('', `${n} : unlock(internal)`);
+    }
+    if (a==='wi') {
+      const n = 'É'+(++R.cW);
+      if (R.write) { R.wq.push({n, r:false}); rlog('', `${n} : lock(write) → bloqué (${R.write})`); }
+      else { R.write = n; R.writer = n; rlog('y', `${n} : lock(write) → écrit seul`); }
+    }
+    if (a==='wo') {
+      if (!R.writer) return rlog('', 'Aucun écrivain dans la salle.');
+      const n = R.writer; R.writer = null; rlog('b', `${n} : unlock(write)`); giveWrite();
+    }
+    rdraw();
+  };
+  p.querySelectorAll('[data-r]').forEach(b => b.onclick = () => ract(b.dataset.r));
+  rinit();
+};
+
+/* --- 4. bits --- */
+SIMS.bits = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">Craque le code</div>
+    <p class="sim-sub">Calcule le résultat sur 8 bits (<code>uint8_t</code>), puis tape sur les bits pour l'écrire. 5 bonnes réponses d'affilée et le coffre s'ouvre.</p>
+    <div class="streak" id="sk"></div>
+    <div class="chal" id="ch"></div>
+    <div class="bitlbl"><span>ta réponse</span><span id="ans"></span></div>
+    <div class="bits bitrow" id="ab"></div>
+    <div class="row"><button class="btn gold" id="ok">Valider</button><button class="btn" id="sk2">Passer</button></div><div class="msg" id="bm"></div></div>
+    <div class="box"><div class="sim-h">Où est le bit i dans un bitset ?</div>
+    <p class="sim-sub">Octet <code>i >> 3</code>, position <code>i & 7</code>.</p>
+    <div class="row"><span class="mono">i =</span><input class="txt" type="range" min="0" max="23" value="13" id="bi" style="width:180px"><b class="mono" id="biv" style="color:var(--gold)">13</b></div>
+    <div id="bsv"></div></div>`;
+  let streak = 0, cur, ans = 0;
+  const b8 = v => (v & 255).toString(2).padStart(8,'0');
+  const bitsHtml = (v, click, hlBit) => Array.from({length:8},(_,j)=>{ const i=7-j, on=(v>>i)&1; return `<button class="bit ${on?'one':''} ${hlBit===i?'hl':''}" ${click?`data-b="${i}"`:''}>${on}<small>${i}</small></button>`; }).join('');
+  const gen = () => {
+    const x = rnd(256), k = 1 + rnd(6), m = rnd(256);
+    const ops = [
+      [`x | (1u << ${k})`, x | (1<<k)],
+      [`x & ~(1u << ${k})`, x & ~(1<<k)],
+      [`x ^ (1u << ${k})`, x ^ (1<<k)],
+      [`x >> ${k % 4 + 1}`, x >> (k % 4 + 1)],
+      [`x << ${k % 4 + 1}`, (x << (k % 4 + 1)) & 255],
+      [`x & 0x${m.toString(16).toUpperCase()}`, x & m],
+      [`x | 0x${m.toString(16).toUpperCase()}`, x | m],
+      [`x ^ 0x${m.toString(16).toUpperCase()}`, x ^ m],
+      [`~x`, (~x) & 255],
+      [`x & (x - 1)`, x & (x - 1) & 255],
+      [`x & 0x0F`, x & 15],
+      [`(x >> 4) | (x << 4)`, ((x >> 4) | (x << 4)) & 255]
+    ];
+    const [e, r] = ops[rnd(ops.length)];
+    cur = { x, e, r }; ans = 0;
+    $('#ch').innerHTML = `x = <b>${b8(x)}</b> <span class="small">(${x})</span><br>calcule <b>${esc(e)}</b>`;
+    $('#bm').textContent = '';
+    draw();
+  };
+  const draw = () => {
+    $('#sk').innerHTML = Array.from({length:5},(_,i)=>`<i class="${i<streak?'on':''}"></i>`).join('');
+    $('#ab').innerHTML = bitsHtml(ans, true);
+    $('#ans').textContent = `${b8(ans)} = ${ans} = 0x${ans.toString(16).toUpperCase().padStart(2,'0')}`;
+    $('#ab').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { ans ^= 1 << +b.dataset.b; draw(); });
+  };
+  $('#ok').onclick = () => {
+    if (ans === cur.r) {
+      streak++;
+      if (streak >= 5) { $('#bm').className='msg ok'; $('#bm').textContent='🔓 COFFRE OUVERT ! 5 sur 5. Nouvelle série…'; streak = 0; draw(); timers.push(setTimeout(gen, 1600)); return; }
+      $('#bm').className='msg ok'; $('#bm').textContent='✓ Juste.'; timers.push(setTimeout(gen, 700));
+    } else {
+      streak = 0;
+      $('#bm').className='msg ko'; $('#bm').textContent=`✗ C'était ${b8(cur.r)} (${cur.r}). Série remise à zéro.`;
+      draw(); timers.push(setTimeout(gen, 2200));
+    }
+  };
+  $('#sk2').onclick = () => { streak = 0; gen(); };
+  gen();
+  const bs = () => {
+    const i = +$('#bi').value; $('#biv').textContent = i;
+    const byte = i >> 3, bit = i & 7;
+    $('#bsv').innerHTML = [0,1,2].map(B => `<div class="bitlbl"><span style="${B===byte?'color:var(--gold)':''}">data[${B}]${B===byte?' ← i >> 3 = '+byte:''}</span><span>${B===byte?'bit '+bit+' = i & 7':''}</span></div><div class="bits bitrow">${bitsHtml(B===byte?1<<bit:0,false,B===byte?bit:-1)}</div>`).join('');
+  };
+  $('#bi').oninput = bs; bs();
+};
+
+/* --- 5. listes --- */
+SIMS.list = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">Le convoi</div>
+    <p class="sim-sub">Chaque opération montre le parcours de <code>pp</code>, le pointeur de pointeur.</p>
+    <div class="row"><span class="mono">valeur</span><input class="txt" id="lv" type="number" value="4" inputmode="numeric"></div>
+    <div class="row"><button class="btn" data-o="pf">push_front</button><button class="btn" data-o="pb">push_back</button><button class="btn" data-o="is">insert_sorted</button><button class="btn" data-o="rm">remove_value</button><button class="btn" data-o="rv">reverse</button><button class="btn red" data-o="fr">list_free</button></div>
+    <div class="ll" id="ll"></div>
+    <div class="log" id="llog"></div></div>`;
+  let L = [2,5,8], busy = false, uid = 0;
+  let ids = L.map(()=>++uid);
+  const log = (c,t) => { const g=$('#llog'); g.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); g.scrollTop=1e9; };
+  const draw = (hlI=-1, cls='hl') => {
+    $('#ll').innerHTML = `<span class="headp">head →</span>` + L.map((v,i)=>`<span class="node ${i===hlI?cls:''}"><span class="v">${v}</span><span class="p">next</span></span><span class="arrow">→</span>`).join('') + `<span class="nullp">NULL</span>`;
+  };
+  const walk = (stopAt, cb) => {
+    busy = true; let i = 0;
+    const tick = () => {
+      if (i >= stopAt) { busy = false; cb(); return; }
+      draw(i); log('', `pp = &${i===0?'head':'n'+i+'->next'} → maillon ${L[i]}`); i++;
+      timers.push(setTimeout(tick, 380));
+    };
+    log('b', 'pp = &head'); tick();
+  };
+  const ops = {
+    pf: v => { L.unshift(v); log('g', `malloc, n->next = *head, *head = n → ${v} en tête (O(1))`); draw(0,'new'); },
+    pb: v => walk(L.length, () => { L.push(v); log('g', `pp arrivé sur le NULL final → push_front(pp, ${v})`); draw(L.length-1,'new'); }),
+    is: v => { let k = 0; while (k < L.length && L[k] < v) k++; walk(k, () => { L.splice(k,0,v); log('g', `*pp == NULL ou (*pp)->data >= ${v} → insertion ici`); draw(k,'new'); }); },
+    rm: v => { let k = L.indexOf(v); if (k < 0) { walk(L.length, () => { log('e', `${v} absent : *pp == NULL, return 0`); draw(); }); return; }
+      walk(k, () => { draw(k,'dead'); log('e', `trouvé : dead = *pp ; *pp = dead->next ; free(dead)`); busy = true; timers.push(setTimeout(()=>{ L.splice(k,1); busy=false; draw(); }, 600)); }); },
+    rv: () => { log('y','prev = NULL, cur = head ; à chaque tour : next = cur->next, cur->next = prev, prev = cur, cur = next'); L.reverse(); draw(0,'new'); log('g','*head = prev'); },
+    fr: () => { busy = true; let i = 0; const t = () => { if (!L.length) { busy=false; draw(); log('g','liste vide : head = NULL'); return; } draw(0,'dead'); log('', `next = l->next ; free(l) (maillon ${L[0]}) ; l = next`); timers.push(setTimeout(()=>{ L.shift(); t(); }, 380)); }; t(); }
+  };
+  p.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (busy) return; const v = parseInt($('#lv').value,10) || 0; ops[b.dataset.o](v); });
+  draw();
+};
+
+/* --- 6. BFS --- */
+SIMS.bfs = p => {
+  const names = ['Banque','Ruelle','Métro','Pont','Port','Parking','Planque'];
+  const pos = [[60,60],[190,40],[110,160],[260,130],[200,240],[330,230],[360,70]];
+  const arcs = [[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,5],[3,6],[5,6],[1,0],[6,0]];
+  const adj = names.map(()=>[]);
+  arcs.forEach(([a,b]) => adj[a].unshift(b));   // insertion en tête
+  p.innerHTML = `<div class="box"><div class="sim-h">Le plan de fuite</div>
+    <p class="sim-sub">Tape un lieu de départ, puis avance le BFS. Les arcs ont été ajoutés en tête : regarde l'ordre des listes.</p>
+    <svg viewBox="0 0 420 290" id="gsv" style="width:100%;max-width:520px;display:block;margin:auto"></svg>
+    <div class="zone"><div class="zl">FILE (défile à gauche)</div><div class="chips" id="gq"></div></div>
+    <div class="zone"><div class="zl">SORTIE</div><div class="chips" id="go"></div></div>
+    <div class="row"><button class="btn gold" id="gs">Étape</button><button class="btn" id="ga">Tout</button><button class="btn" id="gr">Reset</button><button class="btn" id="gm">Vue matrice binaire</button></div>
+    <div class="adj" id="gadj"></div>
+    <div class="log" id="glog"></div></div>`;
+  let start = 0, Q, seen, out, curN, curE, mat = false;
+  const log = (c,t) => { const g=$('#glog'); g.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); g.scrollTop=1e9; };
+  const reset = () => { clearTimers(); Q=[start]; seen=new Set([start]); out=[]; curN=-1; curE=null; $('#glog').innerHTML=''; log('b',`enfile ${start} (${names[start]}), seen[${start}] = 1`); draw(); };
+  const draw = () => {
+    const S = $('#gsv');
+    let h = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="#5c6680"/></marker>
+      <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="#f4c542"/></marker></defs>`;
+    arcs.forEach(([a,b]) => {
+      const [x1,y1]=pos[a],[x2,y2]=pos[b], dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      const off = arcs.some(([c,d])=>c===b&&d===a) ? 6 : 0;
+      const nx=-uy*off, ny=ux*off, on = curE && curE[0]===a && curE[1]===b;
+      h += `<line x1="${x1+ux*22+nx}" y1="${y1+uy*22+ny}" x2="${x2-ux*24+nx}" y2="${y2-uy*24+ny}" stroke="${on?'#f4c542':'#3a4358'}" stroke-width="${on?3:2}" marker-end="url(#${on?'ar2':'ar'})"/>`;
+    });
+    pos.forEach(([x,y],i) => {
+      const st = i===curN ? '#f4c542' : out.includes(i) ? '#39d98a' : seen.has(i) ? '#5ab0ff' : '#283043';
+      h += `<g data-n="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="20" fill="#141821" stroke="${st}" stroke-width="3"/>
+        <text x="${x}" y="${y+5}" text-anchor="middle" fill="#eef1f7" font-size="15" font-weight="700">${i}</text>
+        <text x="${x}" y="${y+36}" text-anchor="middle" fill="#8d95aa" font-size="10">${names[i]}</text></g>`;
+    });
+    S.innerHTML = h;
+    S.querySelectorAll('[data-n]').forEach(g => g.onclick = () => { start = +g.dataset.n; reset(); });
+    $('#gq').innerHTML = Q.map(n=>`<span class="chip b">${n}</span>`).join('') || '<span class="small">vide</span>';
+    $('#go').innerHTML = out.map(n=>`<span class="chip g">${n}</span>`).join('');
+    $('#gadj').innerHTML = mat
+      ? adj.map((l,i)=>{ let v=0; l.forEach(b=>v|=1<<b); return `<div>matrix[${i}] = ${v.toString(2).padStart(7,'0')} <span class="small">(${v})</span></div>`; }).join('') + '<div class="small">bit b (en partant de la droite) = arc i → b</div>'
+      : adj.map((l,i)=>`<div>adjacent[${i}] = ${l.map(b=>`<span style="color:${curN===i?'var(--gold)':'inherit'}">${b}</span>`).join(' → ')}${l.length?' → ':''}NULL</div>`).join('');
+  };
+  let pending = [];
+  const step = () => {
+    if (pending.length) {
+      const b = pending.shift(); curE = [curN, b];
+      if (seen.has(b)) log('', `  voisin ${b} : déjà vu, on saute`);
+      else { seen.add(b); Q.push(b); log('y', `  voisin ${b} : pas vu → seen[${b}] = 1, enfile`); }
+      draw(); return;
+    }
+    if (!Q.length) { curN=-1; curE=null; draw(); log('g', `FIN. printf : "${out.join(' ')} \\n"`); clearTimers(); return true; }
+    curN = Q.shift(); out.push(curN); curE = null; pending = adj[curN].slice();
+    log('b', `défile ${curN} (${names[curN]}), printf("%zu ", ${curN})`);
+    draw();
+  };
+  $('#gs').onclick = step;
+  $('#ga').onclick = () => { clearTimers(); timers.push(setInterval(() => { if (step()) clearTimers(); }, 420)); };
+  $('#gr').onclick = reset;
+  $('#gm').onclick = () => { mat = !mat; $('#gm').textContent = mat ? 'Vue listes' : 'Vue matrice binaire'; draw(); };
+  reset();
+};
+
+/* --- 7. CSV + JSON --- */
+SIMS.csv = p => {
+  const ROUNDS = [
+    {l:['[','  {','    "id": 1,','    "lastname": "Rowling",','  }',']'], b:3, w:"Virgule après le dernier champ de l'objet."},
+    {l:['{','  "id": 4,','  lastname: "Asimov"','}'], b:2, w:'Clé sans guillemets.'},
+    {l:['{','  "title": "The "Hobbit"",','  "author_id": 3','}'], b:1, w:'Les guillemets internes doivent être échappés : \\"Hobbit\\".'},
+    {l:['{','  "id": 7,','  "available": True','}'], b:2, w:'true en minuscules.'},
+    {l:['[','  {"id": 1},','  {"id": 2}','  {"id": 3}',']'], b:2, w:'Il manque la virgule entre deux éléments.'},
+    {l:['{','  "books": [','    "Pyramids",',"    'Mort'",'  ]','}'], b:3, w:'Guillemets simples interdits en JSON.'},
+    {l:['{','  "id": "12",','  "count": 3','}'], b:-1, w:'Piège : "12" est une chaîne valide. Mais si le schéma veut un nombre, la moulinette refuse.'}
+  ];
+  p.innerHTML = `<div class="box"><div class="sim-h">parse_field pas à pas</div>
+    <p class="sim-sub">Le pointeur <code>p</code> avance jusqu'au délimiteur, sans le consommer.</p>
+    <div class="cells" id="cc"></div>
+    <div class="row"><span class="chip">builder : "<b id="cb"></b>"</span><span class="chip y" id="cr"></span></div>
+    <div class="row"><button class="btn gold" id="cs">Étape</button><button class="btn" id="cx">Reset</button></div>
+    <div class="log" id="clog" style="height:110px"></div></div>
+    <div class="box"><div class="sim-h">Trouve l'erreur dans le rapport</div>
+    <p class="sim-sub">Tape sur la ligne qui fait planter la moulinette.</p>
+    <div class="small mono" id="jr"></div>
+    <div class="jwrap" id="jw"></div>
+    <div class="row"><button class="btn" id="jn">Rapport suivant</button><button class="btn" id="jok" hidden>Aucune erreur de syntaxe</button></div><div class="msg" id="jm"></div></div>`;
+  const TXT = '7,Pratchett\n';
+  let i, field, b, fin;
+  const log = (c,t) => { const g=$('#clog'); g.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); g.scrollTop=1e9; };
+  const reset = () => { i = 0; field = 1; b = ''; fin = false; $('#clog').innerHTML=''; $('#cr').textContent = 'champ 1'; draw(); log('b','parse_field(&input) : p = *input, début de ligne'); };
+  const draw = () => {
+    $('#cc').innerHTML = [...TXT].map((ch,k)=>`<span class="cell ${k===i?'cur':''} ${k<i?'done':''} ${ch===','||ch==='\n'?'delim':''}">${ch==='\n'?'\\n':esc(ch)}</span>`).join('') + '<span class="cell done">\\0</span>';
+    $('#cb').textContent = b === null ? '(rendu)' : b;
+  };
+  const step = () => {
+    if (fin) return;
+    const ch = TXT[i];
+    if (b === null) {
+      if (ch === ',') { i++; field++; b = ''; $('#cr').textContent = 'champ ' + field; log('b', "l'appelant fait ++input pour sauter la ',' puis rappelle parse_field"); }
+      else { fin = true; log('y', 'fin de ligne : les 2 champs sont lus.'); }
+      draw(); return;
+    }
+    if (ch === ',' || ch === '\n') {
+      log('g', `p sur '${ch===','?',':'\\n'}' → stop. return "${b}" ; *input = p (SUR le délimiteur)`);
+      b = null; draw(); return;
+    }
+    b += ch; log('', `append('${ch}', b) ; p++`); i++; draw();
+  };
+  $('#cs').onclick = step; $('#cx').onclick = reset; reset();
+
+  let order = shuffle(ROUNDS), r = 0, locked = false;
+  const show = () => {
+    const R = order[r % order.length]; locked = false;
+    $('#jr').textContent = `rapport ${r % order.length + 1}/${order.length}`;
+    $('#jm').textContent = '';
+    $('#jok').hidden = false;
+    $('#jw').innerHTML = R.l.map((l,k)=>`<button class="jl" data-k="${k}">${esc(l)}</button>`).join('');
+    const judge = k => {
+      if (locked) return; locked = true;
+      const good = k === R.b;
+      if (R.b >= 0) $('#jw').children[R.b].classList.add('good');
+      if (!good && k >= 0) $('#jw').children[k].classList.add('bad');
+      $('#jm').className = 'msg ' + (good?'ok':'ko');
+      $('#jm').textContent = (good?'✓ ':'✗ ') + R.w;
+    };
+    $('#jw').querySelectorAll('.jl').forEach(x => x.onclick = () => judge(+x.dataset.k));
+    $('#jok').onclick = () => judge(-1);
+  };
+  $('#jn').onclick = () => { r++; show(); };
+  show();
+};
+
+/* --- secret : rewrite --- */
+SIMS.rewrite = p => {
+  p.innerHTML = `<div class="box"><div class="sim-h">write ne promet rien</div>
+    <p class="sim-sub">On veut envoyer 64 octets. Le système en prend ce qu'il veut à chaque appel.</p>
+    <div class="row"><button class="btn on" data-m="loop">avec la boucle rewrite</button><button class="btn" data-m="once">un seul write</button></div>
+    <div class="bar" style="height:22px;margin-top:14px"><i id="wb" style="width:0%"></i></div>
+    <div class="row"><span class="chip" id="wd">done = 0 / 64</span></div>
+    <div class="row"><button class="btn gold" id="wg">Envoyer</button></div>
+    <div class="log" id="wl"></div></div>`;
+  let mode = 'loop';
+  const log = (c,t) => { const g=$('#wl'); g.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`); g.scrollTop=1e9; };
+  p.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode=b.dataset.m; p.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); });
+  $('#wg').onclick = () => {
+    clearTimers(); $('#wl').innerHTML = '';
+    let done = 0; const N = 64;
+    const upd = () => { $('#wb').style.width = (100*done/N)+'%'; $('#wd').textContent = `done = ${done} / ${N}`; };
+    upd();
+    const t = () => {
+      if (done >= N) { log('g', 'done == count → return 64. Tout est parti.'); return; }
+      if (Math.random() < .15 && mode==='loop') { log('e', `write(fd, buf + ${done}, ${N-done}) = -1, errno = EINTR → continue`); timers.push(setTimeout(t, 450)); return; }
+      const w = Math.min(N-done, 5 + rnd(20));
+      log('y', `write(fd, buf + ${done}, ${N-done}) = ${w}`);
+      done += w; upd();
+      if (mode === 'once') { log(done<N?'e':'g', done<N?`Un seul write : ${N-done} octets jamais envoyés !`:'Coup de chance, tout est passé.'); return; }
+      timers.push(setTimeout(t, 450));
+    };
+    t();
+  };
+};
+
+/* ===================== routeur ===================== */
+function route(){
+  document.querySelectorAll('.overlay').forEach(o=>o.remove());
+  const [id, tab] = location.hash.slice(1).split('/');
+  if (id === 'final') return finalView();
+  const c = COUPS.find(x => x.id === id);
+  if (c) { coupView(c, tab); window.scrollTo(0,0); } else home();
+}
+window.addEventListener('hashchange', route);
+route();
+
+</script>
+</body>
+</html>
