@@ -1791,6 +1791,17 @@ printf("%d %d %d\\n", bitset_get(bs, 13), bitset_get(bs, 7), bitset_get(bs, 99))
 bitset_destroy(bs);`,
     out:`1 0 0`,
     warn:["Tu DOIS stocker un bit par élément : 20 bits = 3 octets, pas 20.","Le bit i est dans <code>data[i >> 3]</code>, à la position <code>i & 7</code>."] },
+  { step:null, file:'Fundamentals/bitwise/bitflags.c', title:'Les lucioles (pas de moulinette)',
+    lines:["La <code>struct firefly</code> utilise 6 <code>int</code> (24 octets) pour 6 booléens.","Les valeurs de <code>enum firefly_attrib</code> (<code>FLAG_BIG = 0</code>…) sont des POSITIONS de bits.","Lire : <code>(flags >> attrib) & 1</code>. Écrire : <code>flags |= 1u << attrib</code> ou <code>flags &= ~(1u << attrib)</code>.","Suis ton sujet pour savoir où ranger les flags."],
+    protos:`struct firefly *firefly_init(void);
+char firefly_get(struct firefly *firefly, enum firefly_attrib attrib);
+void firefly_set(struct firefly *firefly, enum firefly_attrib attrib, int value);` },
+  { step:null, file:'Fundamentals/bitwise/packing.c', title:'Compresser les relevés (pas de moulinette)',
+    lines:["<code>pack_record</code> : id (2 caractères = 16 bits) + type (4 bits) + priority (2 bits) + value (10 bits) = 32 bits pile.","On colle avec <code><<</code> et <code>|</code>, on extrait avec <code>>></code> et <code>& masque</code>.","Caster en <code>uint32_t</code> AVANT de décaler.","L'ordre exact des champs est dans ton sujet."],
+    protos:`uint32_t pack_record(const struct record *record);
+struct record *unpack_record(uint32_t packed);
+void pack_firefly(const struct firefly *firefly, uint8_t *packed);
+void unpack_firefly(const uint8_t *packed, struct firefly *firefly);` },
   { step:'average', file:'Fundamentals/memory/average.c', title:'Les relevés de température',
     lore:"Des milliers de mesures. Le calcul est simple, c'est la façon de ranger les données qui compte.",
     lines:["Renvoie la moyenne des <code>temperature</code> du capteur <code>sensor_id</code>.","Aucune mesure pour ce capteur : renvoie 0.","<code>average_aos</code> : un tableau de structures (Array of Structures).","<code>average_soa</code> : une structure de tableaux (Structure of Arrays).","Même résultat, mais SoA ne charge que les tableaux utiles : meilleur pour le cache."],
@@ -1982,7 +1993,12 @@ int start_engines(struct airship *ship);
 void destroy_engines(struct airship *ship);`,
     out:`Engines started: 4/4
 Remaining fuel: 0`,
-    warn:["Interdits : pthread_cond_broadcast, attente active, variables globales."] }
+    warn:["Interdits : pthread_cond_broadcast, attente active, variables globales."] },
+  { step:null, file:'Fundamentals/main.c + CMakeLists.txt', title:'Le décollage (pas de moulinette)',
+    lines:["main.c : airship (5, 40, 10, 100, 4), update_crew Pazu/Louis/Dora, load_supplies 3 × 20, moteurs 10/20/30/40, start_engines.","Vérifie chaque retour, nettoie tout avec <code>destroy_airship</code>, renvoie 42 en cas d'erreur.","CMake : exécutable <code>tiger_moth</code>, C99 sans extensions, <code>include/</code>, flags, <code>find_package(Threads)</code>.","Build : <code>cmake -S . -B build</code>, <code>cmake --build build</code>, <code>./build/tiger_moth</code>."],
+    out:`Crew: 3/5
+Engines started: 4/4
+Remaining fuel: 0` }
   ]},
 { id:'csv', name:'CSV Bookshelf', sub:'Parsing, CSV, JSON, Structured Data', ico:'📚',
   lore:"Des fichiers d'auteurs et de livres à lire, pour afficher les livres d'un auteur.",
@@ -2024,7 +2040,13 @@ struct author {.id=456, .lastname="Pratchett"}` },
     protos:`#define BOOKS_CSV_FILENAME "books.csv"
 #define AUTHORS_CSV_FILENAME "authors.csv"
 
-void print_all_books_written_by(char *author_lastname);` }
+void print_all_books_written_by(char *author_lastname);` },
+  { step:null, file:'JSON_Pretty_Print/json_pretty_print.c', title:'JSON Pretty Print (pas de moulinette)',
+    lines:["<code>load_json</code> : lit tout le fichier puis <code>yajl_tree_parse</code>. NULL si invalide.","<code>pretty_print_json</code> : récursif. Objet ou tableau : indentation + 1 pour chaque valeur.","<code>destroy_json</code> : <code>yajl_tree_free</code>.","YAJL n'est pas disponible en ligne : teste avec le CMake du TP et <code>example.json</code>."],
+    protos:`void *load_json(FILE *json_file);
+void destroy_json(void *json);
+void pretty_print_json(void *json_root);`,
+    ex:`{"Hello": [{"World": 1, "Why": "not"}, null], "bool": false}` }
   ]},
 { id:'bonus', name:'Bonus : au programme de demain', sub:'Listes chaînées et JSON selon un schéma', ico:'⭐',
   lore:"Deux notions du mail qu'aucun TP ne fait travailler directement.",
@@ -2077,7 +2099,8 @@ function tpView(tpId, exStep){
   const tp = TPS.find(t => t.id === tpId) || TPS[0];
   $('#app').innerHTML = `
   <div class="bar-top"><button class="back" id="back">← Plan</button><div class="t">💻 TP chez toi</div></div>
-  <div class="tabs" style="top:58px;margin-top:10px">${TPS.map(t=>`<button data-tp="${t.id}" class="${t.id===tp.id?'on':''}">${t.ico} ${t.name}</button>`).join('')}</div>
+  <div class="sec-title" style="margin-top:14px">Choisis ton TP</div>
+  <div class="steps">${TPS.map(t=>`<button data-tp="${t.id}" class="btn ${t.id===tp.id?'gold':''}">${t.ico} ${t.name} <span class="small" style="color:inherit;opacity:.7">(${t.ex.filter(e=>e.step).length} moulinette${t.ex.filter(e=>e.step).length>1?'s':''})</span></button>`).join('')}</div>
   <div class="coup-n" style="color:var(--blue)">${esc(tp.sub)}</div>
   <h2 class="coup-h">${tp.name}</h2>
   <div class="lore">${tp.lore}</div>
